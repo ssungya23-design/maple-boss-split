@@ -960,6 +960,14 @@
       color: var(--gem);
     }
 
+    .roster-who {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .roster-who .roster-name { flex: 1 1 auto; }
+
     .roster-count {
       font-family: "JetBrains Mono", monospace;
       font-size: 0.74rem;
@@ -1121,29 +1129,73 @@
     .char-card { margin-bottom: 10px; padding: 0; overflow: hidden; }
 
     .char-head {
-      display: grid;
-      grid-template-columns: 26px minmax(0, 1fr) auto auto auto;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 7px 6px;
       padding: 10px 11px 9px;
-    }
-
-    .char-expand {
-      width: 26px;
-      height: 26px;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.8rem;
       cursor: pointer;
-      border-radius: 7px;
-      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .char-expand:hover { background: var(--surface-2); color: var(--text); }
+    .char-head input, .char-head button, .char-head select { cursor: pointer; }
+    .char-head input.char-name { cursor: text; }
+
+    /* 펼치기 / 접기 — 손가락으로 누르기 쉬운 알약 버튼 */
+    .char-expand {
+      flex: 0 0 auto;
+      min-width: 72px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    .char-expand:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .char-expand:active { transform: scale(0.96); }
+    .char-expand.open { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+
+    /* 캐릭터 얼굴 (넥슨 character_image) */
+    .char-av {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1;
+      user-select: none;
+    }
+    .char-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+    }
+    .char-av.sm { width: 26px; height: 26px; border-radius: 7px; font-size: 0.7rem; }
 
     .char-head input.char-name {
-      min-width: 0;
-      width: 100%;
+      flex: 1 1 96px;
+      min-width: 72px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text);
@@ -1173,7 +1225,7 @@
     .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
 
     .char-stat {
-      grid-column: 2 / -1;
+      flex: 1 1 100%;
       display: flex;
       align-items: baseline;
       gap: 7px;
@@ -1203,6 +1255,288 @@
       border-top: 1px solid var(--border);
     }
     .char-body.open { display: block; }
+
+    /* ===== 검은 마법사 추가 선택 (모달) ===== */
+    .bm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(16, 14, 22, 0.58);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+    .bm-modal.open { display: flex; }
+    body.bm-lock { overflow: hidden; }
+
+    .bm-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.32);
+      padding: 16px 15px calc(15px + env(safe-area-inset-bottom));
+      animation: bmUp 0.2s ease;
+    }
+    @keyframes bmUp {
+      from { transform: translateY(22px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (min-width: 620px) {
+      .bm-modal { align-items: center; padding: 16px; }
+      .bm-sheet { border-radius: 20px; max-height: 84vh; }
+    }
+
+    .bm-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .bm-ico {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      background: var(--bm-soft);
+      border: 1px solid transparent;
+    }
+    .bm-head-txt { flex: 1 1 auto; min-width: 0; }
+    .bm-head-txt h3 {
+      margin: 0 0 3px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--bm);
+    }
+    .bm-head-txt p {
+      margin: 0;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .bm-x {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bm-all {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 0 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .bm-all-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bm-all-btn.add { border-color: transparent; background: var(--bm-soft); color: var(--bm); }
+    .bm-all-btn:active { transform: scale(0.97); }
+
+    .bm-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 2px 0 4px;
+    }
+    .bm-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      padding: 9px 10px;
+    }
+    .bm-item.skip { opacity: 0.62; }
+    .bm-who { min-width: 0; }
+    .bm-nm {
+      font-size: 0.86rem;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bm-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bm-diff {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bm-diff-lb { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+    .bm-diff select {
+      width: auto;
+      padding: 4px 7px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .bm-val {
+      margin-left: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--bm);
+      white-space: nowrap;
+    }
+
+    .bm-choice {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .bm-pick {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 8px;
+    }
+    .bm-pick.add.on { border-color: transparent; background: var(--bm-soft); color: var(--bm); font-weight: 800; }
+    .bm-pick.skip.on { border-color: transparent; background: var(--surface-2); color: var(--text); font-weight: 800; box-shadow: inset 0 0 0 1px var(--border); }
+    .bm-pick:active { transform: scale(0.98); }
+
+    .bm-note {
+      margin: 9px 0 0;
+      font-size: 0.68rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .bm-foot {
+      display: flex;
+      gap: 7px;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+    .bm-btn {
+      flex: 0 0 auto;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bm-btn.primary {
+      flex: 1 1 auto;
+      border-color: transparent;
+      background: var(--bm);
+      color: #fff;
+      font-weight: 800;
+    }
+    .bm-btn:active { transform: scale(0.98); }
+
+    /* 동기화 후 선택 대기 안내 */
+    .bm-pending {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: var(--bm-soft);
+    }
+    .bm-pending-txt {
+      flex: 1 1 150px;
+      min-width: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--bm);
+    }
+    .bm-pending-txt b { font-weight: 800; }
+    .bm-pending-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bm-pending-btn {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 0;
+      background: var(--bm);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bm-pending-btn:active { transform: scale(0.97); }
 
     .preset-wrap { margin: 12px 0 11px; }
 
@@ -2423,6 +2757,10 @@
                     <button type="button" class="cs-btn sync" id="syncNowBtn">🔄 API 동기화</button>
                     <span class="cs-api-hint" id="csApiHint"></span>
                   </div>
+                  <div class="bm-pending" id="bmPendingBar" style="display:none;">
+                    <span class="bm-pending-txt" id="bmPendingTxt"></span>
+                    <button type="button" class="bm-pending-btn" id="bmPendingOpen">선택하기</button>
+                  </div>
                   <p class="cs-warn" id="csWarn" style="display:none;"></p>
                   <p class="cs-note">인게임 〈메이플 스케줄러〉에 등록해 둔 보스 기준으로 처치 직후 반영됩니다.</p>
                 </div>
@@ -2612,6 +2950,31 @@
   </div>
 
   <button type="button" class="to-top" id="toTop" aria-label="맨 위로">▲ <span>맨 위로</span></button>
+
+  <!-- 검은 마법사 추가 선택 (API 동기화에서 감지 시) -->
+  <div class="bm-modal" id="bmModal" aria-hidden="true">
+    <div class="bm-sheet" role="dialog" aria-modal="true" aria-labelledby="bmModalTitle">
+      <div class="bm-head">
+        <span class="bm-ico" aria-hidden="true">🌑</span>
+        <div class="bm-head-txt">
+          <h3 id="bmModalTitle">검은 마법사 추가 선택</h3>
+          <p>스케줄러에서 <b>검은 마법사 클리어</b>를 찾았어요. 이번 주 계산에 넣을 캐릭터를 골라 주세요.</p>
+        </div>
+        <button type="button" class="bm-x" id="bmModalX" aria-label="닫기">✕</button>
+      </div>
+      <div class="bm-all">
+        <span>전체</span>
+        <button type="button" class="bm-all-btn add" id="bmAllAdd">이번 주 계산에 추가</button>
+        <button type="button" class="bm-all-btn" id="bmAllSkip">추가 안 함</button>
+      </div>
+      <div class="bm-list" id="bmModalList"></div>
+      <p class="bm-note">검은 마법사는 <b>주간 12개와 별개</b>지만 <b>계정 90개 한도에는 포함</b>돼요. 인원(1인~)은 추가한 뒤 캐릭터 카드에서 바꿀 수 있어요.</p>
+      <div class="bm-foot">
+        <button type="button" class="bm-btn primary" id="bmApply">선택대로 적용</button>
+        <button type="button" class="bm-btn" id="bmLater">나중에</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast">
     <span id="toastText"></span>
@@ -3304,9 +3667,91 @@
       return { cnt: cnt, val: val };
     }
 
+    /* ---- 캐릭터 얼굴(character_image) — ocid별로 캐시해서 다시 열어도 바로 보인다 ---- */
+    const IMG_STORE = STORAGE_PREFIX + "char_img";
+    const IMG_GAP_MS = 260;
+    let imgCache = (function () {
+      try { return JSON.parse(localStorage.getItem(IMG_STORE)) || {}; } catch (e) { return {}; }
+    })();
+
+    function saveImgCache() {
+      try { localStorage.setItem(IMG_STORE, JSON.stringify(imgCache)); } catch (e) {}
+    }
+
+    function imgOf(ch) {
+      if (!ch) return "";
+      if (ch.img) return String(ch.img);
+      if (ch.ocid && imgCache[ch.ocid]) return String(imgCache[ch.ocid]);
+      return "";
+    }
+
+    function imgOfOcid(ocid) {
+      return (ocid && imgCache[ocid]) ? String(imgCache[ocid]) : "";
+    }
+
+    function initialOf(name) {
+      const t = String(name || "").trim();
+      return t ? t.slice(0, 1) : "?";
+    }
+
+    /* 32px 둥근 배지 — 이미지가 없거나 못 불러오면 이름 첫 글자로 대신한다 */
+    function makeAvatar(url, name, cls) {
+      const box = el("span", "char-av" + (cls ? " " + cls : ""));
+      box.title = name || "";
+      if (url) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.decoding = "async";
+        img.loading = "lazy";
+        img.addEventListener("error", function () {
+          img.remove();
+          box.textContent = initialOf(name);
+        });
+        img.src = url;
+        box.appendChild(img);
+      } else {
+        box.textContent = initialOf(name);
+      }
+      return box;
+    }
+
+    /* ocid가 있는 캐릭터의 얼굴을 /character/basic에서 받아 캐시 (한 번 받으면 다시 안 부름) */
+    async function fetchCharImages(list) {
+      const key = getApiKey();
+      if (!key || !list || !list.length) return 0;
+      let got = 0, req = 0;
+      for (let i = 0; i < list.length; i++) {
+        const ch = list[i];
+        if (!ch || !ch.ocid || ch.img) continue;
+        if (req > 0) await sleep(IMG_GAP_MS);
+        req += 1;
+        let data = null;
+        try {
+          data = await nexonGet("/character/basic?ocid=" + encodeURIComponent(ch.ocid), key);
+        } catch (e) {
+          if (e && e.status === 429) {
+            await sleep(1600);
+            try { data = await nexonGet("/character/basic?ocid=" + encodeURIComponent(ch.ocid), key); }
+            catch (e2) { data = null; }
+          }
+        }
+        const url = data ? String(data.character_image || "") : "";
+        if (!url) continue;
+        ch.img = url;
+        imgCache[ch.ocid] = url;
+        got += 1;
+      }
+      if (got) {
+        saveImgCache();
+        saveChars("normal");
+        saveChars("challengers");
+      }
+      return got;
+    }
+
     /* ---- 상태 ---- */
     function newMonthly() {
-      return { on: false, d: "hard", p: 1, cleared: false };
+      return { on: false, d: "hard", p: 1, cleared: false, decided: "", pending: null };
     }
 
     function makeChar(name, set) {
@@ -3354,6 +3799,8 @@
       /* 넥슨 API 연동으로 넣은 캐릭터는 ocid·월드를 같이 저장 */
       if (raw && raw.ocid) ch.ocid = String(raw.ocid);
       if (raw && raw.world) ch.world = String(raw.world);
+      if (raw && raw.img) ch.img = String(raw.img);
+      else if (raw && raw.ocid && imgCache[raw && raw.ocid]) ch.img = String(imgCache[raw.ocid]);
       const src = (raw && raw.bosses) || {};
       Object.keys(src).forEach(function (bk) {
         const c = src[bk];
@@ -3367,11 +3814,16 @@
       });
       if (raw && raw.monthly) {
         const m = raw.monthly;
+        const pd = m.pending && m.pending.d === "extreme" ? "extreme" : "hard";
         ch.monthly = {
           on: m.on === true,
           d: m.d === "extreme" ? "extreme" : "hard",
           p: Math.min(Math.max(Number(m.p) || 1, 1), BLACK_MAGE.max),
-          cleared: m.cleared === true
+          cleared: m.cleared === true,
+          decided: m.decided === "skip" ? "skip" : (m.decided === "add" ? "add" : ""),
+          pending: m.pending && typeof m.pending === "object"
+            ? { d: pd, at: String(m.pending.at || "") }
+            : null
         };
       }
       return ch;
@@ -3673,9 +4125,11 @@
 
       const head = el("div", "char-head");
 
-      const chev = el("button", "char-expand", open ? "▾" : "▸");
+      const chev = el("button", "char-expand" + (open ? " open" : ""), open ? "접기 ▴" : "펼치기 ▾");
       chev.type = "button";
-      chev.setAttribute("aria-label", "펼치기");
+      chev.setAttribute("aria-label", open ? "보스 목록 접기" : "보스 목록 펼치기");
+      chev.setAttribute("aria-expanded", open ? "true" : "false");
+      chev.title = open ? "보스 목록 접기" : "보스 목록 펼치기";
 
       const nameIn = document.createElement("input");
       nameIn.type = "text";
@@ -3708,9 +4162,13 @@
           bosses: JSON.parse(JSON.stringify(ch.bosses)),
           monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly()))
         };
-        /* 복사본은 이번 주 클리어 표시를 비움 (같은 보스를 두 번 세지 않도록) */
+        /* 복사본은 이번 주 클리어 표시를 비우고 검마 감지·선택 기록도 따라가지 않게 함 */
         Object.keys(copy.bosses).forEach(function (bk) { copy.bosses[bk].cleared = false; });
-        if (copy.monthly) copy.monthly.cleared = false;
+        if (copy.monthly) {
+          copy.monthly.cleared = false;
+          copy.monthly.pending = null;
+          copy.monthly.decided = "";
+        }
         const at = chars.findIndex(function (c) { return c.id === ch.id; });
         chars.splice(at + 1, 0, copy);
         crystal.active[crystal.tab] = copy.id;
@@ -3759,8 +4217,16 @@
       }
       chev.addEventListener("click", flip);
       stat.addEventListener("click", flip);
+      /* 머리 영역 아무 데나 눌러도 펼치기/접기 (입력줄·버튼은 제외) */
+      head.addEventListener("click", function (e) {
+        const t = e.target;
+        if (!t) return;
+        if (t.closest && t.closest("button, input, select, label, a")) return;
+        flip();
+      });
 
       head.appendChild(chev);
+      head.appendChild(makeAvatar(imgOf(ch), ch.name, ""));
       head.appendChild(nameIn);
       head.appendChild(badge);
       head.appendChild(dup);
@@ -3863,6 +4329,8 @@
       toggle.setAttribute("aria-label", BLACK_MAGE.name + " 선택");
       toggle.addEventListener("click", function () {
         m.on = !(m.on === true);
+        m.pending = null;
+        m.decided = m.on ? "add" : "skip";
         saveChars(crystal.tab);
         renderCrystal();
       });
@@ -3889,6 +4357,8 @@
       dSel.addEventListener("change", function () {
         m.d = dSel.value;
         m.on = true;
+        m.decided = "add";
+        m.pending = null;
         saveChars(crystal.tab);
         renderCrystal();
       });
@@ -3905,6 +4375,8 @@
       pSel.addEventListener("change", function () {
         m.p = Number(pSel.value) || 1;
         m.on = true;
+        m.decided = "add";
+        m.pending = null;
         saveChars(crystal.tab);
         renderCrystal();
       });
@@ -3928,6 +4400,8 @@
       clearBtn.setAttribute("aria-pressed", "false");
       clearBtn.addEventListener("click", function () {
         if (m.on !== true) m.on = true;
+        m.decided = "add";
+        m.pending = null;
         m.cleared = !(m.cleared === true);
         saveChars(crystal.tab);
         refreshCrystal();
@@ -4097,6 +4571,9 @@
       /* 90개 초과 — 한도에서 밀려난 결정석을 그대로 펼쳐 볼 수 있게 */
       renderCapOver(stats, chById);
 
+      /* 검은 마법사 — 동기화가 감지했지만 아직 안 고른 캐릭터 안내 */
+      renderBmPendingBar();
+
       /* 월간 검은 마법사 합계 — 위 계정 수령액에 실제로 포함된 검마 결정만 더한 값 */
       const bmIn = stats.bmCountedTotal;
       const bmOut = stats.bmTotal - bmIn;
@@ -4260,13 +4737,16 @@
           row.dataset.id = ch.id;
 
           const name = el("span", "roster-name", ch.name || "캐릭터");
+          const who = el("span", "roster-who");
+          who.appendChild(makeAvatar(imgOf(ch), ch.name, "sm"));
+          who.appendChild(name);
           const cnt = el("span", "roster-count" + (b.selCnt >= CHAR_WEEKLY_LIMIT ? " full" : ""),
             b.selCnt + " / " + CHAR_WEEKLY_LIMIT + "개");
           const money = el("span", "roster-money", b.totalAll > 0 ? fmtEokMan(b.totalAll) + " 메소" : "0 메소");
           const bm = el("span", "roster-bm" + (b.bmOn ? "" : " off"),
             b.bmOn ? "🌑 검마 " + (b.bmParty || 1) + "인 · " + fmtCompact(b.bm) : "");
 
-          row.appendChild(name);
+          row.appendChild(who);
           row.appendChild(cnt);
           row.appendChild(money);
           row.appendChild(bm);
@@ -4464,8 +4944,22 @@
     }
 
     /* ---- 스케줄러 응답 → 캐릭터 완료 표시 ---- */
+    /* 보스 주기: bossDaily / bossWeekly / bossMonthly, 한글(일일·주간·월간)도 받는다 */
+    function cycleKind(item) {
+      const raw = String((item && (item.cycle || item.cycle_type || item.content_cycle)) || "").trim();
+      if (!raw) return "";
+      const low = raw.toLowerCase();
+      if (low.indexOf("daily") >= 0 || raw.indexOf("일일") >= 0) return "daily";
+      if (low.indexOf("monthly") >= 0 || raw.indexOf("월간") >= 0) return "monthly";
+      if (low.indexOf("weekly") >= 0 || raw.indexOf("주간") >= 0) return "weekly";
+      return "";
+    }
+
     function applyStateToChar(ch, data) {
-      const res = { matched: 0, cleared: 0, auto: [], capped: [], unknown: [] };
+      const res = {
+        matched: 0, cleared: 0, auto: [], capped: [], swapped: [], unknown: [],
+        daily: 0, bmPending: false, bmSkipped: false
+      };
       const list = Array.isArray(data && data.boss_contents) ? data.boss_contents : [];
       /* 이 캐릭터의 완료 표시는 스케줄러가 기준 (먼저 모두 내림) */
       Object.keys(ch.bosses || {}).forEach(function (bk) {
@@ -4476,6 +4970,13 @@
       list.forEach(function (item) {
         const bk = matchBossKey(item && item.content_name);
         const complete = String(item && item.complete_flag) === "true";
+        const kind = cycleKind(item);
+
+        /* 일일 보스(자쿰·매그너스·파풀라투스 등)는 주간 12개 집계와 무관 — 통째로 건너뛴다 */
+        if (kind === "daily") {
+          if (bk && complete) res.daily += 1;
+          return;
+        }
         if (!bk) {
           if (item && item.content_name && complete) res.unknown.push(String(item.content_name));
           return;
@@ -4484,21 +4985,27 @@
         const dk = normDiff(item.difficulty);
 
         if (bk === "blackMage") {
-          if (!ch.monthly) ch.monthly = newMonthly();
-          /* 재동기화는 이미 맞춰 둔 파티 인원을 절대 덮어쓰지 않는다 (API에는 인원 정보가 없음) */
-          const keepBmP = Math.min(Math.max(Number(ch.monthly.p) || 1, 1), BLACK_MAGE.max);
+          /* 검은 마법사는 월간 — 주간/일일로 찍혀 오면 무시 */
+          if (kind && kind !== "monthly") return;
           if (!complete) return;
-          ch.monthly.cleared = true;
-          res.cleared += 1;
-          if (ch.monthly.on !== true) {
-            ch.monthly.on = true;
-            if (dk === "hard" || dk === "extreme") ch.monthly.d = dk;
-            res.auto.push(BLACK_MAGE.name);
+          const m = ch.monthly || (ch.monthly = newMonthly());
+          const validBm = !!(dk && BLACK_MAGE.diffs.some(function (x) { return x[0] === dk; }));
+          if (m.on === true) {
+            m.cleared = true;
+            m.pending = null;
+            if (validBm) m.d = dk;
+            res.cleared += 1;
+            return;
           }
-          ch.monthly.p = keepBmP;
+          if (m.decided === "skip") { res.bmSkipped = true; return; }
+          /* 정하지 않았으면 조용히 켜지 않고 선택창으로 넘긴다 (90개 한도에 몰래 넣지 않는다) */
+          m.pending = { d: validBm ? dk : (m.d || "hard"), at: new Date().toISOString() };
+          res.bmPending = true;
           return;
         }
 
+        /* 일반 보스는 주간(또는 주기 미표기)만 — 월간으로 찍혀 오면 무시 */
+        if (kind === "monthly") return;
         const boss = BOSS_MAP[bk];
         if (!boss) return;
         let cfg = ch.bosses[bk];
@@ -4507,25 +5014,214 @@
           return;
         }
         res.cleared += 1;
+        const validD = !!(dk && boss.diffs.some(function (x) { return x[0] === dk; }));
         /* 새로 추가되는 보스만 1인으로 시작 — 이미 맞춰 둔 인원(cfg.p)은 그대로 둔다 */
         const keepP = cfg ? Math.min(Math.max(Number(cfg.p) || 1, 1), boss.max) : 1;
         if (!cfg) cfg = ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: false, cleared: false };
         cfg.cleared = true;
         cfg.p = keepP;
+        /* 실제로 잡은 난이도를 그대로 반영 (노멀로 잡았으면 노멀, 하드로 잡았으면 하드) */
+        if (validD) cfg.d = dk;
+        if (!boss.diffs.some(function (x) { return x[0] === cfg.d; })) cfg.d = boss.diffs[0][0];
         if (cfg.on === true) return;
 
-        const validD = !!(dk && boss.diffs.some(function (x) { return x[0] === dk; }));
-        if (onBossKeys(ch).length >= CHAR_WEEKLY_LIMIT) {
+        const onKeys = onBossKeys(ch);
+        if (onKeys.length >= CHAR_WEEKLY_LIMIT) {
+          /* 12개가 차 있으면: 아직 안 잡은(cleared 아님) 보스 중 가장 싼 것과 교체 */
+          let victim = null, victimVal = Infinity;
+          onKeys.forEach(function (k) {
+            const c = ch.bosses[k];
+            if (!c || c.cleared === true) return;
+            const v = bossValueOf(k, c);
+            if (v < victimVal) { victimVal = v; victim = k; }
+          });
+          if (victim) {
+            ch.bosses[victim].on = false;
+            cfg.on = true;
+            res.swapped.push({ out: BOSS_MAP[victim].name, "in": boss.name });
+            return;
+          }
+          /* 12개를 이미 다 잡았으면, 새로 잡은 것이 더 비쌀 때만 교체 */
+          let lowKey = null, lowVal = Infinity;
+          onKeys.forEach(function (k) {
+            const v = bossValueOf(k, ch.bosses[k]);
+            if (v < lowVal) { lowVal = v; lowKey = k; }
+          });
+          if (lowKey && bossValueOf(bk, cfg) > lowVal) {
+            ch.bosses[lowKey].on = false;
+            cfg.on = true;
+            res.swapped.push({ out: BOSS_MAP[lowKey].name, "in": boss.name });
+            return;
+          }
           res.capped.push(boss.name);
           return;
         }
         cfg.on = true;
-        if (validD) cfg.d = dk;
-        if (!boss.diffs.some(function (x) { return x[0] === cfg.d; })) cfg.d = boss.diffs[0][0];
         res.auto.push(boss.name);
       });
       capCharBosses(ch);
       return res;
+    }
+
+    /* ---- 검은 마법사 — 동기화로 "감지됨" 상태인 캐릭터 ---- */
+    function findCharIn(server, id) {
+      const list = crystal.chars[server] || [];
+      for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }
+
+    function pendingBmChars() {
+      const out = [];
+      ["normal", "challengers"].forEach(function (server) {
+        (crystal.chars[server] || []).forEach(function (ch) {
+          const m = ch && ch.monthly;
+          if (!m || m.on === true || !m.pending) return;
+          out.push({ server: server, ch: ch, d: m.pending.d === "extreme" ? "extreme" : "hard" });
+        });
+      });
+      return out;
+    }
+
+    function renderBmPendingBar() {
+      const bar = document.getElementById("bmPendingBar");
+      const txt = document.getElementById("bmPendingTxt");
+      if (!bar || !txt) return;
+      const list = pendingBmChars();
+      if (!list.length) { bar.style.display = "none"; return; }
+      const names = list.map(function (it) { return it.ch.name || "캐릭터"; });
+      txt.textContent = "";
+      txt.appendChild(document.createTextNode("🌑 검은 마법사 클리어 "));
+      txt.appendChild(el("b", "", list.length + "명"));
+      txt.appendChild(document.createTextNode(" 감지 · 이번 주 계산에 넣을지 골라 주세요"));
+      txt.appendChild(el("span", "bm-pending-sub", names.join(", ")));
+      bar.style.display = "";
+    }
+
+    /* ---- 검은 마법사 추가 선택 모달 ---- */
+    const bmModalState = { items: [] };
+
+    function renderBmModalList() {
+      const box = document.getElementById("bmModalList");
+      if (!box) return;
+      box.textContent = "";
+      if (!bmModalState.items.length) {
+        box.appendChild(el("div", "bm-empty", "추가할 캐릭터가 없어요."));
+        return;
+      }
+      bmModalState.items.forEach(function (it) {
+        const row = el("div", "bm-item");
+        row.appendChild(makeAvatar(it.img, it.name, ""));
+
+        const who = el("div", "bm-who");
+        who.appendChild(el("div", "bm-nm", it.name));
+        who.appendChild(el("div", "bm-sub", (it.server === "challengers" ? "챌린저스" : "일반") + " · 스케줄러 클리어 감지"));
+        row.appendChild(who);
+
+        const opts = el("div", "bm-diff");
+        opts.appendChild(el("span", "bm-diff-lb", "난이도"));
+        const dSel = document.createElement("select");
+        dSel.setAttribute("aria-label", it.name + " " + BLACK_MAGE.name + " 난이도");
+        BLACK_MAGE.diffs.slice().reverse().forEach(function (d) {
+          const o = document.createElement("option");
+          o.value = d[0];
+          o.textContent = d[1];
+          if (d[0] === it.d) o.selected = true;
+          dSel.appendChild(o);
+        });
+        dSel.addEventListener("change", function () { it.d = dSel.value; });
+        opts.appendChild(dSel);
+        opts.appendChild(el("span", "bm-val", fmtCompact(monthlyValue({ d: it.d, p: 1 })) + " · 1인 기준"));
+        row.appendChild(opts);
+
+        const choice = el("div", "bm-choice");
+        const addBtn = el("button", "bm-pick add", "이번 주 계산에 추가");
+        const skipBtn = el("button", "bm-pick skip", "추가 안 함 (제외)");
+        addBtn.type = "button";
+        skipBtn.type = "button";
+        function syncUI() {
+          const add = it.choice === "add";
+          addBtn.classList.toggle("on", add);
+          skipBtn.classList.toggle("on", !add);
+          addBtn.setAttribute("aria-pressed", add ? "true" : "false");
+          skipBtn.setAttribute("aria-pressed", add ? "false" : "true");
+          row.classList.toggle("skip", !add);
+        }
+        addBtn.addEventListener("click", function () { it.choice = "add"; syncUI(); });
+        skipBtn.addEventListener("click", function () { it.choice = "skip"; syncUI(); });
+        choice.appendChild(addBtn);
+        choice.appendChild(skipBtn);
+        row.appendChild(choice);
+        syncUI();
+
+        box.appendChild(row);
+      });
+    }
+
+    function openBmModal() {
+      const modal = document.getElementById("bmModal");
+      if (!modal) return;
+      bmModalState.items = pendingBmChars().map(function (it) {
+        return {
+          server: it.server,
+          chId: it.ch.id,
+          name: it.ch.name || "캐릭터",
+          img: imgOf(it.ch),
+          d: it.d,
+          choice: "add"
+        };
+      });
+      renderBmModalList();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("bm-lock");
+    }
+
+    function closeBmModal() {
+      const modal = document.getElementById("bmModal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("bm-lock");
+    }
+
+    function bmModalSetAll(choice) {
+      bmModalState.items.forEach(function (it) { it.choice = choice; });
+      renderBmModalList();
+    }
+
+    function applyBmChoices() {
+      let added = 0, skipped = 0;
+      bmModalState.items.forEach(function (it) {
+        const ch = findCharIn(it.server, it.chId);
+        if (!ch) return;
+        const m = ch.monthly || (ch.monthly = newMonthly());
+        m.pending = null;
+        if (it.choice === "add") {
+          m.on = true;
+          m.cleared = true;
+          m.d = it.d === "extreme" ? "extreme" : "hard";
+          m.decided = "add";
+          added += 1;
+        } else {
+          m.on = false;
+          m.cleared = false;
+          m.decided = "skip";
+          skipped += 1;
+        }
+      });
+      saveChars("normal");
+      saveChars("challengers");
+      closeBmModal();
+      renderCrystal();
+
+      let over = 0;
+      ["normal", "challengers"].forEach(function (s) { over += (limitStats(s).over || []).length; });
+      let msg = "";
+      if (added) msg += "검은 마법사 " + added + "명을 이번 주 계산에 넣었어요";
+      if (skipped) msg += (msg ? " · " : "") + skipped + "명은 제외";
+      if (added && over) msg += " · 계정 90개 한도 초과 " + over + "개는 계산에서 빠져요";
+      if (!msg) msg = "바뀐 것이 없어요";
+      showToast(msg, false, added ? 5200 : 3000);
     }
 
     /* ---- 동기화 실행 ---- */
@@ -4586,7 +5282,7 @@
       if (btn) btn.disabled = true;
       if (apiBtn) apiBtn.disabled = true;
 
-      let ok = 0, skipped = 0, clearedTotal = 0, autoTotal = 0;
+      let ok = 0, skipped = 0, clearedTotal = 0, autoTotal = 0, swapTotal = 0, dailyTotal = 0, bmFound = 0;
       try {
         for (let i = 0; i < targets.length; i++) {
           const t = targets[i];
@@ -4612,13 +5308,24 @@
           ok += 1;
           clearedTotal += r.cleared;
           autoTotal += r.auto.length;
-          if (r.cleared > 0) {
+          swapTotal += r.swapped.length;
+          bmFound += r.bmPending ? 1 : 0;
+          if (r.cleared > 0 || r.swapped.length || r.bmPending || r.bmSkipped) {
             let msg = "완료 " + r.cleared + "개";
             if (r.auto.length) msg += " · 자동 추가 " + r.auto.length + "개(" + r.auto.join(", ") + ")";
+            if (r.swapped.length) {
+              msg += " · 12개 교체 " + r.swapped.map(function (s) { return s.out + " → " + s.in; }).join(", ");
+            }
+            if (r.bmPending) msg += " · " + BLACK_MAGE.name + " 선택 대기";
+            if (r.bmSkipped) msg += " · " + BLACK_MAGE.name + " 제외(직접 고른 값 유지)";
             if (r.capped.length) msg += " · 12개 초과로 제외: " + r.capped.join(", ");
             log("ok", nm, msg);
           } else {
             log("", nm, "완료한 보스 없음 (조회 " + r.matched + "개)");
+          }
+          if (r.daily) {
+            dailyTotal += r.daily;
+            log("note", nm, "일일 보스 " + r.daily + "개는 주간 집계에서 제외");
           }
           if (r.unknown.length) log("skip", nm, "이 계산기에 없는 보스: " + r.unknown.join(", "));
         }
@@ -4628,19 +5335,34 @@
 
         lastSyncInfo = "마지막 동기화 " + hhmm(new Date().toISOString()) +
           " · " + ok + "명 반영" + (clearedTotal ? " · 완료 " + clearedTotal + "개" : "") +
+          (swapTotal ? " · 12개 교체 " + swapTotal + "개" : "") +
           (skipped ? " · " + skipped + "명 건너뜀" : "") +
           (autoTotal ? " · 새로 추가 " + autoTotal + "개는 1인 기준" : "");
         renderApiBits();
         if (autoTotal > 0) {
-          /* API에 인원 정보가 없어서 새로 들어온 보스·검마는 1인으로 계산된다 — 그대로 알려 준다 */
+          /* API에 인원 정보가 없어서 새로 들어온 보스는 1인으로 계산된다 — 그대로 알려 준다 */
           log("note", "안내", SYNC_PARTY_NOTE);
         }
+
+        /* 캐릭터 얼굴 — 아직 없는 캐릭터만 찔끔 받아 캐시 */
+        const needImg = targets.map(function (t) { return t.ch; }).filter(function (c) { return !imgOf(c); });
+        if (needImg.length) {
+          progress("캐릭터 얼굴 불러오는 중… " + needImg.length + "명");
+          const got = await fetchCharImages(needImg);
+          if (got) renderCrystal();
+        }
+
         if (where === "api") {
           log(ok ? "ok" : "skip", "결과", lastSyncInfo);
         } else {
-          const doneMsg = "동기화 완료 · " + ok + "명 반영" + (skipped ? " · " + skipped + "명 건너뜀" : "");
+          let doneMsg = "동기화 완료 · " + ok + "명 반영";
+          if (swapTotal) doneMsg += " · 12개 교체 " + swapTotal;
+          if (skipped) doneMsg += " · " + skipped + "명 건너뜀";
           showToast(autoTotal > 0 ? doneMsg + " · " + SYNC_PARTY_NOTE : doneMsg, false, autoTotal > 0 ? 6500 : undefined);
         }
+
+        /* 검은 마법사는 조용히 넣지 않고 선택창을 띄운다 */
+        if (pendingBmChars().length) openBmModal();
       } finally {
         syncState.busy = false;
         if (btn) btn.disabled = false;
@@ -4847,6 +5569,7 @@
         };
         mainState.info = info;
         cacheMainInfo(info);
+        if (info.img) { imgCache[ocid] = info.img; saveImgCache(); }
       } catch (e) {
         mainState.err = e && e.message ? e.message : "불러오지 못했어요";
       } finally {
@@ -5096,6 +5819,7 @@
         });
 
         item.appendChild(cb);
+        item.appendChild(makeAvatar(imgOfOcid(c.ocid), c.name, "sm"));
         item.appendChild(main);
         item.appendChild(tag);
         item.appendChild(star);
@@ -5154,6 +5878,24 @@
       }
       apiMsg("apiImportMsg", msg, added || linked ? "ok" : "");
       showToast(msg, false);
+
+      /* 넣은 캐릭터의 얼굴을 한 번만 받아 와서 캐시 (다음부터는 저장된 걸 그대로 쓴다) */
+      if (getApiKey()) {
+        const needImg = [];
+        ["normal", "challengers"].forEach(function (server) {
+          (crystal.chars[server] || []).forEach(function (ch) {
+            if (ch.ocid && !imgOf(ch)) needImg.push(ch);
+          });
+        });
+        if (needImg.length) {
+          apiMsg("apiImportMsg", msg + " · 캐릭터 얼굴 불러오는 중…", "busy");
+          fetchCharImages(needImg.slice(0, 20)).then(function (n) {
+            renderCrystal();
+            renderApiChars();
+            apiMsg("apiImportMsg", msg + (n ? " · 얼굴 " + n + "개 준비됨" : ""), "ok");
+          });
+        }
+      }
     }
 
     function renderApiBits() {
@@ -5727,6 +6469,25 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
       sync();
+    })();
+
+    /* ---- 검은 마법사 선택 모달 ---- */
+    (function initBmModal() {
+      const modal = document.getElementById("bmModal");
+      if (!modal) return;
+      document.getElementById("bmModalX").addEventListener("click", closeBmModal);
+      document.getElementById("bmLater").addEventListener("click", closeBmModal);
+      document.getElementById("bmApply").addEventListener("click", applyBmChoices);
+      document.getElementById("bmAllAdd").addEventListener("click", function () { bmModalSetAll("add"); });
+      document.getElementById("bmAllSkip").addEventListener("click", function () { bmModalSetAll("skip"); });
+      const openBtn = document.getElementById("bmPendingOpen");
+      if (openBtn) openBtn.addEventListener("click", openBmModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeBmModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeBmModal();
+      });
     })();
 
     /* ---- 시작 ---- */
