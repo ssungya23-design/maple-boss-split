@@ -853,6 +853,12 @@
       font-weight: 700;
     }
 
+    .char-stat .exact {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
     .char-body {
       display: none;
       padding: 0 11px 13px;
@@ -2055,8 +2061,11 @@
       sumEl.dataset.role = "sum";
       const cntEl = el("span", "", "-");
       cntEl.dataset.role = "cnt";
+      const exactEl = el("span", "exact", "");
+      exactEl.dataset.role = "exact";
       stat.appendChild(sumEl);
       stat.appendChild(cntEl);
+      stat.appendChild(exactEl);
 
       function flip() {
         crystal.expanded[ch.id] = !openState();
@@ -2127,6 +2136,9 @@
       const list = document.getElementById("charList");
       list.innerHTML = "";
       const chars = crystal.chars[crystal.tab];
+      if (Object.keys(crystal.expanded).length === 0 && chars.length > 0) {
+        crystal.expanded[chars[0].id] = true;
+      }
       chars.forEach(function (ch, i) {
         list.appendChild(buildCharCard(ch, i));
       });
@@ -2198,6 +2210,7 @@
         if (!b) return;
         const cntEl = card.querySelector('[data-role="cnt"]');
         const sumEl = card.querySelector('[data-role="sum"]');
+        const exactEl = card.querySelector('[data-role="exact"]');
         if (cntEl) {
           cntEl.textContent = b.cnt !== b.selCnt
             ? b.cnt + "/" + b.selCnt + "개 · " + (b.selCnt - b.cnt) + "개 한도초과"
@@ -2208,6 +2221,9 @@
           if (b.cnt !== b.selCnt) {
             sumEl.textContent += " (선택 " + fmtCompact(b.selTotal) + ")";
           }
+        }
+        if (exactEl) {
+          exactEl.textContent = b.total > 0 ? fmtNum(b.total) + " 메소" : "";
         }
       });
 
