@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>메이플 보스 분배금 계산기 (타서버 관세 포함)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #f0ece3;
+      --text: #1c1a17;
+      --muted: #6e675c;
+      --border: #e2dcd0;
+      --accent: #e06324;
+      --accent-soft: #fdece3;
+      --accent-text: #ffffff;
+      --blue: #2563eb;
+      --blue-soft: #e8f0fe;
+      --green: #15803d;
+      --green-soft: #e7f6ec;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(28, 26, 23, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141311;
+        --surface: #1e1c19;
+        --surface-2: #282521;
+        --text: #f3efe8;
+        --muted: #a39b8e;
+        --border: #332f29;
+        --accent: #f07638;
+        --accent-soft: #3a2316;
+        --accent-text: #ffffff;
+        --blue: #60a5fa;
+        --blue-soft: #1b283f;
+        --green: #4ade80;
+        --green-soft: #162c1e;
+        --warn: #fbbf24;
+        --warn-soft: #332610;
+        --danger: #f87171;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .title-box h1 {
+      margin: 0;
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-box p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 780px) {
+      .grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: "JetBrains Mono", Pretendard, monospace;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .net-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .net-banner .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-top input[type="text"] {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: var(--surface);
+    }
+
+    .role-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .role-leader {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .role-member {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .member-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toggle-btn.cross {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: transparent;
+    }
+
+    .toggle-btn.same {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: transparent;
+    }
+
+    .mini-select {
+      width: auto !important;
+      padding: 5px 8px !important;
+      font-size: 0.76rem !important;
+      font-family: inherit !important;
+      background: var(--surface) !important;
+    }
+
+    .weight-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .weight-box input {
+      width: 52px;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    .add-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .add-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-box .k {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .stat-box .sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .result-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: var(--surface);
+    }
+
+    .result-card.leader-res {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
+    .res-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .res-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .res-final {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--green);
+    }
+
+    .res-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .res-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .res-line strong {
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 11px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 6px;
+    }
+
+    .copy-toast {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--green);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .verify-line {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-box">
+        <h1>🍁 보스 분배금 계산기 <span class="badge">타서버 10% 관세 지원</span></h1>
+        <p>판매 수수료 + 분배 수수료 + 타서버 관세까지 한 번에 역산</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 입력 패널 -->
+      <div class="left-col">
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="card-title">
+            <span>1. 판매 금액</span>
+            <div class="seg" id="priceModeSeg">
+              <button type="button" data-mode="gross" class="active">판매가 (세전)</button>
+              <button type="button" data-mode="net">실수령액 (세후)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="amountInput" id="amountLabel">경매장 판매가 (메소)</label>
+            <div class="input-row">
+              <input type="text" id="amountInput" inputmode="numeric" value="1,000,000,000" placeholder="예: 1000000000" />
+            </div>
+            <div class="quick-pills">
+              <button type="button" class="pill" data-add="100000000">+1억</button>
+              <button type="button" class="pill" data-add="500000000">+5억</button>
+              <button type="button" class="pill" data-add="1000000000">+10억</button>
+              <button type="button" class="pill" data-add="5000000000">+50억</button>
+              <button type="button" class="pill" id="resetAmtBtn">초기화</button>
+            </div>
+          </div>
+
+          <div class="field" id="sellerFeeWrap">
+            <label>판매자(파티장) 경매장 수수료</label>
+            <div class="seg" id="sellerFeeSeg">
+              <button type="button" data-fee="0.03" class="active">3% (MVP·PC방)</button>
+              <button type="button" data-fee="0.05">5% (일반)</button>
+              <button type="button" data-fee="0">0%</button>
+            </div>
+          </div>
+
+          <div class="net-banner">
+            <span>파티장이 손에 쥔 분배 가능 메소</span>
+            <span class="mono" id="distributableDisplay">970,000,000</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. 파티원 &amp; 타서버 관세</span>
+            <div class="seg" id="ratioModeSeg">
+              <button type="button" data-ratio="even" class="active">1/N</button>
+              <button type="button" data-ratio="custom">비율</button>
+            </div>
+          </div>
+
+          <div class="field" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; color:var(--muted);">
+              파티원마다 <b>같은 서버 / 타서버(공동부담) / 타서버(본인부담)</b>를 따로 고를 수 있어요.
+            </span>
+          </div>
+
+          <div class="member-list" id="memberList"></div>
+
+          <button type="button" class="add-btn" id="addMemberBtn">+ 파티원 추가</button>
+        </div>
+      </div>
+
+      <!-- 결과 패널 -->
+      <div class="right-col">
+        <div class="card">
+          <div class="card-title">
+            <span>3. 정산 결과</span>
+            <span style="font-size:0.78rem; color:var(--muted);" id="partyCountLabel">총 2명</span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="stat-box">
+              <div class="k">1인당 최종 실수령 (1몫)</div>
+              <div class="v" id="unitNetDisplay">-</div>
+              <div class="sub" id="unitNetKorean">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="k">총 사라지는 분배 수수료+관세</div>
+              <div class="v" id="totalLossDisplay" style="color:var(--warn);">-</div>
+              <div class="sub" id="tariffSumDisplay">타서버 관세 0</div>
+            </div>
+          </div>
+
+          <div id="resultsContainer"></div>
+
+          <div class="verify-line">
+            <span>검산 (파티장 잔액 + 파티원 구매총액)</span>
+            <strong id="verifyTotal">-</strong>
+          </div>
+
+          <div class="field" style="margin-top: 12px; margin-bottom: 0;">
+            <label for="copyBox">파티 채팅용 정산표 (길게 누르거나 드래그해서 복사)</label>
+            <textarea id="copyBox" readonly rows="4" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); font-size:0.8rem; font-family:inherit; resize:vertical; line-height:1.45;"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_PREFIX = "maple_boss_split_v1:";
+
+    const state = {
+      priceMode: localStorage.getItem(STORAGE_PREFIX + "priceMode") || "gross",
+      amount: Number(localStorage.getItem(STORAGE_PREFIX + "amount") || 1000000000),
+      sellerFee: Number(localStorage.getItem(STORAGE_PREFIX + "sellerFee") ?? 0.03),
+      ratioMode: localStorage.getItem(STORAGE_PREFIX + "ratioMode") || "even",
+      tariffRate: 0.10,
+      members: (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "members"));
+          if (Array.isArray(saved) && saved.length >= 1) {
+            return saved.map(m => ({
+              ...m,
+              tariffMode: m.tariffMode || (m.crossServer ? "shared" : "same")
+            }));
+          }
+        } catch {}
+        return [
+          { id: 1, name: "파티장 (나)", isLeader: true, tariffMode: "same", recvFee: 0.03, weight: 1 },
+          { id: 2, name: "파티원 1", isLeader: false, tariffMode: "shared", recvFee: 0.05, weight: 1 }
+        ];
+      })()
+    };
+
+    function saveKey(k, v) {
+      localStorage.setItem(STORAGE_PREFIX + k, typeof v === "string" ? v : JSON.stringify(v));
+    }
+
+    function fmtNum(n) {
+      return Math.round(n).toLocaleString("ko-KR");
+    }
+
+    function fmtKorean(n) {
+      n = Math.round(n);
+      if (n <= 0) return "0 메소";
+      const eok = Math.floor(n / 100000000);
+      const man = Math.floor((n % 100000000) / 10000);
+      const rest = n % 10000;
+      let out = [];
+      if (eok > 0) out.push(eok.toLocaleString("ko-KR") + "억");
+      if (man > 0) out.push(man.toLocaleString("ko-KR") + "만");
+      if (eok === 0 && rest > 0) out.push(rest.toLocaleString("ko-KR"));
+      return out.join(" ") + " 메소";
+    }
+
+    function parseAmount(str) {
+      const digits = String(str).replace(/[^\d]/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function renderMembers() {
+      const list = document.getElementById("memberList");
+      list.innerHTML = "";
+
+      state.members.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "member-row";
+
+        const top = document.createElement("div");
+        top.className = "member-top";
+
+        const tag = document.createElement("span");
+        tag.className = "role-tag " + (m.isLeader ? "role-leader" : "role-member");
+        tag.textContent = m.isLeader ? "파티장" : `파티원 ${idx}`;
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.value = m.name;
+        nameInput.placeholder = m.isLeader ? "파티장" : `파티원 ${idx}`;
+        nameInput.addEventListener("input", (e) => {
+          m.name = e.target.value;
+          saveKey("members", state.members);
+          calculate();
+        });
+
+        top.appendChild(tag);
+        top.appendChild(nameInput);
+
+        if (!m.isLeader && state.members.length > 2) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.textContent = "✕";
+          del.title = "삭제";
+          del.addEventListener("click", () => {
+            state.members.splice(idx, 1);
+            saveKey("members", state.members);
+            renderMembers();
+            calculate();
+          });
+          top.appendChild(del);
+        }
+
+        row.appendChild(top);
+
+        const ctrls = document.createElement("div");
+        ctrls.className = "member-controls";
+
+        const leftGroup = document.createElement("div");
+        leftGroup.className = "ctrl-group";
+
+        if (!m.isLeader) {
+          const srvSel = document.createElement("select");
+          srvSel.className = "mini-select";
+          srvSel.style.fontWeight = "600";
+          if (m.tariffMode === "same") {
+            srvSel.style.background = "var(--green-soft)";
+            srvSel.style.color = "var(--green)";
+            srvSel.style.borderColor = "transparent";
+          } else {
+            srvSel.style.background = "var(--warn-soft)";
+            srvSel.style.color = "var(--warn)";
+            srvSel.style.borderColor = "transparent";
+          }
+          srvSel.innerHTML = `
+            <option value="same" ${m.tariffMode === "same" ? "selected" : ""}>🏠 같은 서버 (관세 0%)</option>
+            <option value="shared" ${m.tariffMode === "shared" ? "selected" : ""}>🌐 타서버 · 관세 공동부담</option>
+            <option value="self" ${m.tariffMode === "self" ? "selected" : ""}>🌐 타서버 · 관세 본인부담</option>
+          `;
+          srvSel.addEventListener("change", (e) => {
+            m.tariffMode = e.target.value;
+            saveKey("members", state.members);
+            renderMembers();
+            calculate();
+          });
+          leftGroup.appendChild(srvSel);
+
+          const feeSel = document.createElement("select");
+          feeSel.className = "mini-select";
+          feeSel.innerHTML = `
+            <option value="0.05" ${m.recvFee === 0.05 ? "selected" : ""}>수수료 5% (일반)</option>
+            <option value="0.03" ${m.recvFee === 0.03 ? "selected" : ""}>수수료 3% (MVP·PC방)</option>
+            <option value="0" ${m.recvFee === 0 ? "selected" : ""}>수수료 0%</option>
+          `;
+          feeSel.addEventListener("change", (e) => {
+            m.recvFee = Number(e.target.value);
+            saveKey("members", state.members);
+            calculate();
+          });
+          leftGroup.appendChild(feeSel);
+        } else {
+          const info = document.createElement("span");
+          info.style.fontSize = "0.76rem";
+          info.style.color = "var(--muted)";
+          info.textContent = "아이템 판매 후 정산금 송금";
+          leftGroup.appendChild(info);
+        }
+
+        ctrls.appendChild(leftGroup);
+
+        if (state.ratioMode === "custom") {
+          const wBox = document.createElement("div");
+          wBox.className = "weight-box";
+          wBox.innerHTML = `<span>몫</span>`;
+          const wIn = document.createElement("input");
+          wIn.type = "number";
+          wIn.min = "0.1";
+          wIn.step = "0.5";
+          wIn.value = m.weight;
+          wIn.addEventListener("input", (e) => {
+            m.weight = Math.max(0, Number(e.target.value) || 0);
+            saveKey("members", state.members);
+            calculate();
+          });
+          wBox.appendChild(wIn);
+          ctrls.appendChild(wBox);
+        }
+
+        row.appendChild(ctrls);
+        list.appendChild(row);
+      });
+    }
+
+    let lastCopyText = "";
+
+    function calculate() {
+      const distributable = state.priceMode === "gross"
+        ? Math.round(state.amount * (1 - state.sellerFee))
+        : Math.round(state.amount);
+
+      document.getElementById("distributableDisplay").textContent = fmtNum(distributable) + " 메소";
+      document.getElementById("partyCountLabel").textContent = `총 ${state.members.length}명`;
+
+      const weights = state.members.map(m => state.ratioMode === "even" ? 1 : (Number(m.weight) || 0));
+
+      let denom = 0;
+      state.members.forEach((m, i) => {
+        const w = weights[i];
+        if (m.isLeader) {
+          denom += w;
+        } else {
+          const f = m.recvFee;
+          const t = m.tariffMode === "shared" ? state.tariffRate : 0;
+          denom += (w * (1 + t)) / (1 - f);
+        }
+      });
+
+      const unitNet = denom > 0 ? distributable / denom : 0;
+      const results = [];
+      let totalTariffPaid = 0;
+      let totalLeaderCostAndKeep = 0;
+
+      state.members.forEach((m, i) => {
+        const w = weights[i];
+        if (m.isLeader) {
+          results.push({ m, w, listPrice: 0, tariff: 0, leaderCost: 0, finalRecv: 0 });
+        } else {
+          const f = m.recvFee;
+          const isCross = m.tariffMode !== "same";
+          const t = isCross ? state.tariffRate : 0;
+          let listPrice = 0;
+          let tariff = 0;
+          let leaderCost = 0;
+
+          if (m.tariffMode === "self") {
+            // 본인부담: 파티장 지출 예산은 같은 서버 기준(w*unitNet/(1-f))으로 고정하고, 그 안에서 관세 10% 차감
+            leaderCost = Math.floor((unitNet * w) / (1 - f));
+            listPrice = Math.floor(leaderCost / (1 + t));
+            tariff = leaderCost - listPrice;
+          } else {
+            // 같은 서버 또는 타서버 공동부담: 최종 실수령이 unitNet * w 가 되도록 역산
+            const targetRecv = unitNet * w;
+            listPrice = Math.floor(targetRecv / (1 - f));
+            tariff = Math.round(listPrice * t);
+            leaderCost = listPrice + tariff;
+          }
+
+          const finalRecv = Math.round(listPrice * (1 - f));
+          totalTariffPaid += tariff;
+          totalLeaderCostAndKeep += leaderCost;
+          results.push({ m, w, listPrice, tariff, leaderCost, finalRecv });
+        }
+      });
+
+      const leaderRes = results.find(r => r.m.isLeader);
+      if (leaderRes) {
+        leaderRes.finalRecv = Math.max(0, distributable - totalLeaderCostAndKeep);
+        totalLeaderCostAndKeep += leaderRes.finalRecv;
+      }
+
+      const sumFinalRecv = results.reduce((acc, r) => acc + r.finalRecv, 0);
+      const totalLoss = Math.max(0, distributable - sumFinalRecv);
+
+      const displayUnit = leaderRes ? leaderRes.finalRecv : unitNet;
+      document.getElementById("unitNetDisplay").textContent = fmtNum(displayUnit);
+      document.getElementById("unitNetKorean").textContent = fmtKorean(displayUnit);
+      document.getElementById("totalLossDisplay").textContent = fmtNum(totalLoss);
+      document.getElementById("tariffSumDisplay").textContent = `이 중 타서버 관세 ${fmtNum(totalTariffPaid)}`;
+      document.getElementById("verifyTotal").textContent = fmtNum(totalLeaderCostAndKeep) + " 메소";
+
+      const container = document.getElementById("resultsContainer");
+      container.innerHTML = "";
+
+      const copyLines = [
+        `[보스 분배금 정산] 총 ${fmtKorean(distributable)}`
+      ];
+
+      results.forEach((r) => {
+        const card = document.createElement("div");
+        card.className = "result-card" + (r.m.isLeader ? " leader-res" : "");
+
+        if (r.m.isLeader) {
+          card.innerHTML = `
+            <div class="res-head">
+              <div class="res-name">👑 ${escapeHtml(r.m.name || "파티장")}</div>
+              <div class="res-final">${fmtNum(r.finalRecv)}</div>
+            </div>
+            <div class="res-details">
+              <div class="res-line"><span>최종 보유액 (송금 후 잔액)</span><strong>${fmtKorean(r.finalRecv)}</strong></div>
+            </div>
+          `;
+          copyLines.push(`- ${r.m.name || "파티장"}: 최종 보유 ${fmtNum(r.finalRecv)} (${fmtKorean(r.finalRecv)})`);
+        } else {
+          const isCross = r.m.tariffMode !== "same";
+          const srvBadge = r.m.tariffMode === "shared"
+            ? "타서버·공동부담"
+            : r.m.tariffMode === "self"
+              ? "타서버·본인부담"
+              : "같은서버";
+          const feePct = Math.round(r.m.recvFee * 100);
+          card.innerHTML = `
+            <div class="res-head">
+              <div class="res-name">${escapeHtml(r.m.name || "파티원")} <span style="font-size:0.72rem; color:var(--muted); font-weight:500;">(${srvBadge} · 수수료 ${feePct}%)</span></div>
+              <div class="res-final">${fmtNum(r.finalRecv)}</div>
+            </div>
+            <div class="res-details">
+              <div class="res-line"><span>경매장 등록가 (올릴 금액)</span><strong>${fmtNum(r.listPrice)} 메소</strong></div>
+              ${isCross ? `<div class="res-line"><span>파티장 구매총액 (관세 ${fmtNum(r.tariff)} 포함)</span><strong>${fmtNum(r.leaderCost)} 메소</strong></div>` : ""}
+              <div class="res-line"><span>파티원 실수령액</span><span>${fmtKorean(r.finalRecv)}</span></div>
+            </div>
+          `;
+          copyLines.push(`- ${r.m.name || "파티원"}(${srvBadge}): 경매장 ${fmtNum(r.listPrice)} 등록 → 실수령 ${fmtNum(r.finalRecv)}`);
+        }
+
+        container.appendChild(card);
+      });
+
+      lastCopyText = copyLines.join("\n");
+      const copyBox = document.getElementById("copyBox");
+      if (copyBox) copyBox.value = lastCopyText;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function syncUI() {
+      document.querySelectorAll("#priceModeSeg button").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === state.priceMode);
+      });
+      document.getElementById("amountLabel").textContent =
+        state.priceMode === "gross" ? "경매장 판매가 (메소)" : "수수료 뗀 실수령액 (메소)";
+      document.getElementById("sellerFeeWrap").style.display = state.priceMode === "gross" ? "block" : "none";
+
+      document.querySelectorAll("#sellerFeeSeg button").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.fee) === state.sellerFee);
+      });
+
+      document.querySelectorAll("#ratioModeSeg button").forEach(b => {
+        b.classList.toggle("active", b.dataset.ratio === state.ratioMode);
+      });
+    }
+
+    // Event bindings
+    const amountInput = document.getElementById("amountInput");
+    amountInput.value = fmtNum(state.amount);
+    amountInput.addEventListener("input", (e) => {
+      state.amount = parseAmount(e.target.value);
+      e.target.value = state.amount ? fmtNum(state.amount) : "";
+      saveKey("amount", state.amount);
+      calculate();
+    });
+
+    document.querySelectorAll(".quick-pills .pill[data-add]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.amount += Number(btn.dataset.add);
+        amountInput.value = fmtNum(state.amount);
+        saveKey("amount", state.amount);
+        calculate();
+      });
+    });
+
+    document.getElementById("resetAmtBtn").addEventListener("click", () => {
+      state.amount = 0;
+      amountInput.value = "";
+      saveKey("amount", 0);
+      calculate();
+    });
+
+    document.querySelectorAll("#priceModeSeg button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.priceMode = b.dataset.mode;
+        saveKey("priceMode", state.priceMode);
+        syncUI();
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("#sellerFeeSeg button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.sellerFee = Number(b.dataset.fee);
+        saveKey("sellerFee", state.sellerFee);
+        syncUI();
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("#ratioModeSeg button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.ratioMode = b.dataset.ratio;
+        saveKey("ratioMode", state.ratioMode);
+        syncUI();
+        renderMembers();
+        calculate();
+      });
+    });
+
+    document.getElementById("addMemberBtn").addEventListener("click", () => {
+      const n = state.members.length;
+      state.members.push({
+        id: Date.now(),
+        name: `파티원 ${n}`,
+        isLeader: false,
+        tariffMode: "same",
+        recvFee: 0.05,
+        weight: 1
+      });
+      saveKey("members", state.members);
+      renderMembers();
+      calculate();
+    });
+
+    document.getElementById("copyBox").addEventListener("focus", (e) => {
+      e.target.select();
+    });
+
+    syncUI();
+    renderMembers();
+    calculate();
+  </script>
+</body>
+</html>
