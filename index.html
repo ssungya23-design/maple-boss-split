@@ -1302,16 +1302,17 @@
     }
     .bm-ico {
       flex: 0 0 auto;
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
       background: var(--bm-soft);
       border: 1px solid transparent;
+      font-size: 1.05rem;
     }
+    .bm-ico .boss-ico { width: 30px; height: 30px; border-radius: 9px; border-color: transparent; }
     .bm-head-txt { flex: 1 1 auto; min-width: 0; }
     .bm-head-txt h3 {
       margin: 0 0 3px;
@@ -6477,6 +6478,12 @@
     (function initBmModal() {
       const modal = document.getElementById("bmModal");
       if (!modal) return;
+      /* 제목 앞 아이콘 — 앱의 검은 마법사 아이콘을 그대로 쓴다 */
+      const ico = modal.querySelector(".bm-ico");
+      if (ico) {
+        ico.textContent = "";
+        ico.appendChild(makeBossIcon("blackMage", BLACK_MAGE.name));
+      }
       document.getElementById("bmModalX").addEventListener("click", closeBmModal);
       document.getElementById("bmLater").addEventListener("click", closeBmModal);
       document.getElementById("bmApply").addEventListener("click", applyBmChoices);
