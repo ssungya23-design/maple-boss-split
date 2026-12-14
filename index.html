@@ -2640,6 +2640,7 @@
       gap: 8px;
       width: 100%;
       min-width: 0;
+      margin-top: 7px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -2648,6 +2649,7 @@
       text-align: left;
       cursor: pointer;
     }
+    .qr-who:focus-visible { outline: 2px solid #a98bff; outline-offset: 2px; border-radius: 8px; }
     .qr-ava.char-av {
       width: 32px;
       height: 32px;
@@ -2935,15 +2937,15 @@
                     <span class="qr-srv" id="qrSrv">일반</span>
                     <button type="button" class="qr-fold" id="qrFold" aria-expanded="true" aria-controls="qrBody">접기 ▴</button>
                   </div>
+                  <div class="qr-who" id="qrWho" role="button" tabindex="0" title="이 캐릭터 카드로 이동">
+                    <span class="qr-ava char-av" id="qrAva" aria-hidden="true">?</span>
+                    <span class="qr-id">
+                      <b id="qrName">캐릭터</b>
+                      <span id="qrMeta">주간 0/12</span>
+                    </span>
+                    <span class="qr-val off" id="qrVal">검마 끔</span>
+                  </div>
                   <div class="qr-body" id="qrBody">
-                    <button type="button" class="qr-who" id="qrWho" title="이 캐릭터 카드로 이동">
-                      <span class="qr-ava char-av" id="qrAva" aria-hidden="true">?</span>
-                      <span class="qr-id">
-                        <b id="qrName">캐릭터</b>
-                        <span id="qrMeta">주간 0/12</span>
-                      </span>
-                      <span class="qr-val off" id="qrVal">검마 끔</span>
-                    </button>
                     <div class="qr-row">
                       <span class="qr-lab">검마</span>
                       <div class="qr-keys" id="qrDiffKeys">
@@ -6633,6 +6635,11 @@
         if (!ch) return;
         setQrCollapsed(false);
         focusChar(ch.id);
+      });
+      document.getElementById("qrWho").addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        this.click();
       });
 
       document.querySelectorAll("#qrDiffKeys .qr-key").forEach(function (b) {
