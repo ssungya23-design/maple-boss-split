@@ -1174,6 +1174,22 @@
     }
     .link-btn:hover { color: var(--danger); }
 
+    .preset-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn.reset {
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 8px;
+      background: var(--surface);
+    }
+    .link-btn.reset:hover { border-color: var(--danger); color: var(--danger); }
+
     .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .preset-chip {
@@ -2374,6 +2390,13 @@
       return boss.diffs[0];
     }
 
+    /* 가장 싼(가장 낮은) 난이도 */
+    function lowestDiff(boss) {
+      let best = boss.diffs[0];
+      boss.diffs.forEach(function (d) { if (d[2] < best[2]) best = d; });
+      return best;
+    }
+
     function uid() {
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
@@ -2419,8 +2442,25 @@
       dusk: ["chaos", 1]           /*  66,300,000 */
     };
 
+    /* 하세돌이: 하드 세렌부터 비싼 순 12개 (전부 1인) — 합 13억 6,295만 */
+    const SET_HASE = {
+      seren: ["hard", 1],          /* 302,000,000 */
+      adversary: ["easy", 1],      /* 261,000,000 */
+      kalos: ["easy", 1],          /* 238,000,000 */
+      verusHilla: ["hard", 1],     /* 100,000,000 */
+      dunkel: ["hard", 1],         /*  89,600,000 */
+      will: ["hard", 1],           /*  73,200,000 */
+      slime: ["chaos", 1],         /*  71,300,000 */
+      dusk: ["chaos", 1],          /*  66,300,000 */
+      lucid: ["hard", 1],          /*  59,700,000 */
+      suu: ["hard", 1],            /*  48,900,000 */
+      damien: ["hard", 1],         /*  46,400,000 */
+      papulatus: ["chaos", 1]      /*   6,550,000 */
+    };
+
     const PRESETS = [
       { name: "검밑솔", mode: "replace", set: SET_GEOMB, hint: "하드 진힐라 포함 12개 · 전부 1인" },
+      { name: "하세돌이", mode: "replace", set: SET_HASE, hint: "하드 세렌 포함 12개 · 전부 1인" },
       { name: "이카돌이", mode: "replace", set: SET_IKA, hint: "이지 카링부터 비싼 순 12개 · 전부 1인" },
       { name: "익흉 2인", mode: "replace", set: SET_IKH, hint: "노멀 흉성·익스트림 스우 2인 + 비싼 10개 · 29억 8,990만" }
     ];
@@ -2871,8 +2911,11 @@
       const presetWrap = el("div", "preset-wrap");
       const presetLabel = el("div", "preset-label");
       presetLabel.appendChild(el("span", "", "보스돌이 프리셋"));
+      const labelActions = el("div", "preset-actions");
+
       const clearBtn = el("button", "link-btn", "전체 해제");
       clearBtn.type = "button";
+      clearBtn.title = "주간 보스 선택만 해제 (난이도·인원은 그대로)";
       clearBtn.addEventListener("click", function () {
         lastUndo = { chId: ch.id, bosses: JSON.parse(JSON.stringify(ch.bosses)) };
         Object.keys(ch.bosses).forEach(function (bk) { ch.bosses[bk].on = false; });
@@ -2880,7 +2923,31 @@
         renderCrystal();
         showToast("선택을 모두 해제했어요", true);
       });
-      presetLabel.appendChild(clearBtn);
+      labelActions.appendChild(clearBtn);
+
+      const resetBtn = el("button", "link-btn reset", "초기화");
+      resetBtn.type = "button";
+      resetBtn.title = "모든 보스를 가장 낮은 난이도 · 1인으로 되돌리고 선택을 해제";
+      resetBtn.addEventListener("click", function () {
+        lastUndo = {
+          chId: ch.id,
+          bosses: JSON.parse(JSON.stringify(ch.bosses)),
+          monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly()))
+        };
+        Object.keys(ch.bosses).forEach(function (bk) {
+          if (!BOSS_MAP[bk]) return;
+          ch.bosses[bk].d = lowestDiff(BOSS_MAP[bk])[0];
+          ch.bosses[bk].p = 1;
+          ch.bosses[bk].on = false;
+        });
+        ch.monthly = newMonthly();
+        saveChars(crystal.tab);
+        renderCrystal();
+        showToast("모든 보스를 초기화했어요 (가장 낮은 난이도 · 1인)", true);
+      });
+      labelActions.appendChild(resetBtn);
+
+      presetLabel.appendChild(labelActions);
       presetWrap.appendChild(presetLabel);
 
       const presetRow = el("div", "preset-row");
@@ -3287,6 +3354,7 @@
       }
       if (target) {
         target.bosses = lastUndo.bosses;
+        if (lastUndo.monthly) target.monthly = lastUndo.monthly;
         saveChars(crystal.tab);
         renderCrystal();
       }
