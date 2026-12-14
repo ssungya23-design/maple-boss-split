@@ -852,6 +852,7 @@
     }
 
     .calc-main { min-width: 0; }
+    .calc-mid { min-width: 0; }
 
     .calc-side {
       position: sticky;
@@ -872,7 +873,7 @@
       #serverTabs { order: 0; }
       .tab-note { order: 1; }
       .acc-card { order: 2; }
-      #charList { order: 3; }
+      .calc-mid { order: 3; display: block; }
       .combined-card { order: 4; }
       .roster-card { order: 5; }
       .save-card { order: 6; }
@@ -1184,12 +1185,16 @@
       line-height: 1;
       user-select: none;
     }
+    /* 넥슨 character_image는 300×300 캔버스에 캐릭터가 20% 남짓(세로 40~70%)만 차지해서
+       object-fit만으로는 얼굴이 4px로 보인다. transform으로 머리(세로 40~58%)만 잘라 채운다. */
     .char-av img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 25%;
+      object-position: center;
       display: block;
+      transform: scale(3.2);
+      transform-origin: 50% 47%;
     }
     .char-av.sm { width: 26px; height: 26px; border-radius: 7px; font-size: 0.7rem; }
 
@@ -2179,7 +2184,16 @@
       font-size: 1.7rem;
       line-height: 1.4;
     }
-    .mc-avatar img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+    /* 대표 캐릭터 카드(72×90)는 전신 대신 얼굴+어깨가 보이게 조금 당긴다 */
+    .mc-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transform: scale(2.4);
+      transform-origin: 50% 45%;
+    }
     .mc-info { min-width: 0; flex: 1 1 auto; }
     .mc-name {
       font-family: "Do Hyeon", Pretendard, sans-serif;
@@ -2232,7 +2246,14 @@
       overflow: hidden;
       font-size: 0.85rem;
     }
-    .side-main .sm-av img { width: 100%; height: 100%; object-fit: contain; }
+    .side-main .sm-av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(3.2);
+      transform-origin: 50% 47%;
+    }
     .side-main .sm-tx { min-width: 0; }
     .side-main .sm-nm {
       display: block;
@@ -2526,6 +2547,203 @@
     .log-row.skip .log-msg { color: var(--warn); }
     .log-row.err { border-color: var(--danger); }
     .log-row.err .log-msg { color: var(--danger); }
+
+    /* ===== 🎛️ 빠른 리모콘 =====
+       캐릭터 카드를 펼치지 않고 활성 캐릭터의 검은 마법사 설정과
+       동기화·초기화·맨 위로를 한 번에 누르는 미니 조작반 */
+    .qremote {
+      --qr-bg: #221d2e;
+      --qr-bg2: #181422;
+      --qr-line: rgba(255, 255, 255, 0.10);
+      --qr-key: rgba(255, 255, 255, 0.07);
+      --qr-key-line: rgba(255, 255, 255, 0.15);
+      --qr-ink: #f5f2ff;
+      --qr-muted: #a9a1c2;
+      --qr-purple: linear-gradient(180deg, #8f6bff, #6a45e8);
+      --qr-violet: linear-gradient(180deg, #c084fc, #8b2fd6);
+      --qr-indigo: linear-gradient(180deg, #6b7cff, #4a4fe0);
+      --qr-green: linear-gradient(180deg, #34d399, #12855c);
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      max-width: 480px;
+      margin: 0 0 12px;
+      padding: 8px 10px 9px;
+      border-radius: 16px;
+      border: 1px solid var(--qr-line);
+      background:
+        radial-gradient(120% 90% at 10% 0%, rgba(143, 107, 255, 0.24), transparent 62%),
+        linear-gradient(180deg, var(--qr-bg), var(--qr-bg2));
+      color: var(--qr-ink);
+      box-shadow: 0 10px 26px rgba(18, 12, 32, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      .qremote { --qr-bg: #272133; --qr-bg2: #1b1727; }
+    }
+    @media (max-width: 900px) {
+      .qremote { top: 60px; }
+    }
+
+    .qr-head { display: flex; align-items: center; gap: 6px; }
+    .qr-led {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #4b4557;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .qr-led.on {
+      background: #b06bff;
+      box-shadow: 0 0 0 3px rgba(176, 107, 255, 0.16), 0 0 9px rgba(176, 107, 255, 0.85);
+    }
+    .qr-title {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 0.86rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .qr-srv {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--qr-muted);
+      border: 1px solid var(--qr-key-line);
+      border-radius: 999px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .qr-fold {
+      margin-left: auto;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--qr-key-line);
+      background: var(--qr-key);
+      color: var(--qr-ink);
+      font-family: inherit;
+      font-size: 0.65rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .qr-fold:hover { background: rgba(255, 255, 255, 0.13); }
+
+    .qr-body { display: grid; gap: 5px; margin-top: 7px; }
+    .qremote.collapsed .qr-body { display: none; }
+
+    .qr-who {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .qr-ava.char-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border-color: var(--qr-key-line);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--qr-muted);
+    }
+    .qr-id { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    .qr-id b {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .qr-id span {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.61rem;
+      color: var(--qr-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .qr-val {
+      flex: 0 0 auto;
+      max-width: 54%;
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #dccfff;
+      background: rgba(143, 107, 255, 0.20);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .qr-val.off { color: var(--qr-muted); background: rgba(255, 255, 255, 0.06); }
+
+    .qr-row { display: flex; align-items: center; gap: 6px; }
+    .qr-lab {
+      flex: 0 0 24px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--qr-muted);
+    }
+    .qr-keys { display: flex; flex: 1 1 auto; gap: 4px; min-width: 0; }
+    .qr-key {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 27px;
+      padding: 0 4px;
+      border-radius: 8px;
+      border: 1px solid var(--qr-key-line);
+      background: var(--qr-key);
+      color: var(--qr-ink);
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.06s ease;
+    }
+    .qr-key:hover { background: rgba(255, 255, 255, 0.13); }
+    .qr-key:active { transform: translateY(1px); }
+    .qr-key.on {
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 9px rgba(0, 0, 0, 0.3);
+    }
+    .qr-key[data-bm="hard"].on { background: var(--qr-purple); }
+    .qr-key[data-bm="extreme"].on { background: var(--qr-violet); }
+    .qr-key[data-bm="off"].on { background: linear-gradient(180deg, #5d566d, #443e52); }
+    .qr-key[data-party].on { background: var(--qr-indigo); }
+    .qr-key.ok.on { background: var(--qr-green); }
+    .qr-key:disabled { opacity: 0.35; cursor: default; }
+    .qr-key:disabled:hover { background: var(--qr-key); }
+
+    .qr-acts { display: flex; gap: 4px; margin-top: 2px; }
+    .qr-acts .qr-key {
+      height: 29px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--qr-muted);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .qr-acts .qr-key:hover { color: var(--qr-ink); background: rgba(255, 255, 255, 0.11); }
+    .qr-acts .qr-key.warn:hover { color: #ffb9b9; border-color: rgba(248, 113, 113, 0.5); }
+    .qr-narrow { display: none; }
+    @media (max-width: 700px) {
+      .qr-wide { display: none; }
+      .qr-narrow { display: inline; }
+      .qr-acts .qr-key { font-size: 0.64rem; }
+    }
   </style>
 </head>
 <body>
@@ -2707,7 +2925,55 @@
                 <b>계정 90개 한도에는 포함</b>돼요. 한도를 넘으면 비싼 결정석부터 90개를 채우고 남는 결정석은 제외됩니다.
               </p>
 
-              <div id="charList"></div>
+              <div class="calc-mid">
+                <!-- 🎛️ 빠른 리모콘 — 활성 캐릭터 검마 원클릭 + 실행 버튼 -->
+                <div class="qremote" id="quickRemote" role="group" aria-label="빠른 리모콘">
+                  <div class="qr-head">
+                    <span class="qr-led" id="qrLed" aria-hidden="true"></span>
+                    <span class="qr-title">🎛️ 빠른 리모콘</span>
+                    <span class="qr-srv" id="qrSrv">일반</span>
+                    <button type="button" class="qr-fold" id="qrFold" aria-expanded="true" aria-controls="qrBody">접기 ▴</button>
+                  </div>
+                  <div class="qr-body" id="qrBody">
+                    <button type="button" class="qr-who" id="qrWho" title="이 캐릭터 카드로 이동">
+                      <span class="qr-ava char-av" id="qrAva" aria-hidden="true">?</span>
+                      <span class="qr-id">
+                        <b id="qrName">캐릭터</b>
+                        <span id="qrMeta">주간 0/12</span>
+                      </span>
+                      <span class="qr-val off" id="qrVal">검마 끔</span>
+                    </button>
+                    <div class="qr-row">
+                      <span class="qr-lab">검마</span>
+                      <div class="qr-keys" id="qrDiffKeys">
+                        <button type="button" class="qr-key" data-bm="off" title="검은 마법사 이번 주 계산에서 빼기">끄기</button>
+                        <button type="button" class="qr-key" data-bm="hard" title="검은 마법사 하드">하드</button>
+                        <button type="button" class="qr-key" data-bm="extreme" title="검은 마법사 익스트림">익스트림</button>
+                        <button type="button" class="qr-key ok" id="qrClear" aria-pressed="false" title="이번 주 검은 마법사 처치 완료 표시">✓ 완료</button>
+                      </div>
+                    </div>
+                    <div class="qr-row">
+                      <span class="qr-lab">인원</span>
+                      <div class="qr-keys" id="qrPartyKeys">
+                        <button type="button" class="qr-key" data-party="1">1인</button>
+                        <button type="button" class="qr-key" data-party="2">2인</button>
+                        <button type="button" class="qr-key" data-party="3">3인</button>
+                        <button type="button" class="qr-key" data-party="4">4인</button>
+                        <button type="button" class="qr-key" data-party="5">5인</button>
+                        <button type="button" class="qr-key" data-party="6">6인</button>
+                      </div>
+                    </div>
+                    <div class="qr-acts">
+                      <button type="button" class="qr-key warn" id="qrAllOff" title="이 서버에서 검마를 켜둔 캐릭터 전부 끄기"><span class="qr-wide">🌑 전체 검마 끄기</span><span class="qr-narrow">🌑 전체 끄기</span></button>
+                      <button type="button" class="qr-key" id="qrSync" title="넥슨 API로 보스 클리어 동기화"><span class="qr-wide">🔄 API 동기화</span><span class="qr-narrow">🔄 동기화</span></button>
+                      <button type="button" class="qr-key" id="qrReset" title="이 서버의 클리어 표시를 모두 지우기"><span class="qr-wide">🧹 클리어 초기화</span><span class="qr-narrow">🧹 초기화</span></button>
+                      <button type="button" class="qr-key" id="qrTop"><span class="qr-wide">▲ 맨 위로</span><span class="qr-narrow">▲ 위로</span></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="charList"></div>
+              </div>
             </div>
 
             <!-- 오른쪽: 붙박이 요약 패널 -->
@@ -4828,6 +5094,9 @@
         combNote.textContent = "서버마다 90개 한도가 따로 적용돼요 · 일반 " + normalStats.count +
           "개 + 챌린저스 " + chalStats.count + "개 (검마 포함)";
       }
+
+      /* 🎛️ 빠른 리모콘도 같은 값으로 맞춘다 */
+      refreshQuickRemote();
     }
 
     /* ============================================================
@@ -6093,6 +6362,22 @@
 
     document.getElementById("toastUndo").addEventListener("click", function () {
       if (!lastUndo) return;
+      if (lastUndo.type === "bm-off") {
+        const list = crystal.chars[lastUndo.server] || [];
+        (lastUndo.items || []).forEach(function (it) {
+          for (let i = 0; i < list.length; i++) {
+            if (list[i].id !== it.id) continue;
+            list[i].monthly = it.monthly;
+            break;
+          }
+        });
+        saveChars(lastUndo.server);
+        lastUndo = null;
+        renderCrystal();
+        document.getElementById("toast").classList.remove("show");
+        showToast("검마 설정을 되돌렸어요", false);
+        return;
+      }
       if (lastUndo.type === "clear") {
         (lastUndo.items || []).forEach(function (it) {
           const list = crystal.chars[it.server] || [];
@@ -6126,6 +6411,247 @@
       lastUndo = null;
       document.getElementById("toast").classList.remove("show");
     });
+
+    /* ============================================================
+       🎛️ 빠른 리모콘 — 활성 캐릭터 검마 원클릭 + 실행 버튼
+       ============================================================ */
+    const QR_COLLAPSE_KEY = STORAGE_PREFIX + "remoteCollapsed";
+    let qrAvaKey = "";
+
+    /* 리모콘이 조작할 캐릭터: 지금 펼쳐 둔(활성) 캐릭터, 없으면 첫 캐릭터 */
+    function qrChar() {
+      const chars = crystal.chars[crystal.tab] || [];
+      const id = crystal.active[crystal.tab];
+      for (let i = 0; i < chars.length; i++) if (chars[i].id === id) return chars[i];
+      return chars[0] || null;
+    }
+
+    function qrBmText(m) {
+      if (!m || m.on !== true) return "검마 끔";
+      return (m.d === "extreme" ? "익스트림" : "하드") + " " + monthlyParty(m) + "인 · " + fmtCompact(monthlyValue(m));
+    }
+
+    function refreshQuickRemote() {
+      const box = document.getElementById("quickRemote");
+      if (!box) return;
+      const ch = qrChar();
+      const chars = crystal.chars[crystal.tab] || [];
+      const m = ch ? (ch.monthly || newMonthly()) : newMonthly();
+      const on = !!ch && m.on === true;
+      const party = monthlyParty(m);
+
+      const srv = document.getElementById("qrSrv");
+      if (srv) srv.textContent = crystal.tab === "challengers" ? "챌린저스" : "일반";
+
+      const nm = document.getElementById("qrName");
+      if (nm) nm.textContent = ch ? (ch.name || "캐릭터") : "캐릭터 없음";
+
+      const meta = document.getElementById("qrMeta");
+      if (meta) {
+        if (!ch) {
+          meta.textContent = "캐릭터를 먼저 추가해 주세요";
+        } else {
+          const keys = onBossKeys(ch);
+          const done = keys.filter(function (bk) { return ch.bosses[bk] && ch.bosses[bk].cleared === true; }).length;
+          meta.textContent = "주간 " + keys.length + "/" + CHAR_WEEKLY_LIMIT +
+            (done ? " · 완료 " + done : "") +
+            " · " + (on ? "검마 " + (m.d === "extreme" ? "익스트림" : "하드") + " " + party + "인" : "검마 꺼짐");
+        }
+      }
+
+      const val = document.getElementById("qrVal");
+      if (val) {
+        val.textContent = qrBmText(m);
+        val.classList.toggle("off", !on);
+        val.title = on ? "검마 1인당 " + fmtNum(monthlyValue(m)) + " 메소" : "이번 주 검마 계산에서 빠졌어요";
+      }
+
+      /* 얼굴 — 캐릭터나 이미지가 바뀌 때만 다시 그린다(입력할 때마다 깜박이지 않게) */
+      const ava = document.getElementById("qrAva");
+      if (ava) {
+        const url = ch ? imgOf(ch) : "";
+        const key = (ch ? ch.id : "-") + "|" + url;
+        if (key !== qrAvaKey) {
+          qrAvaKey = key;
+          ava.innerHTML = "";
+          ava.className = "qr-ava char-av";
+          if (url) {
+            const img = document.createElement("img");
+            img.alt = "";
+            img.decoding = "async";
+            img.addEventListener("error", function () {
+              img.remove();
+              ava.textContent = initialOf(ch && ch.name);
+            });
+            img.src = url;
+            ava.appendChild(img);
+          } else {
+            ava.textContent = initialOf(ch && ch.name);
+          }
+        }
+      }
+
+      const led = document.getElementById("qrLed");
+      if (led) led.classList.toggle("on", on);
+
+      document.querySelectorAll("#qrDiffKeys .qr-key").forEach(function (b) {
+        const k = b.dataset.bm;
+        const act = k === "off" ? (!!ch && !on) : (!!ch && on && m.d === k);
+        b.classList.toggle("on", act);
+        b.setAttribute("aria-pressed", act ? "true" : "false");
+        b.disabled = !ch;
+      });
+
+      document.querySelectorAll("#qrPartyKeys .qr-key").forEach(function (b) {
+        const act = !!ch && on && Number(b.dataset.party) === party;
+        b.classList.toggle("on", act);
+        b.setAttribute("aria-pressed", act ? "true" : "false");
+        b.disabled = !ch;
+      });
+
+      const clr = document.getElementById("qrClear");
+      if (clr) {
+        const act = !!ch && m.cleared === true;
+        clr.classList.toggle("on", act);
+        clr.setAttribute("aria-pressed", act ? "true" : "false");
+        clr.title = act ? "이번 주 검은 마법사 완료 표시됨 — 누르면 해제" : "이번 주 검은 마법사 처치 완료 표시";
+        clr.disabled = !ch;
+      }
+
+      const allOff = document.getElementById("qrAllOff");
+      if (allOff) {
+        const n = chars.filter(function (c) { return c.monthly && c.monthly.on === true; }).length;
+        allOff.disabled = n === 0;
+        allOff.title = n
+          ? "이 서버에서 검마를 켜둔 " + n + "명 전부 끄기 (토스트에서 되돌릴 수 있어요)"
+          : "이 서버에 켜둔 검마가 없어요";
+      }
+    }
+
+    function qrToastBm(ch, suffix) {
+      showToast((ch.name || "캐릭터") + " · " + suffix, false);
+    }
+
+    /* 끄기 / 하드 / 익스트림 */
+    function qrBmSet(dk) {
+      const ch = qrChar();
+      if (!ch) return;
+      const m = ch.monthly || (ch.monthly = newMonthly());
+      if (dk === "off") {
+        m.on = false;
+        m.decided = "skip";
+        m.pending = null;
+        saveChars(crystal.tab);
+        renderCrystal();
+        qrToastBm(ch, "검마 끄기");
+        return;
+      }
+      m.d = dk === "extreme" ? "extreme" : "hard";
+      m.on = true;
+      m.decided = "add";
+      m.pending = null;
+      saveChars(crystal.tab);
+      renderCrystal();
+      qrToastBm(ch, (m.d === "extreme" ? "익스트림" : "하드") + " " + monthlyParty(m) + "인 · 1인당 " + fmtCompact(monthlyValue(m)));
+    }
+
+    /* 검마 인원 */
+    function qrBmParty(p) {
+      const ch = qrChar();
+      if (!ch) return;
+      const m = ch.monthly || (ch.monthly = newMonthly());
+      m.p = Math.min(Math.max(Number(p) || 1, 1), BLACK_MAGE.max);
+      m.on = true;
+      m.decided = "add";
+      m.pending = null;
+      saveChars(crystal.tab);
+      renderCrystal();
+      qrToastBm(ch, (m.d === "extreme" ? "익스트림" : "하드") + " " + monthlyParty(m) + "인 · 1인당 " + fmtCompact(monthlyValue(m)));
+    }
+
+    /* 검마 완료 토글 */
+    function qrBmClear() {
+      const ch = qrChar();
+      if (!ch) return;
+      const m = ch.monthly || (ch.monthly = newMonthly());
+      if (m.on !== true) m.on = true;
+      m.decided = "add";
+      m.pending = null;
+      m.cleared = !(m.cleared === true);
+      saveChars(crystal.tab);
+      refreshCrystal();
+      qrToastBm(ch, m.cleared ? "검마 완료 ✓" : "검마 완료 해제");
+    }
+
+    /* 이 서버에서 검마를 켜둔 캐릭터 전체 끄기 (되돌리기 가능) */
+    function qrAllBmOff() {
+      const server = crystal.tab;
+      const list = crystal.chars[server] || [];
+      const items = [];
+      list.forEach(function (ch) {
+        if (!ch.monthly || ch.monthly.on !== true) return;
+        items.push({ id: ch.id, monthly: JSON.parse(JSON.stringify(ch.monthly)) });
+        ch.monthly.on = false;
+        ch.monthly.decided = "skip";
+        ch.monthly.pending = null;
+      });
+      if (!items.length) {
+        showToast("이 서버에 검마를 켜둔 캐릭터가 없어요", false);
+        return;
+      }
+      lastUndo = { type: "bm-off", server: server, items: items };
+      saveChars(server);
+      renderCrystal();
+      showToast("검마 켜둔 " + items.length + "명 끄기 · " + (server === "normal" ? "일반" : "챌린저스"), true);
+    }
+
+    function setQrCollapsed(v) {
+      const box = document.getElementById("quickRemote");
+      const btn = document.getElementById("qrFold");
+      if (!box || !btn) return;
+      box.classList.toggle("collapsed", !!v);
+      btn.textContent = v ? "펼치기 ▾" : "접기 ▴";
+      btn.setAttribute("aria-expanded", v ? "false" : "true");
+      btn.setAttribute("aria-label", v ? "빠른 리모콘 펼치기" : "빠른 리모콘 접기");
+      try { localStorage.setItem(QR_COLLAPSE_KEY, v ? "1" : ""); } catch (e) {}
+    }
+
+    (function initQuickRemote() {
+      const box = document.getElementById("quickRemote");
+      if (!box) return;
+
+      let collapsed = false;
+      try { collapsed = localStorage.getItem(QR_COLLAPSE_KEY) === "1"; } catch (e) {}
+      setQrCollapsed(collapsed);
+
+      document.getElementById("qrFold").addEventListener("click", function () {
+        setQrCollapsed(!box.classList.contains("collapsed"));
+      });
+
+      document.getElementById("qrWho").addEventListener("click", function () {
+        const ch = qrChar();
+        if (!ch) return;
+        setQrCollapsed(false);
+        focusChar(ch.id);
+      });
+
+      document.querySelectorAll("#qrDiffKeys .qr-key").forEach(function (b) {
+        b.addEventListener("click", function () { qrBmSet(b.dataset.bm); });
+      });
+      document.querySelectorAll("#qrPartyKeys .qr-key").forEach(function (b) {
+        b.addEventListener("click", function () { qrBmParty(Number(b.dataset.party)); });
+      });
+
+      document.getElementById("qrClear").addEventListener("click", qrBmClear);
+      document.getElementById("qrAllOff").addEventListener("click", qrAllBmOff);
+      document.getElementById("qrSync").addEventListener("click", function () { runBossSync("panel"); });
+      document.getElementById("qrReset").addEventListener("click", resetClears);
+      document.getElementById("qrTop").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      refreshQuickRemote();
+    })();
 
     /* ============================================================
        🔑 API 연동 / 클리어 이벤트
