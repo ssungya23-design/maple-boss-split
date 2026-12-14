@@ -1185,16 +1185,17 @@
       line-height: 1;
       user-select: none;
     }
-    /* 넥슨 character_image는 300×300 캔버스에 캐릭터가 20% 남짓(세로 40~70%)만 차지해서
-       object-fit만으로는 얼굴이 4px로 보인다. transform으로 머리(세로 40~58%)만 잘라 채운다. */
+    /* 넥슨 character_image는 300×300 캔버스에 캐릭터가 20% 남짓(머리 높이 41~52%)만 차지해서
+       object-fit만으로는 얼굴이 4px로 보인다. transform으로 머리만 잘라 배지에 채운다 —
+       모자 끝이 잘리지 않을 만큼(2.6배)만 당긴다. */
     .char-av img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
       display: block;
-      transform: scale(3.2);
-      transform-origin: 50% 47%;
+      transform: scale(2.6);
+      transform-origin: 50% 46%;
     }
     .char-av.sm { width: 26px; height: 26px; border-radius: 7px; font-size: 0.7rem; }
 
@@ -2184,7 +2185,7 @@
       font-size: 1.7rem;
       line-height: 1.4;
     }
-    /* 대표 캐릭터 카드(72×90)는 전신 대신 얼굴+어깨가 보이게 조금 당긴다 */
+    /* 대표 캐릭터 카드(72×90)는 전신 대신 얼굴+어깨가 보이게 조금만 당긴다 */
     .mc-avatar img {
       width: 100%;
       height: 100%;
@@ -2251,8 +2252,8 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transform: scale(3.2);
-      transform-origin: 50% 47%;
+      transform: scale(2.6);
+      transform-origin: 50% 46%;
     }
     .side-main .sm-tx { min-width: 0; }
     .side-main .sm-nm {
