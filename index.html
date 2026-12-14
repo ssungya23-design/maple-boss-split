@@ -1522,6 +1522,395 @@
       cursor: pointer;
       flex: 0 0 auto;
     }
+
+    /* ===== 사이드바: API 키 상태 점 ===== */
+    .nav-dot {
+      margin-left: auto;
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.35;
+      transition: all 0.15s ease;
+    }
+    .nav-dot.on {
+      background: var(--green);
+      opacity: 1;
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    /* ===== 클리어(완료) 표시 ===== */
+    .clear-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.3;
+      transition: all 0.12s ease;
+    }
+    .clear-pill:hover { border-color: var(--green); color: var(--green); }
+    .clear-pill.on {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .boss-row.cleared { box-shadow: inset 3px 0 0 var(--green); }
+    .boss-row.cleared .boss-name { color: var(--green); }
+    .boss-row.on.cleared .boss-val { color: var(--green); }
+    .boss-row.cleared.off-cap .boss-val { color: var(--danger); }
+
+    .monthly-block.cleared { box-shadow: inset 3px 0 0 var(--green); }
+    .monthly-row .clear-pill { margin-left: 0; }
+
+    .stat-clear {
+      font-size: 0.68rem;
+      font-weight: 700;
+      font-family: "JetBrains Mono", monospace;
+      color: var(--green);
+      background: var(--green-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+    .stat-clear.off { color: var(--muted); background: var(--surface-2); }
+
+    /* ===== 계정 요약: 클리어 수익 ===== */
+    .clear-summary {
+      margin-top: 13px;
+      border-top: 1px dashed var(--border);
+      padding-top: 11px;
+    }
+    .cs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .cs-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    .cs-prog {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .cs-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .cs-fill {
+      height: 100%;
+      width: 0;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .cs-nums {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .cs-num {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      min-width: 0;
+      background: var(--surface-2);
+    }
+    .cs-num .k {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cs-num b {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 3px;
+      word-break: break-all;
+    }
+    .cs-num .s {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.63rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .cs-num.done { border-color: var(--green); background: var(--green-soft); }
+    .cs-num.done b { color: var(--green); }
+    .cs-num.left b { color: var(--accent); }
+
+    .cs-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+    .cs-planned {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cs-planned b {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--text);
+    }
+    .cs-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cs-btn:hover { border-color: var(--danger); color: var(--danger); }
+    .cs-btn.sync {
+      color: var(--blue);
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .cs-btn.sync:hover { filter: brightness(0.97); color: var(--blue); }
+    .cs-btn[disabled] { opacity: 0.55; cursor: default; }
+
+    .cs-api {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .cs-api-hint {
+      font-size: 0.66rem;
+      color: var(--muted);
+      line-height: 1.45;
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+    .cs-api-hint a { color: var(--blue); font-weight: 700; text-decoration: none; cursor: pointer; }
+    .cs-note {
+      margin: 8px 0 0;
+      font-size: 0.64rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .cs-warn {
+      margin: 6px 0 0;
+      font-size: 0.66rem;
+      line-height: 1.45;
+      font-weight: 600;
+      color: var(--warn);
+    }
+
+    /* ===== 🔑 넥슨 API 연동 ===== */
+    .api-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) {
+      .api-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+    }
+    .api-card { margin-bottom: 0; }
+    .api-status {
+      font-size: 0.66rem;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 3px 7px;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .api-status.on { background: var(--green-soft); color: var(--green); }
+    .api-status.err { background: var(--warn-soft); color: var(--warn); }
+
+    .key-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .key-box input {
+      width: 100%;
+      padding: 11px 58px 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.01em;
+      outline: none;
+    }
+    .key-box input:focus { border-color: var(--accent); background: var(--surface); }
+    .key-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .key-eye:hover { border-color: var(--accent); color: var(--accent); }
+
+    .key-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
+    .key-actions .save-btn { flex: 0 1 auto; }
+    .api-msg {
+      margin-top: 9px;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 0;
+    }
+    .api-msg.ok { color: var(--green); }
+    .api-msg.err { color: var(--danger); }
+    .api-msg.busy { color: var(--blue); }
+    .api-sec {
+      margin: 10px 0 0;
+      font-size: 0.68rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .api-sec b { color: var(--text); }
+    .api-free {
+      font-size: 0.63rem;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+
+    .guide { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; }
+    .guide li { font-size: 0.78rem; line-height: 1.45; }
+    .guide li b { display: block; font-size: 0.8rem; }
+    .guide li span { color: var(--muted); font-size: 0.72rem; }
+    .guide-link {
+      display: inline-block;
+      margin-top: 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .api-tabs { margin: 4px 0 9px; }
+    .api-tabs button.active { color: var(--accent); }
+
+    .api-char-list { display: flex; flex-direction: column; gap: 5px; }
+    .api-char {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .api-char:hover { border-color: var(--accent); }
+    .api-char.sel { border-color: var(--green); background: var(--green-soft); }
+    .api-char.off { opacity: 0.5; cursor: default; }
+    .api-char input { width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--green); }
+    .api-char-main { min-width: 0; flex: 1 1 auto; }
+    .api-char-main b {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .api-char-main span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .api-char-tag {
+      flex: 0 0 auto;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 5px;
+      white-space: nowrap;
+    }
+    .api-char-tag.on { color: var(--green); border-color: transparent; background: var(--surface); }
+    .api-empty {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 10px 2px;
+    }
+
+    .sync-log {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .log-row {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .log-row .log-nm { font-weight: 700; flex: 0 0 auto; }
+    .log-row .log-msg { color: var(--muted); min-width: 0; }
+    .log-row.ok { border-color: var(--green); }
+    .log-row.ok .log-msg { color: var(--green); }
+    .log-row.skip { border-color: var(--warn); }
+    .log-row.skip .log-msg { color: var(--warn); }
+    .log-row.err { border-color: var(--danger); }
+    .log-row.err .log-msg { color: var(--danger); }
   </style>
 </head>
 <body>
@@ -1540,6 +1929,10 @@
         </button>
         <button type="button" class="nav-item" data-view="crystal">
           <span class="nav-ico">💎</span><span>주간(계정) 결정 계산기</span>
+        </button>
+        <button type="button" class="nav-item" data-view="api">
+          <span class="nav-ico">🔑</span><span>넥슨 API 연동</span>
+          <span class="nav-dot" id="apiNavDot" title="API 키 없음"></span>
         </button>
       </nav>
       <div class="side-foot">
@@ -1712,6 +2105,36 @@
                 <div class="bar" id="accBarWrap"><div id="accBar"></div></div>
                 <div class="cap-note idle" id="capNote">한도까지 90개 남았습니다.</div>
 
+                <div class="clear-summary" id="clearSummary">
+                  <div class="cs-head">
+                    <span class="cs-title">이번 주 클리어</span>
+                    <span class="cs-prog" id="csProgText">0 / 0 클리어</span>
+                  </div>
+                  <div class="cs-track"><div class="cs-fill" id="csBar"></div></div>
+                  <div class="cs-nums">
+                    <div class="cs-num done">
+                      <span class="k">완료 수익 (이미 잡음)</span>
+                      <b id="csDone">0</b>
+                      <span class="s" id="csDoneKo">0 메소</span>
+                    </div>
+                    <div class="cs-num left">
+                      <span class="k">남은 수익 (앞으로)</span>
+                      <b id="csLeft">0</b>
+                      <span class="s" id="csLeftKo">0 메소</span>
+                    </div>
+                  </div>
+                  <div class="cs-foot">
+                    <span class="cs-planned">총 예정 수익 <b id="csPlanned">0</b></span>
+                    <button type="button" class="cs-btn" id="clearResetBtn" title="이 서버 탭 캐릭터 전체의 ‘완료’ 표시만 지웁니다 (보스 선택·난이도는 그대로)">클리어 초기화</button>
+                  </div>
+                  <div class="cs-api" id="csApiRow">
+                    <button type="button" class="cs-btn sync" id="syncNowBtn">🔄 API 동기화</button>
+                    <span class="cs-api-hint" id="csApiHint"></span>
+                  </div>
+                  <p class="cs-warn" id="csWarn" style="display:none;"></p>
+                  <p class="cs-note">인게임 〈메이플 스케줄러〉에 등록해 둔 보스 기준으로 처치 직후 반영됩니다.</p>
+                </div>
+
                 <div class="acc-divider"></div>
                 <div class="acc-monthly">
                   <div class="acc-k">월간 · 검은 마법사 <span class="acc-tag">캐릭터당 12개와 별개 · 계정 90개 한도에는 포함</span></div>
@@ -1781,6 +2204,79 @@
                 </div>
               </div>
             </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 🔑 넥슨 API 연동 ================= -->
+      <section class="view" id="view-api">
+        <div class="wrap">
+          <div class="view-head">
+            <h1>🔑 넥슨 API 연동</h1>
+            <p>내 개인 API 키로 계정 캐릭터를 불러오고, 인게임 보스 클리어를 계산기에 자동 반영합니다.</p>
+          </div>
+
+          <div class="api-grid">
+            <div class="card api-card">
+              <div class="card-title">
+                <span>1. API 키</span>
+                <span class="api-status" id="apiStatus">키 없음</span>
+              </div>
+              <div class="key-box">
+                <input id="apiKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x-nxopen-api-key 값을 붙여넣기" aria-label="넥슨 API 키" />
+                <button type="button" class="key-eye" id="apiKeyToggle" aria-label="키 보기">보기</button>
+              </div>
+              <div class="key-actions">
+                <button type="button" class="save-btn primary" id="apiSaveBtn">저장 &amp; 연결 테스트</button>
+                <button type="button" class="save-btn" id="apiDeleteBtn">키 삭제</button>
+              </div>
+              <div class="api-msg" id="apiMsg"></div>
+              <p class="api-sec">
+                키는 <b>이 브라우저(localStorage)</b>에만 저장되고, 요청은 <b>open.api.nexon.com</b>에
+                <b>x-nxopen-api-key</b> 헤더로만 나갑니다. 서버·백업 파일·남에게 보내지 않습니다.
+              </p>
+            </div>
+
+            <div class="card api-card">
+              <div class="card-title">
+                <span>키 발급 3단계</span>
+                <span class="api-free">무료</span>
+              </div>
+              <ol class="guide">
+                <li><b>openapi.nexon.com 로그인</b><span>넥슨 계정으로 로그인 → 내 애플리케이션</span></li>
+                <li><b>애플리케이션 등록</b><span>서비스에서 「메이플스토리」 선택 → 애플리케이션 등록</span></li>
+                <li><b>개발 키 발급 → 붙여넣기</b><span>발급된 키는 내 계정 전용이에요 (내 캐릭터만 조회됨)</span></li>
+              </ol>
+              <a class="guide-link" href="https://openapi.nexon.com" target="_blank" rel="noreferrer">openapi.nexon.com 열기 ↗</a>
+            </div>
+          </div>
+
+          <div class="card api-card" style="margin-top:14px;">
+            <div class="card-title">
+              <span>2. 계정 캐릭터 불러오기</span>
+              <button type="button" class="save-btn" id="apiListBtn" style="flex:0 0 auto;">불러오기</button>
+            </div>
+            <div class="server-tabs api-tabs" id="apiServerTabs">
+              <button type="button" data-server="normal" class="active">일반 서버</button>
+              <button type="button" data-server="challengers">챌린저스 서버</button>
+            </div>
+            <div class="api-char-list" id="apiCharList"></div>
+            <div class="key-actions" id="apiImportRow" style="display:none;">
+              <button type="button" class="save-btn primary" id="apiImportBtn">선택 캐릭터 계산기에 넣기</button>
+              <span class="api-msg" id="apiImportMsg" style="margin-top:0;"></span>
+            </div>
+          </div>
+
+          <div class="card api-card" style="margin-top:14px;">
+            <div class="card-title">
+              <span>3. 보스 클리어 동기화</span>
+              <button type="button" class="save-btn" id="apiSyncBtn" style="flex:0 0 auto;">지금 동기화</button>
+            </div>
+            <p class="api-sec" style="margin-top:0;">
+              ocid가 저장된 계산기 캐릭터를 한 명씩 조회해 <b>완료</b> 표시를 맞춥니다.
+              캐릭터 사이 약 0.3초 간격으로 보내고, 조회할 수 없는 캐릭터는 건너뜁니다.
+            </p>
+            <div class="sync-log" id="apiSyncLog"></div>
           </div>
         </div>
       </section>
@@ -2262,7 +2758,8 @@
        ============================================================ */
     const VIEW_TITLE = {
       split: "보스 분배금 계산기",
-      crystal: "주간(계정) 결정 계산기"
+      crystal: "주간(계정) 결정 계산기",
+      api: "넥슨 API 연동"
     };
 
     const sidebar = document.getElementById("sidebar");
@@ -2291,6 +2788,7 @@
       localStorage.setItem(STORAGE_PREFIX + "view", v);
       closeDrawer();
       window.scrollTo({ top: 0, behavior: "auto" });
+      if (v === "api") renderApiView();
     }
 
     document.querySelectorAll(".nav-item").forEach((b) => {
@@ -2480,14 +2978,14 @@
 
     /* ---- 상태 ---- */
     function newMonthly() {
-      return { on: false, d: "hard", p: 1 };
+      return { on: false, d: "hard", p: 1, cleared: false };
     }
 
     function makeChar(name, set) {
       const ch = { id: uid(), name: name, bosses: {}, monthly: newMonthly() };
       if (set) {
         Object.keys(set).forEach(function (bk) {
-          ch.bosses[bk] = { d: set[bk][0], p: set[bk][1], on: true };
+          ch.bosses[bk] = { d: set[bk][0], p: set[bk][1], on: true, cleared: false };
         });
       }
       return ch;
@@ -2525,18 +3023,27 @@
         bosses: {},
         monthly: newMonthly()
       };
+      /* 넥슨 API 연동으로 넣은 캐릭터는 ocid·월드를 같이 저장 */
+      if (raw && raw.ocid) ch.ocid = String(raw.ocid);
+      if (raw && raw.world) ch.world = String(raw.world);
       const src = (raw && raw.bosses) || {};
       Object.keys(src).forEach(function (bk) {
         const c = src[bk];
         if (!c || !BOSS_MAP[bk]) return;
-        ch.bosses[bk] = { d: c.d || diffOf(BOSS_MAP[bk], null)[0], p: Number(c.p) || 1, on: c.on !== false };
+        ch.bosses[bk] = {
+          d: c.d || diffOf(BOSS_MAP[bk], null)[0],
+          p: Number(c.p) || 1,
+          on: c.on !== false,
+          cleared: c.cleared === true
+        };
       });
       if (raw && raw.monthly) {
         const m = raw.monthly;
         ch.monthly = {
           on: m.on === true,
           d: m.d === "extreme" ? "extreme" : "hard",
-          p: Math.min(Math.max(Number(m.p) || 1, 1), BLACK_MAGE.max)
+          p: Math.min(Math.max(Number(m.p) || 1, 1), BLACK_MAGE.max),
+          cleared: m.cleared === true
         };
       }
       return ch;
@@ -2705,7 +3212,7 @@
         showToast(CHAR_CAP_MSG, false);
         return false;
       }
-      if (!cfg) ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: true };
+      if (!cfg) ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: true, cleared: false };
       else cfg.on = true;
       return true;
     }
@@ -2802,6 +3309,21 @@
       const tag = el("span", "cap-tag", "한도초과");
       tag.style.display = "none";
 
+      const clearBtn = el("button", "clear-pill", "완료");
+      clearBtn.type = "button";
+      clearBtn.dataset.role = "clear";
+      clearBtn.title = "이번 주 " + boss.name + " 클리어(처치 완료) 표시";
+      clearBtn.setAttribute("aria-pressed", "false");
+      clearBtn.addEventListener("click", function () {
+        const cur = ch.bosses[boss.k];
+        if (!cur) {
+          if (!tryTurnOnBoss(ch, boss.k)) return;
+        }
+        ch.bosses[boss.k].cleared = !(ch.bosses[boss.k].cleared === true);
+        saveChars(crystal.tab);
+        refreshCrystal();
+      });
+
       row.appendChild(toggle);
       row.appendChild(iconEl);
       row.appendChild(nameEl);
@@ -2809,6 +3331,7 @@
       row.appendChild(pSel);
       row.appendChild(val);
       row.appendChild(tag);
+      row.appendChild(clearBtn);
       return row;
     }
 
@@ -2854,6 +3377,9 @@
           bosses: JSON.parse(JSON.stringify(ch.bosses)),
           monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly()))
         };
+        /* 복사본은 이번 주 클리어 표시를 비움 (같은 보스를 두 번 세지 않도록) */
+        Object.keys(copy.bosses).forEach(function (bk) { copy.bosses[bk].cleared = false; });
+        if (copy.monthly) copy.monthly.cleared = false;
         const at = chars.findIndex(function (c) { return c.id === ch.id; });
         chars.splice(at + 1, 0, copy);
         crystal.active[crystal.tab] = copy.id;
@@ -2887,10 +3413,14 @@
       exactEl.dataset.role = "exact";
       const bmEl = el("span", "stat-bm off", "");
       bmEl.dataset.role = "bm";
+      const clearEl = el("span", "stat-clear off", "");
+      clearEl.dataset.role = "clearstat";
+      clearEl.title = "이번 주 클리어한 보스 수 / 계획한 보스 수";
       stat.appendChild(sumEl);
       stat.appendChild(cntEl);
       stat.appendChild(exactEl);
       stat.appendChild(bmEl);
+      stat.appendChild(clearEl);
 
       function flip() {
         crystal.active[crystal.tab] = (crystal.active[crystal.tab] === ch.id) ? null : ch.id;
@@ -2939,6 +3469,7 @@
           ch.bosses[bk].d = lowestDiff(BOSS_MAP[bk])[0];
           ch.bosses[bk].p = 1;
           ch.bosses[bk].on = false;
+          ch.bosses[bk].cleared = false;
         });
         ch.monthly = newMonthly();
         saveChars(crystal.tab);
@@ -3057,6 +3588,19 @@
       row.appendChild(val);
       row.appendChild(capTag);
 
+      const clearBtn = el("button", "clear-pill", "완료");
+      clearBtn.type = "button";
+      clearBtn.dataset.role = "bmclear";
+      clearBtn.title = "이번 주 " + BLACK_MAGE.name + " 클리어(처치 완료) 표시";
+      clearBtn.setAttribute("aria-pressed", "false");
+      clearBtn.addEventListener("click", function () {
+        if (m.on !== true) m.on = true;
+        m.cleared = !(m.cleared === true);
+        saveChars(crystal.tab);
+        refreshCrystal();
+      });
+      row.appendChild(clearBtn);
+
       block.appendChild(top);
       block.appendChild(row);
       return block;
@@ -3098,6 +3642,27 @@
       const countedSet = {};
       stats.counted.forEach(function (c) { countedSet[c.chId + "|" + c.bk] = true; });
 
+      /* ---- 클리어(완료) 집계 ---- */
+      const chById = {};
+      chars.forEach(function (ch) { chById[ch.id] = ch; });
+      function isCleared(c) {
+        const ch = chById[c.chId];
+        if (!ch) return false;
+        if (c.kind === "bm") return !!(ch.monthly && ch.monthly.cleared === true);
+        const cfg = ch.bosses[c.bk];
+        return !!(cfg && cfg.cleared === true);
+      }
+      let doneVal = 0, doneCnt = 0, leftVal = 0;
+      stats.counted.forEach(function (c) {
+        if (isCleared(c)) { doneVal += c.value; doneCnt += 1; }
+        else { leftVal += c.value; }
+      });
+      const clearTotalCnt = stats.counted.length;
+      let vacCnt = 0, vacVal = 0;
+      stats.over.forEach(function (c) {
+        if (isCleared(c)) { vacCnt += 1; vacVal += c.value; }
+      });
+
       const total = stats.total;
       const n = stats.count;
       const excCount = stats.overCount;
@@ -3136,11 +3701,51 @@
       document.getElementById("accMonthlyKo").textContent =
         fmtNum(bmTotal) + " 메소 · " + stats.bmCount + "개 캐릭터 · 위 합계에 포함";
 
+      /* ---- 클리어 수익 요약 (오른쪽 패널) ---- */
+      (function renderClearSummary() {
+        const planned = document.getElementById("csPlanned");
+        if (!planned) return;
+        planned.textContent = (total > 0 ? fmtEokMan(total) : "0") + (total > 0 ? " 메소" : "");
+        planned.title = fmtNum(total) + " 메소 · 90개 한도 반영";
+
+        document.getElementById("csDone").textContent = fmtEokMan(doneVal) || "0";
+        document.getElementById("csDoneKo").textContent = fmtNum(doneVal) + " 메소";
+        document.getElementById("csLeft").textContent = fmtEokMan(leftVal) || "0";
+        document.getElementById("csLeftKo").textContent = fmtNum(leftVal) + " 메소";
+
+        document.getElementById("csProgText").textContent = doneCnt + " / " + clearTotalCnt + " 클리어";
+        const csBar = document.getElementById("csBar");
+        if (csBar) csBar.style.width = (clearTotalCnt ? Math.round((doneCnt / clearTotalCnt) * 100) : 0) + "%";
+
+        const warn = document.getElementById("csWarn");
+        if (warn) {
+          if (vacCnt > 0) {
+            warn.style.display = "block";
+            warn.textContent = "완료했지만 한도 밖인 " + vacCnt + "개(" + fmtCompact(vacVal) + ")는 위 완료 수익에 안 잡혔어요.";
+          } else {
+            warn.style.display = "none";
+            warn.textContent = "";
+          }
+        }
+      })();
+
       const byChar = {};
       chars.forEach(function (ch) {
+        let cc = 0, pc = 0;
+        Object.keys(ch.bosses || {}).forEach(function (bk) {
+          const cfg = ch.bosses[bk];
+          if (!cfg || cfg.on === false) return;
+          pc += 1;
+          if (cfg.cleared === true) cc += 1;
+        });
+        if (ch.monthly && ch.monthly.on === true) {
+          pc += 1;
+          if (ch.monthly.cleared === true) cc += 1;
+        }
         byChar[ch.id] = {
           cnt: 0, total: 0, selCnt: 0, selTotal: 0,
-          bm: 0, bmOn: false, bmCounted: false
+          bm: 0, bmOn: false, bmCounted: false,
+          clearCnt: cc, planCnt: pc
         };
       });
       ranked.forEach(function (c) {
@@ -3210,6 +3815,24 @@
         const bmCap = card.querySelector('[data-role="bmcap"]');
         if (bmBlock) bmBlock.classList.toggle("off-cap", b.bmOn && !b.bmCounted);
         if (bmCap) bmCap.style.display = (b.bmOn && !b.bmCounted) ? "inline-block" : "none";
+
+        const clearStat = card.querySelector('[data-role="clearstat"]');
+        if (clearStat) {
+          clearStat.textContent = b.planCnt ? "✔ " + b.clearCnt + "/" + b.planCnt + " 클리어" : "";
+          clearStat.classList.toggle("off", b.clearCnt === 0);
+          clearStat.style.display = b.planCnt ? "" : "none";
+          clearStat.title = "이번 주 클리어 " + b.clearCnt + "개 / 계획 " + b.planCnt + "개";
+        }
+
+        const bmClear = card.querySelector('[data-role="bmclear"]');
+        if (bmClear) {
+          const mm = chById[card.dataset.id] && chById[card.dataset.id].monthly;
+          const isC = !!(mm && mm.cleared === true);
+          bmClear.classList.toggle("on", isC);
+          bmClear.textContent = isC ? "✓ 완료" : "완료";
+          bmClear.setAttribute("aria-pressed", isC ? "true" : "false");
+          if (bmBlock) bmBlock.classList.toggle("cleared", isC);
+        }
       });
 
       /* 본캐 · 부캐 현황 (오른쪽 패널) */
@@ -3270,6 +3893,15 @@
         const tag = row.querySelector(".cap-tag");
         if (tag) tag.style.display = excluded ? "inline-block" : "none";
 
+        const isC = !!(cfg && cfg.cleared === true);
+        row.classList.toggle("cleared", isC);
+        const pill = row.querySelector('[data-role="clear"]');
+        if (pill) {
+          pill.classList.toggle("on", isC);
+          pill.textContent = isC ? "✓ 완료" : "완료";
+          pill.setAttribute("aria-pressed", isC ? "true" : "false");
+        }
+
         const bc = byChar[chId];
         row.classList.toggle("locked", !on && !!bc && bc.selCnt >= CHAR_WEEKLY_LIMIT);
       });
@@ -3305,6 +3937,603 @@
       }
     }
 
+    /* ============================================================
+       🔑 넥슨 API 연동 (https://open.api.nexon.com)
+       - 키는 이 브라우저 localStorage에만, 요청은 넥슨 도메인으로만
+       ============================================================ */
+    const API_KEY_STORE = STORAGE_PREFIX + "nexon_api_key";
+    const API_CACHE_STORE = STORAGE_PREFIX + "nexon_char_cache";
+    const NEXON_BASE = "https://open.api.nexon.com/maplestory/v1";
+    const SYNC_GAP_MS = 280;
+
+    const NEXON_ERR_TXT = {
+      OPENAPI00001: "넥슨 서버에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
+      OPENAPI00002: "권한이 없어요. 키에 메이플스토리 서비스 권한이 있는지 확인해 주세요.",
+      OPENAPI00003: "조회할 수 없는 캐릭터예요 (비활성·미접속 또는 이 키의 계정 캐릭터가 아님).",
+      OPENAPI00004: "요청이 거부됐어요 (잘못된 파라미터). 잠시 뒤 다시 시도해 주세요.",
+      OPENAPI00005: "API 키가 올바르지 않아요. 발급받은 키를 다시 확인해 주세요.",
+      OPENAPI00006: "요청 한도를 넘었어요. 잠시 뒤 다시 시도해 주세요.",
+      OPENAPI00007: "허용되지 않은 IP예요. 키 설정의 허용 IP를 확인해 주세요."
+    };
+
+    function getApiKey() {
+      try { return localStorage.getItem(API_KEY_STORE) || ""; } catch (e) { return ""; }
+    }
+
+    function storeApiKey(k) {
+      try {
+        if (k) localStorage.setItem(API_KEY_STORE, k);
+        else localStorage.removeItem(API_KEY_STORE);
+      } catch (e) {}
+      renderApiBits();
+    }
+
+    async function nexonGet(path, key) {
+      let res;
+      try {
+        res = await fetch(NEXON_BASE + path, {
+          method: "GET",
+          headers: { "x-nxopen-api-key": key },
+          cache: "no-store"
+        });
+      } catch (e) {
+        const err = new Error("넥슨 서버에 연결하지 못했어요. Pickle 앱 화면에서는 외부 API 호출이 막혀 있어요 — 휴대폰·PC 브라우저에서 열면 됩니다.");
+        err.code = "NETWORK";
+        throw err;
+      }
+      let body = null;
+      try { body = await res.json(); } catch (e) { body = null; }
+      if (!res.ok) {
+        const name = body && body.error && body.error.name ? String(body.error.name) : "";
+        const raw = body && body.error && body.error.message ? String(body.error.message) : "";
+        const err = new Error(NEXON_ERR_TXT[name] || raw || ("요청 실패 (HTTP " + res.status + ")"));
+        err.code = name || ("HTTP" + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return body || {};
+    }
+
+    function sleep(ms) {
+      return new Promise(function (r) { setTimeout(r, ms); });
+    }
+
+    /* ---- 보스 이름·난이도 정규화 (영문 enum + 한글 모두 수용) ---- */
+    const NEXON_DIFF = {
+      easy: "easy", normal: "normal", hard: "hard", chaos: "chaos", extreme: "extreme",
+      "이지": "easy", "노멀": "normal", "노말": "normal", "하드": "hard", "카오스": "chaos", "익스트림": "extreme"
+    };
+
+    const BOSS_ALIAS = {
+      "검은마법사": "blackMage", "흑마": "blackMage", "블랙메이지": "blackMage",
+      "힐라": "verusHilla", "진힐라": "verusHilla", "세렌": "seren", "선택받은세렌": "seren",
+      "칼로스": "kalos", "감시자칼로스": "kalos", "대적자": "adversary", "최초의대적자": "adversary",
+      "슬라임": "slime", "가디언엔젤슬라임": "slime", "흉성": "hyungseong", "찬란한흉성": "hyungseong",
+      "카링": "kaling", "벨로나": "bellona", "림보": "limbo", "유피테르": "jupiter", "발드릭스": "baldrix",
+      "듄켈": "dunkel", "윌": "will", "더스크": "dusk", "루시드": "lucid", "스우": "suu", "데미안": "damien",
+      "파풀라투스": "papulatus", "벨룸": "vellum", "매그너스": "magnus", "피에르": "pierre", "반반": "vonbon",
+      "블러디퀸": "crimsonqueen", "자쿰": "zakum"
+    };
+
+    function normBossName(s) {
+      let t = String(s || "");
+      t = t.replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*\)/g, " ");
+      t = t.replace(/\s+/g, " ").trim();
+      t = t.replace(/^(주간|월간|일일)\s*/, "").replace(/^보스\s*/, "");
+      t = t.replace(/(하드|노멀|노말|이지|카오스|익스트림|easy|normal|hard|chaos|extreme)/gi, " ");
+      return t.replace(/\s+/g, "").toLowerCase();
+    }
+
+    const BOSS_NAME_INDEX = {};
+    BOSSES.forEach(function (b) { BOSS_NAME_INDEX[normBossName(b.name)] = b.k; });
+
+    function normDiff(d) {
+      const raw = String(d || "").trim();
+      if (!raw) return "";
+      return NEXON_DIFF[raw.toLowerCase()] || NEXON_DIFF[raw] || (NEXON_DIFF[raw.replace(/\s+/g, "")] || "");
+    }
+
+    function matchBossKey(name) {
+      const n = normBossName(name);
+      if (!n) return null;
+      if (BOSS_NAME_INDEX[n]) return BOSS_NAME_INDEX[n];
+      if (BOSS_ALIAS[n]) return BOSS_ALIAS[n];
+      const keys = Object.keys(BOSS_NAME_INDEX);
+      for (let i = 0; i < keys.length; i++) {
+        if (keys[i].length >= 2 && n.length > keys[i].length && n.slice(-keys[i].length) === keys[i]) {
+          return BOSS_NAME_INDEX[keys[i]];
+        }
+      }
+      for (const k in BOSS_ALIAS) {
+        if (n.length > k.length && n.slice(-k.length) === k) return BOSS_ALIAS[k];
+      }
+      return null;
+    }
+
+    /* ---- 스케줄러 응답 → 캐릭터 완료 표시 ---- */
+    function applyStateToChar(ch, data) {
+      const res = { matched: 0, cleared: 0, auto: [], capped: [], unknown: [] };
+      const list = Array.isArray(data && data.boss_contents) ? data.boss_contents : [];
+      /* 이 캐릭터의 완료 표시는 스케줄러가 기준 (먼저 모두 내림) */
+      Object.keys(ch.bosses || {}).forEach(function (bk) {
+        if (ch.bosses[bk]) ch.bosses[bk].cleared = false;
+      });
+      if (ch.monthly) ch.monthly.cleared = false;
+
+      list.forEach(function (item) {
+        const bk = matchBossKey(item && item.content_name);
+        const complete = String(item && item.complete_flag) === "true";
+        if (!bk) {
+          if (item && item.content_name && complete) res.unknown.push(String(item.content_name));
+          return;
+        }
+        res.matched += 1;
+        const dk = normDiff(item.difficulty);
+
+        if (bk === "blackMage") {
+          if (!ch.monthly) ch.monthly = newMonthly();
+          if (!complete) return;
+          ch.monthly.cleared = true;
+          res.cleared += 1;
+          if (ch.monthly.on !== true) {
+            ch.monthly.on = true;
+            if (dk === "hard" || dk === "extreme") ch.monthly.d = dk;
+            res.auto.push(BLACK_MAGE.name);
+          }
+          return;
+        }
+
+        const boss = BOSS_MAP[bk];
+        if (!boss) return;
+        let cfg = ch.bosses[bk];
+        if (!complete) {
+          if (cfg) cfg.cleared = false;
+          return;
+        }
+        res.cleared += 1;
+        if (!cfg) cfg = ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: false, cleared: false };
+        cfg.cleared = true;
+        if (cfg.on === true) return;
+
+        const validD = !!(dk && boss.diffs.some(function (x) { return x[0] === dk; }));
+        if (onBossKeys(ch).length >= CHAR_WEEKLY_LIMIT) {
+          res.capped.push(boss.name);
+          return;
+        }
+        cfg.on = true;
+        if (validD) cfg.d = dk;
+        if (!boss.diffs.some(function (x) { return x[0] === cfg.d; })) cfg.d = boss.diffs[0][0];
+        res.auto.push(boss.name);
+      });
+      capCharBosses(ch);
+      return res;
+    }
+
+    /* ---- 동기화 실행 ---- */
+    const syncState = { busy: false };
+    let lastSyncInfo = "";
+
+    function syncTargets() {
+      const out = [];
+      const seen = {};
+      ["normal", "challengers"].forEach(function (server) {
+        (crystal.chars[server] || []).forEach(function (ch) {
+          if (!ch || !ch.ocid) return;
+          if (seen[ch.ocid]) return;
+          seen[ch.ocid] = true;
+          out.push({ server: server, ch: ch });
+        });
+      });
+      return out;
+    }
+
+    async function runBossSync(where) {
+      const key = getApiKey();
+      const logEl = document.getElementById("apiSyncLog");
+      const hintEl = document.getElementById("csApiHint");
+
+      function log(kind, name, msg) {
+        if (where === "api" && logEl) {
+          const row = el("div", "log-row " + kind);
+          row.appendChild(el("span", "log-nm", name));
+          row.appendChild(el("span", "log-msg", msg));
+          logEl.appendChild(row);
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      }
+      function progress(txt) {
+        if (hintEl) hintEl.textContent = txt;
+      }
+
+      if (!key) {
+        showToast("API 키를 먼저 저장해 주세요", false);
+        setView("api");
+        return;
+      }
+      if (syncState.busy) { showToast("이미 동기화 중이에요", false); return; }
+
+      const targets = syncTargets();
+      if (where === "api" && logEl) logEl.innerHTML = "";
+      if (!targets.length) {
+        const msg = "ocid가 저장된 캐릭터가 없어요. 위에서 계정 캐릭터를 먼저 불러와 넣어 주세요.";
+        if (where === "api") { log("skip", "안내", msg); apiMsg("apiImportMsg", msg, "err"); }
+        else { lastSyncInfo = msg; renderApiBits(); showToast(msg, false); }
+        return;
+      }
+
+      syncState.busy = true;
+      const btn = document.getElementById("syncNowBtn");
+      const apiBtn = document.getElementById("apiSyncBtn");
+      if (btn) btn.disabled = true;
+      if (apiBtn) apiBtn.disabled = true;
+
+      let ok = 0, skipped = 0, clearedTotal = 0, autoTotal = 0;
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
+          const nm = t.ch.name || "캐릭터";
+          if (i > 0) await sleep(SYNC_GAP_MS);
+          progress("동기화 중… " + (i + 1) + " / " + targets.length);
+          let data = null;
+          try {
+            data = await nexonGet("/scheduler/character-state?ocid=" + encodeURIComponent(t.ch.ocid), key);
+          } catch (e1) {
+            if (e1.status === 429) {
+              await sleep(1400);
+              try { data = await nexonGet("/scheduler/character-state?ocid=" + encodeURIComponent(t.ch.ocid), key); }
+              catch (e2) { e1 = e2; }
+            }
+            if (!data) {
+              skipped += 1;
+              log("skip", nm, "건너뜀 · " + (e1.message || "조회 실패"));
+              continue;
+            }
+          }
+          const r = applyStateToChar(t.ch, data);
+          ok += 1;
+          clearedTotal += r.cleared;
+          autoTotal += r.auto.length;
+          if (r.cleared > 0) {
+            let msg = "완료 " + r.cleared + "개";
+            if (r.auto.length) msg += " · 자동 추가 " + r.auto.length + "개(" + r.auto.join(", ") + ")";
+            if (r.capped.length) msg += " · 12개 초과로 제외: " + r.capped.join(", ");
+            log("ok", nm, msg);
+          } else {
+            log("", nm, "완료한 보스 없음 (조회 " + r.matched + "개)");
+          }
+          if (r.unknown.length) log("skip", nm, "이 계산기에 없는 보스: " + r.unknown.join(", "));
+        }
+        saveChars("normal");
+        saveChars("challengers");
+        renderCrystal();
+
+        lastSyncInfo = "마지막 동기화 " + hhmm(new Date().toISOString()) +
+          " · " + ok + "명 반영" + (clearedTotal ? " · 완료 " + clearedTotal + "개" : "") +
+          (skipped ? " · " + skipped + "명 건너뜀" : "");
+        renderApiBits();
+        if (where === "api") {
+          log(ok ? "ok" : "skip", "결과", lastSyncInfo);
+        } else {
+          showToast("동기화 완료 · " + ok + "명 반영" + (skipped ? " · " + skipped + "명 건너뜀" : ""), false);
+        }
+      } finally {
+        syncState.busy = false;
+        if (btn) btn.disabled = false;
+        if (apiBtn) apiBtn.disabled = false;
+      }
+    }
+
+    /* ---- API 화면: 키 / 캐릭터 목록 / 넣기 ---- */
+    const apiState = {
+      tab: "normal",
+      chars: [],
+      loaded: false,
+      sel: { normal: [], challengers: [] }
+    };
+
+    function apiMsg(id, text, kind) {
+      const box = typeof id === "string" ? document.getElementById(id) : id;
+      if (!box) return;
+      box.textContent = text || "";
+      box.className = "api-msg" + (kind ? " " + kind : "");
+    }
+
+    function worldServer(world) {
+      return /챌린저스/.test(String(world || "")) ? "challengers" : "normal";
+    }
+
+    function flattenAccount(data) {
+      const out = [];
+      const accounts = Array.isArray(data && data.account_list) ? data.account_list : [];
+      accounts.forEach(function (acc) {
+        const list = Array.isArray(acc && acc.character_list) ? acc.character_list : [];
+        list.forEach(function (c) {
+          if (!c || !c.ocid) return;
+          out.push({
+            ocid: String(c.ocid),
+            name: String(c.character_name || ""),
+            world: String(c.world_name || (acc.world_name || "")),
+            cls: String(c.character_class || ""),
+            level: Number(c.character_level) || 0,
+            server: worldServer(c.world_name || acc.world_name)
+          });
+        });
+      });
+      return out;
+    }
+
+    function charsOfServer(server) {
+      return apiState.chars.filter(function (c) { return c.server === server; });
+    }
+
+    function saveCachedChars() {
+      try { localStorage.setItem(API_CACHE_STORE, JSON.stringify(apiState.chars)); } catch (e) {}
+    }
+
+    function loadCachedChars() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(API_CACHE_STORE));
+        if (Array.isArray(raw) && raw.length) {
+          apiState.chars = raw.filter(function (c) { return c && c.ocid; });
+          apiState.loaded = apiState.chars.length > 0;
+          return apiState.loaded;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function findCalcCharByName(server, name) {
+      const list = crystal.chars[server] || [];
+      for (let i = 0; i < list.length; i++) {
+        if ((list[i].name || "") === name) return list[i];
+      }
+      return null;
+    }
+
+    function renderApiChars() {
+      const box = document.getElementById("apiCharList");
+      const row = document.getElementById("apiImportRow");
+      if (!box) return;
+      const list = charsOfServer(apiState.tab);
+      const sel = apiState.sel[apiState.tab] || [];
+      box.innerHTML = "";
+
+      document.querySelectorAll("#apiServerTabs button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.server === apiState.tab);
+        const cnt = (apiState.sel[b.dataset.server] || []).length;
+        b.textContent = (b.dataset.server === "normal" ? "일반 서버" : "챌린저스 서버") +
+          (apiState.loaded ? " " + charsOfServer(b.dataset.server).length : "") +
+          (cnt ? " · 선택 " + cnt : "");
+      });
+
+      if (!apiState.loaded) {
+        box.appendChild(el("div", "api-empty", "API 키를 저장하고 ‘불러오기’를 누르면 이 계정 캐릭터가 나옵니다."));
+        if (row) row.style.display = "none";
+        return;
+      }
+      if (!list.length) {
+        box.appendChild(el("div", "api-empty", apiState.tab === "challengers"
+          ? "챌린저스 서버 캐릭터가 없어요."
+          : "일반 서버 캐릭터가 없어요."));
+        if (row) row.style.display = "none";
+        return;
+      }
+
+      list.sort(function (a, b) { return b.level - a.level; });
+      list.forEach(function (c) {
+        const inCalc = findCalcCharByName(c.server, c.name);
+        const isSel = sel.indexOf(c.ocid) >= 0;
+        const full = sel.length >= MAX_CHARS && !isSel;
+        const item = document.createElement("label");
+        item.className = "api-char" + (isSel ? " sel" : "") + (full ? " off" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isSel;
+        cb.disabled = full;
+        cb.addEventListener("change", function () {
+          const arr = apiState.sel[apiState.tab] || (apiState.sel[apiState.tab] = []);
+          const at = arr.indexOf(c.ocid);
+          if (cb.checked && at < 0) {
+            if (arr.length >= MAX_CHARS) { cb.checked = false; showToast("서버당 최대 " + MAX_CHARS + "개까지 넣을 수 있어요", false); return; }
+            arr.push(c.ocid);
+          } else if (!cb.checked && at >= 0) {
+            arr.splice(at, 1);
+          }
+          renderApiChars();
+        });
+
+        const main = el("div", "api-char-main");
+        main.appendChild(el("b", "", c.name));
+        main.appendChild(el("span", "", [c.world, c.cls, "Lv." + c.level].filter(Boolean).join(" · ")));
+
+        const tag = el("span", "api-char-tag" + (inCalc && inCalc.ocid ? " on" : ""),
+          inCalc ? (inCalc.ocid ? "계산기 · 연결됨" : "계산기에 있음") : "새로 추가");
+
+        item.appendChild(cb);
+        item.appendChild(main);
+        item.appendChild(tag);
+        box.appendChild(item);
+      });
+
+      if (row) row.style.display = "";
+      const totalSel = (apiState.sel.normal || []).length + (apiState.sel.challengers || []).length;
+      apiMsg("apiImportMsg", totalSel ? "선택 " + totalSel + "개 (서버당 최대 " + MAX_CHARS + ")" : "넣을 캐릭터를 체크해 주세요", "");
+      const importBtn = document.getElementById("apiImportBtn");
+      if (importBtn) importBtn.disabled = totalSel === 0;
+    }
+
+    function importApiChars() {
+      let added = 0, linked = 0;
+      const fullServers = [];
+      ["normal", "challengers"].forEach(function (server) {
+        const sel = apiState.sel[server] || [];
+        if (!sel.length) return;
+        const list = crystal.chars[server] || (crystal.chars[server] = []);
+        sel.forEach(function (ocid) {
+          const meta = apiState.chars.filter(function (c) { return c.ocid === ocid; })[0];
+          if (!meta) return;
+          const exist = findCalcCharByName(server, meta.name);
+          if (exist) {
+            const changed = exist.ocid !== meta.ocid || exist.world !== meta.world;
+            exist.ocid = meta.ocid;
+            exist.world = meta.world;
+            if (changed) linked += 1;
+            return;
+          }
+          if (list.length >= MAX_CHARS) {
+            if (fullServers.indexOf(server) < 0) fullServers.push(server);
+            return;
+          }
+          const ch = makeChar(meta.name);
+          ch.ocid = meta.ocid;
+          ch.world = meta.world;
+          list.push(ch);
+          added += 1;
+        });
+        crystal.active[server] = undefined;
+        saveChars(server);
+      });
+
+      renderCrystal();
+      renderApiChars();
+      lastSyncInfo = "";
+      renderApiBits();
+
+      let msg = added || linked
+        ? "계산기에 넣었어요 · 새로 " + added + "개, 연결 " + linked + "개"
+        : "새로 넣을 캐릭터가 없어요 (이미 다 들어 있음)";
+      if (fullServers.length) {
+        msg += " · " + fullServers.map(function (s) { return s === "normal" ? "일반" : "챌린저스"; }).join("·") + " 서버는 10개가 꽉 찼어요";
+      }
+      apiMsg("apiImportMsg", msg, added || linked ? "ok" : "");
+      showToast(msg, false);
+    }
+
+    function renderApiBits() {
+      const key = getApiKey();
+      const dot = document.getElementById("apiNavDot");
+      if (dot) {
+        dot.classList.toggle("on", !!key);
+        dot.title = key ? "API 키 저장됨" : "API 키 없음";
+      }
+      const st = document.getElementById("apiStatus");
+      if (st) {
+        st.textContent = key ? "키 저장됨" : "키 없음";
+        st.className = "api-status" + (key ? " on" : "");
+      }
+      const syncBtn = document.getElementById("syncNowBtn");
+      if (syncBtn) syncBtn.style.display = key ? "" : "none";
+      const hint = document.getElementById("csApiHint");
+      if (hint) {
+        if (!key) {
+          hint.innerHTML = 'API 키를 저장하면 인게임 클리어가 자동 반영돼요 · <a id="csApiLink">🔑 넥슨 API 연동</a>';
+        } else if (lastSyncInfo) {
+          hint.textContent = lastSyncInfo;
+        } else {
+          hint.textContent = "ocid를 넣은 캐릭터를 스케줄러와 맞춰요 (캐릭터당 약 0.3초)";
+        }
+      }
+      const delBtn = document.getElementById("apiDeleteBtn");
+      if (delBtn) delBtn.disabled = !key;
+    }
+
+    function renderApiView() {
+      const input = document.getElementById("apiKeyInput");
+      if (input) {
+        const key = getApiKey();
+        if (key && !input.value) input.value = key;
+        input.type = "password";
+        const tg = document.getElementById("apiKeyToggle");
+        if (tg) tg.textContent = "보기";
+      }
+      if (!apiState.loaded && getApiKey()) loadCachedChars();
+      renderApiBits();
+      renderApiChars();
+    }
+
+    async function apiSaveAndTest() {
+      const input = document.getElementById("apiKeyInput");
+      const key = input ? String(input.value || "").trim() : "";
+      if (!key) { apiMsg("apiMsg", "키를 먼저 붙여넣어 주세요", "err"); return; }
+      apiMsg("apiMsg", "연결 확인 중…", "busy");
+      const btn = document.getElementById("apiSaveBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const data = await nexonGet("/character/list", key);
+        storeApiKey(key);
+        apiState.chars = flattenAccount(data);
+        apiState.loaded = true;
+        apiState.sel = { normal: [], challengers: [] };
+        saveCachedChars();
+        renderApiChars();
+        const n = apiState.chars.length;
+        apiMsg("apiMsg", n ? "연결 성공 · 캐릭터 " + n + "개를 찾았어요" : "연결 성공 · 이 계정에 캐릭터가 없어요", "ok");
+        renderApiBits();
+        showToast("API 연결 성공", false);
+      } catch (e) {
+        apiMsg("apiMsg", e.message || "연결에 실패했어요", "err");
+        const st = document.getElementById("apiStatus");
+        if (st) { st.textContent = "연결 실패"; st.className = "api-status err"; }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function apiFetchChars() {
+      const key = getApiKey();
+      if (!key) { apiMsg("apiMsg", "API 키를 먼저 저장해 주세요", "err"); return; }
+      const btn = document.getElementById("apiListBtn");
+      if (btn) btn.disabled = true;
+      apiMsg("apiImportMsg", "불러오는 중…", "busy");
+      try {
+        const data = await nexonGet("/character/list", key);
+        apiState.chars = flattenAccount(data);
+        apiState.loaded = true;
+        apiState.sel = { normal: [], challengers: [] };
+        saveCachedChars();
+        renderApiChars();
+        apiMsg("apiMsg", "캐릭터 " + apiState.chars.length + "개를 불러왔어요", "ok");
+      } catch (e) {
+        apiMsg("apiMsg", e.message || "불러오지 못했어요", "err");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    /* ---- 클리어 초기화 (이 서버 탭 전체) ---- */
+    function resetClears() {
+      const server = crystal.tab;
+      const list = crystal.chars[server] || [];
+      const items = [];
+      let n = 0;
+      list.forEach(function (ch) {
+        const flags = {};
+        let hit = false;
+        Object.keys(ch.bosses || {}).forEach(function (bk) {
+          const cfg = ch.bosses[bk];
+          if (!cfg) return;
+          flags[bk] = cfg.cleared === true;
+          if (cfg.cleared === true) { cfg.cleared = false; hit = true; }
+        });
+        const mCleared = !!(ch.monthly && ch.monthly.cleared === true);
+        if (mCleared) {
+          ch.monthly.cleared = false;
+          hit = true;
+        }
+        if (hit) n += 1;
+        items.push({ server: server, chId: ch.id, flags: flags, monthly: mCleared });
+      });
+      if (!n) {
+        showToast("초기화할 클리어 표시가 없어요", false);
+        return;
+      }
+      lastUndo = { type: "clear", items: items };
+      saveChars(server);
+      renderCrystal();
+      showToast("클리어 표시를 초기화했어요 · " + (server === "normal" ? "일반" : "챌린저스") + " " + n + "캐릭터", true);
+    }
+
     /* ---- 프리셋 / 되돌리기 ---- */
     let lastUndo = null;
     let toastTimer = null;
@@ -3329,7 +4558,9 @@
         const boss = BOSS_MAP[bk];
         if (!boss) return;
         const p = Math.min(Math.max(preset.set[bk][1] || 1, 1), boss.max);
-        ch.bosses[bk] = { d: preset.set[bk][0], p: p, on: true };
+        /* 이미 완료한 보스의 클리어 표시는 프리셋을 바꿔도 유지 */
+        const wasCleared = !!(ch.bosses[bk] && ch.bosses[bk].cleared === true);
+        ch.bosses[bk] = { d: preset.set[bk][0], p: p, on: true, cleared: wasCleared };
       });
       crystal.active[crystal.tab] = ch.id;
       saveChars(crystal.tab);
@@ -3347,6 +4578,25 @@
 
     document.getElementById("toastUndo").addEventListener("click", function () {
       if (!lastUndo) return;
+      if (lastUndo.type === "clear") {
+        (lastUndo.items || []).forEach(function (it) {
+          const list = crystal.chars[it.server] || [];
+          for (let i = 0; i < list.length; i++) {
+            if (list[i].id !== it.chId) continue;
+            const ch = list[i];
+            Object.keys(it.flags || {}).forEach(function (bk) {
+              if (ch.bosses[bk]) ch.bosses[bk].cleared = it.flags[bk] === true;
+            });
+            if (ch.monthly) ch.monthly.cleared = it.monthly === true;
+            break;
+          }
+          saveChars(it.server);
+        });
+        renderCrystal();
+        lastUndo = null;
+        document.getElementById("toast").classList.remove("show");
+        return;
+      }
       const chars = crystal.chars[crystal.tab];
       let target = null;
       for (let i = 0; i < chars.length; i++) {
@@ -3361,6 +4611,87 @@
       lastUndo = null;
       document.getElementById("toast").classList.remove("show");
     });
+
+    /* ============================================================
+       🔑 API 연동 / 클리어 이벤트
+       ============================================================ */
+    document.querySelectorAll("#apiServerTabs button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        apiState.tab = b.dataset.server;
+        renderApiChars();
+      });
+    });
+
+    (function initApiView() {
+      const saveBtn = document.getElementById("apiSaveBtn");
+      if (saveBtn) saveBtn.addEventListener("click", apiSaveAndTest);
+
+      const toggle = document.getElementById("apiKeyToggle");
+      const input = document.getElementById("apiKeyInput");
+      if (toggle && input) {
+        toggle.addEventListener("click", function () {
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          toggle.textContent = showing ? "보기" : "가리기";
+        });
+      }
+      if (input) {
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); apiSaveAndTest(); }
+        });
+      }
+
+      let delArm = 0;
+      const delBtn = document.getElementById("apiDeleteBtn");
+      if (delBtn) {
+        delBtn.addEventListener("click", function () {
+          if (!getApiKey()) { showToast("저장된 키가 없어요", false); return; }
+          if (!delArm || Date.now() - delArm > 4500) {
+            delArm = Date.now();
+            delBtn.textContent = "한 번 더 누르면 삭제";
+            setTimeout(function () {
+              if (Date.now() - delArm >= 4500) delBtn.textContent = "키 삭제";
+            }, 4600);
+            return;
+          }
+          delArm = 0;
+          delBtn.textContent = "키 삭제";
+          storeApiKey("");
+          if (input) input.value = "";
+          try { localStorage.removeItem(API_CACHE_STORE); } catch (e) {}
+          apiState.chars = [];
+          apiState.loaded = false;
+          apiState.sel = { normal: [], challengers: [] };
+          renderApiChars();
+          apiMsg("apiMsg", "키를 삭제했어요. 계산기의 캐릭터·클리어 표시는 그대로 남습니다.", "");
+          showToast("API 키를 삭제했어요", false);
+        });
+      }
+
+      const listBtn = document.getElementById("apiListBtn");
+      if (listBtn) listBtn.addEventListener("click", apiFetchChars);
+
+      const importBtn = document.getElementById("apiImportBtn");
+      if (importBtn) importBtn.addEventListener("click", importApiChars);
+
+      const apiSyncBtn = document.getElementById("apiSyncBtn");
+      if (apiSyncBtn) apiSyncBtn.addEventListener("click", function () { runBossSync("api"); });
+
+      const panelSyncBtn = document.getElementById("syncNowBtn");
+      if (panelSyncBtn) panelSyncBtn.addEventListener("click", function () { runBossSync("panel"); });
+
+      const resetBtn = document.getElementById("clearResetBtn");
+      if (resetBtn) resetBtn.addEventListener("click", resetClears);
+
+      /* 요약 패널 안의 ‘넥슨 API 연동’ 링크 */
+      document.addEventListener("click", function (e) {
+        const t = e.target;
+        if (t && t.id === "csApiLink") {
+          e.preventDefault();
+          setView("api");
+        }
+      });
+    })();
 
     /* ---- 이벤트 ---- */
     document.querySelectorAll("#serverTabs button").forEach(function (b) {
@@ -3584,6 +4915,7 @@
     })();
 
     /* ---- 시작 ---- */
+    renderApiBits();
     renderCrystal();
     setView(localStorage.getItem(STORAGE_PREFIX + "view") || "split");
   </script>
