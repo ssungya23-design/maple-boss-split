@@ -787,6 +787,62 @@
     .cap-note.ok { color: var(--green); }
     .cap-note.idle { color: var(--muted); font-weight: 500; }
 
+    /* 90개 초과: 한도에서 빠진 결정석을 펼쳐 보는 목록 */
+    .cap-over { margin-top: 7px; }
+    .cap-toggle {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--surface);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 5px 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cap-toggle:hover { background: var(--surface-2); }
+    .cap-list {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 6px;
+      max-height: 238px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .cap-list.open { display: flex; }
+    .cap-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 4px 8px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-size: 0.7rem;
+      line-height: 1.35;
+    }
+    .cap-item .ci-who {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .cap-item .ci-who b { color: var(--text); font-weight: 700; }
+    .cap-item .ci-val {
+      flex: 0 0 auto;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      color: var(--danger);
+      white-space: nowrap;
+    }
+    .cap-list-empty { font-size: 0.68rem; color: var(--muted); padding: 2px 2px; }
+
     /* ===== 주간 결정 계산기: 2단 레이아웃 ===== */
     .calc-layout {
       display: grid;
@@ -1459,6 +1515,10 @@
       font-family: "JetBrains Mono", monospace;
       white-space: nowrap;
     }
+    /* 90개 초과: 선택 총 개수까지 같이 보여야 해서 한 줄을 다 쓴다 */
+    .count-box.over { flex: 1 1 100%; }
+    .count-sub.wide { white-space: normal; line-height: 1.4; word-break: keep-all; }
+    .count-v .cv-sub { font-size: 0.66rem; font-weight: 700; color: var(--danger); margin-left: 2px; }
 
     /* ===== 맨 위로 ===== */
     .to-top {
@@ -2120,6 +2180,8 @@
     .log-row .log-msg { color: var(--muted); min-width: 0; }
     .log-row.ok { border-color: var(--green); }
     .log-row.ok .log-msg { color: var(--green); }
+    .log-row.note { border-color: var(--bm); }
+    .log-row.note .log-msg { color: var(--bm); font-weight: 600; }
     .log-row.skip { border-color: var(--warn); }
     .log-row.skip .log-msg { color: var(--warn); }
     .log-row.err { border-color: var(--danger); }
@@ -2325,6 +2387,10 @@
                 </div>
                 <div class="bar" id="accBarWrap"><div id="accBar"></div></div>
                 <div class="cap-note idle" id="capNote">한도까지 90개 남았습니다.</div>
+                <div class="cap-over" id="capOver" style="display:none;">
+                  <button type="button" class="cap-toggle" id="capToggle" aria-expanded="false" aria-controls="capList">제외된 0개 보기 ▾</button>
+                  <div class="cap-list" id="capList"></div>
+                </div>
 
                 <div class="clear-summary" id="clearSummary">
                   <div class="cs-head">
@@ -3327,7 +3393,8 @@
       tab: localStorage.getItem(CRY_PREFIX + "tab") === "challengers" ? "challengers" : "normal",
       /* undefined = 아직 고른 적 없음(첫 캐릭터 자동), null = 전부 접힘 */
       active: { normal: undefined, challengers: undefined },
-      chars: { normal: loadChars("normal"), challengers: loadChars("challengers") }
+      chars: { normal: loadChars("normal"), challengers: loadChars("challengers") },
+      capOpen: false   /* 90개 초과 — '제외된 N개 보기' 펼침 상태 */
     };
 
     function saveChars(server) {
@@ -3454,7 +3521,9 @@
         weeklyCount: all.length - bm.length,
         bmCount: bm.length,
         bmTotal: sum(bm),
-        bmCountedCount: bm.filter(function (c) { return c.counted; }).length
+        bmCountedCount: bm.filter(function (c) { return c.counted; }).length,
+        /* 90개 한도 안에 실제로 들어간 검마 금액만 따로 */
+        bmCountedTotal: sum(bm.filter(function (c) { return c.counted; }))
       };
     }
 
@@ -3755,6 +3824,9 @@
       presetWrap.appendChild(presetRow);
       body.appendChild(presetWrap);
 
+      /* 월간 검은 마법사 — 프리셋 바로 아래, 주간 보스 목록 맨 위에 (한눈에 보이게) */
+      body.appendChild(buildMonthlyBlock(ch));
+
       const listLabel = el("div", "list-label");
       listLabel.appendChild(el("span", "", "주간 보스 (캐릭터당 " + CHAR_WEEKLY_LIMIT + "개)"));
       const listCnt = el("span", "", "0 / " + CHAR_WEEKLY_LIMIT + "개");
@@ -3767,7 +3839,6 @@
         list.appendChild(buildBossRow(ch, boss));
       });
       body.appendChild(list);
-      body.appendChild(buildMonthlyBlock(ch));
 
       card.appendChild(head);
       card.appendChild(body);
@@ -3793,8 +3864,8 @@
 
       const title = el("div", "monthly-title");
       title.appendChild(makeBossIcon("blackMage", BLACK_MAGE.name));
-      title.appendChild(el("span", "", BLACK_MAGE.name));
-      title.appendChild(el("span", "monthly-tag", "주간 12개와 별개 · 계정 90개 한도 포함"));
+      title.appendChild(el("span", "", "월간 보스 · " + BLACK_MAGE.name));
+      title.appendChild(el("span", "monthly-tag", "주간 12개 별개 · 90개 한도 포함"));
 
       top.appendChild(toggle);
       top.appendChild(title);
@@ -3833,8 +3904,8 @@
         renderCrystal();
       });
 
-      const val = el("div", "monthly-value", fmtCompact(monthlyValue(m)) + " (1인몫)");
-      val.title = fmtNum(monthlyValue(m)) + " 메소";
+      const val = el("div", "monthly-value", fmtCompact(monthlyValue(m)) + " (1인당)");
+      val.title = "1인당 분배금 " + fmtNum(monthlyValue(m)) + " 메소";
 
       const capTag = el("span", "cap-tag", "한도초과");
       capTag.dataset.role = "bmcap";
@@ -3861,6 +3932,56 @@
       block.appendChild(top);
       block.appendChild(row);
       return block;
+    }
+
+    /* ---- 90개 한도에서 제외된 결정석 목록 ---- */
+    function renderCapOver(stats, chById) {
+      const wrap = document.getElementById("capOver");
+      const btn = document.getElementById("capToggle");
+      const list = document.getElementById("capList");
+      if (!wrap || !btn || !list) return;
+
+      const over = stats.over || [];
+      if (!over.length) {
+        wrap.style.display = "none";
+        btn.setAttribute("aria-expanded", "false");
+        btn.textContent = "제외된 0개 보기 ▾";
+        if (crystal.capOpen) { list.classList.remove("open"); list.innerHTML = ""; }
+        return;
+      }
+
+      wrap.style.display = "";
+      btn.textContent = "제외된 " + over.length + "개 " + (crystal.capOpen ? "접기 ▴" : "보기 ▾");
+      btn.setAttribute("aria-expanded", crystal.capOpen ? "true" : "false");
+      list.classList.toggle("open", !!crystal.capOpen);
+
+      /* 접혀 있을 때는 목록을 만들지 않는다 (열었을 때만 DOM 생성) */
+      list.innerHTML = "";
+      if (!crystal.capOpen) return;
+
+      over.forEach(function (c) {
+        const ch = chById[c.chId];
+        const item = el("div", "cap-item");
+        const who = el("span", "ci-who");
+        let bossName = c.bk;
+        let diffLabel = "";
+        if (c.kind === "bm") {
+          bossName = BLACK_MAGE.name;
+          diffLabel = bmDiff(c.diffKey)[1];
+        } else if (BOSS_MAP[c.bk]) {
+          bossName = BOSS_MAP[c.bk].name;
+          diffLabel = diffOf(BOSS_MAP[c.bk], c.diffKey)[1];
+        }
+        who.appendChild(el("b", "", ch ? (ch.name || "캐릭터") : "캐릭터"));
+        who.appendChild(document.createTextNode(
+          " · " + bossName + "(" + diffLabel + ", " + (c.party || 1) + "인)"
+        ));
+        const val = el("span", "ci-val", fmtCompact(c.value));
+        val.title = fmtNum(c.value) + " 메소";
+        item.appendChild(who);
+        item.appendChild(val);
+        list.appendChild(item);
+      });
     }
 
     function renderCrystal() {
@@ -3927,10 +4048,26 @@
 
       document.getElementById("accTotal").textContent = fmtEokMan(total) + (total > 0 ? " 메소" : "");
       document.getElementById("accTotalKo").textContent = fmtNum(total) + " 메소";
-      document.getElementById("accCount").textContent = n + " / " + WEEKLY_LIMIT + "개";
+
+      const accCountEl = document.getElementById("accCount");
       const cntSub = document.getElementById("accCountSub");
-      if (cntSub) {
-        cntSub.textContent = "주간 " + stats.weeklyCount + " · 검마 " + stats.bmCount;
+      const countBox = accCountEl ? accCountEl.parentElement : null;
+      if (excCount > 0) {
+        /* 90개를 넘었을 때: 고른 99개가 아니라 한도에 실제로 반영된 90개를 크게 보여 준다 */
+        accCountEl.textContent = WEEKLY_LIMIT + " / " + WEEKLY_LIMIT + "개 반영";
+        if (cntSub) {
+          cntSub.textContent = "선택 총 " + n + "개 (주간 " + stats.weeklyCount + " · 검마 " + stats.bmCount + ") · " +
+            excCount + "개 초과 제외";
+          cntSub.classList.add("wide");
+        }
+        if (countBox) countBox.classList.add("over");
+      } else {
+        accCountEl.textContent = n + " / " + WEEKLY_LIMIT + "개";
+        if (cntSub) {
+          cntSub.textContent = "주간 " + stats.weeklyCount + " · 검마 " + stats.bmCount;
+          cntSub.classList.remove("wide");
+        }
+        if (countBox) countBox.classList.remove("over");
       }
 
       const barWrap = document.getElementById("accBarWrap");
@@ -3952,11 +4089,18 @@
         note.textContent = "한도까지 " + (WEEKLY_LIMIT - n) + "개 남았습니다.";
       }
 
-      /* 월간 검은 마법사 합계 (90개 한도에 포함된 금액) */
-      const bmTotal = stats.bmTotal;
-      document.getElementById("accMonthly").textContent = bmTotal > 0 ? fmtEokMan(bmTotal) + " 메소" : "0 메소";
+      /* 90개 초과 — 한도에서 밀려난 결정석을 그대로 펼쳐 볼 수 있게 */
+      renderCapOver(stats, chById);
+
+      /* 월간 검은 마법사 합계 — 위 계정 수령액에 실제로 포함된 검마 결정만 더한 값 */
+      const bmIn = stats.bmCountedTotal;
+      const bmOut = stats.bmTotal - bmIn;
+      document.getElementById("accMonthly").textContent = bmIn > 0 ? fmtEokMan(bmIn) + " 메소" : "0 메소";
       document.getElementById("accMonthlyKo").textContent =
-        fmtNum(bmTotal) + " 메소 · " + stats.bmCount + "개 캐릭터 · 위 합계에 포함";
+        fmtNum(bmIn) + " 메소 · " + stats.bmCountedCount + "개 캐릭터" +
+        (bmOut > 0
+          ? " · 한도 밖 " + (stats.bmCount - stats.bmCountedCount) + "개(" + fmtCompact(bmOut) + ") 제외"
+          : " · 위 합계에 포함");
 
       /* ---- 클리어 수익 요약 (오른쪽 패널) ---- */
       (function renderClearSummary() {
@@ -3970,7 +4114,9 @@
         document.getElementById("csLeft").textContent = fmtEokMan(leftVal) || "0";
         document.getElementById("csLeftKo").textContent = fmtNum(leftVal) + " 메소";
 
-        document.getElementById("csProgText").textContent = doneCnt + " / " + clearTotalCnt + " 클리어";
+        document.getElementById("csProgText").textContent = vacCnt > 0
+          ? "한도 내 " + doneCnt + " / " + clearTotalCnt + "개 (전체 " + (doneCnt + vacCnt) + "개 클리어)"
+          : doneCnt + " / " + clearTotalCnt + " 클리어";
         const csBar = document.getElementById("csBar");
         if (csBar) csBar.style.width = (clearTotalCnt ? Math.round((doneCnt / clearTotalCnt) * 100) : 0) + "%";
 
@@ -4001,7 +4147,7 @@
         }
         byChar[ch.id] = {
           cnt: 0, total: 0, selCnt: 0, selTotal: 0,
-          bm: 0, bmOn: false, bmCounted: false,
+          bm: 0, bmOn: false, bmCounted: false, bmParty: 1,
           clearCnt: cc, planCnt: pc
         };
       });
@@ -4012,6 +4158,7 @@
           b.bm = c.value;
           b.bmOn = true;
           b.bmCounted = !!c.counted;
+          b.bmParty = c.party || 1;
           return;
         }
         b.selCnt += 1;
@@ -4061,10 +4208,13 @@
           exactEl.textContent = b.totalAll > 0 ? fmtNum(b.totalAll) + " 메소" : "";
         }
         if (bmEl) {
-          bmEl.textContent = b.bmOn ? "🌑 검마 " + fmtCompact(b.bm) + (b.bmCounted ? " 포함" : " 초과") : "";
+          bmEl.textContent = b.bmOn
+            ? "🌑 검마 " + (b.bmParty || 1) + "인 · " + fmtCompact(b.bm) + (b.bmCounted ? " 포함" : " 초과")
+            : "";
           bmEl.classList.toggle("off", !b.bmOn);
           bmEl.title = b.bmOn
-            ? "월간 검은 마법사 " + fmtNum(b.bm) + " 메소 · " + (b.bmCounted ? "90개 한도 안에 포함" : "90개 한도 밖(제외)")
+            ? "월간 검은 마법사 " + (b.bmParty || 1) + "인 · 1인당 " + fmtNum(b.bm) + " 메소 · " +
+              (b.bmCounted ? "90개 한도 안에 포함" : "90개 한도 밖(제외)")
             : "";
         }
 
@@ -4109,14 +4259,14 @@
             b.selCnt + " / " + CHAR_WEEKLY_LIMIT + "개");
           const money = el("span", "roster-money", b.totalAll > 0 ? fmtEokMan(b.totalAll) + " 메소" : "0 메소");
           const bm = el("span", "roster-bm" + (b.bmOn ? "" : " off"),
-            b.bmOn ? "🌑 검마 " + fmtCompact(b.bm) : "");
+            b.bmOn ? "🌑 검마 " + (b.bmParty || 1) + "인 · " + fmtCompact(b.bm) : "");
 
           row.appendChild(name);
           row.appendChild(cnt);
           row.appendChild(money);
           row.appendChild(bm);
           row.title = (ch.name || "캐릭터") + " · 주간 " + b.selCnt + "/" + CHAR_WEEKLY_LIMIT +
-            "개 · " + fmtNum(b.totalAll) + " 메소" + (b.bmOn ? " (검마 " + fmtNum(b.bm) + " 포함)" : "");
+            "개 · " + fmtNum(b.totalAll) + " 메소" + (b.bmOn ? " (검마 " + (b.bmParty || 1) + "인 " + fmtNum(b.bm) + " 포함)" : "");
           row.addEventListener("click", function () { focusChar(ch.id); });
           roster.appendChild(row);
         });
@@ -4202,6 +4352,7 @@
     const API_CACHE_STORE = STORAGE_PREFIX + "nexon_char_cache";
     const NEXON_BASE = "https://open.api.nexon.com/maplestory/v1";
     const SYNC_GAP_MS = 280;
+    const SYNC_PARTY_NOTE = "넥슨 API에는 파티 인원 정보가 없어 새로 추가된 보스·검마는 1인으로 들어갑니다. 다인격 보스는 인원을 맞춰 주세요.";
 
     const NEXON_ERR_TXT = {
       OPENAPI00001: "넥슨 서버에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
@@ -4329,6 +4480,8 @@
 
         if (bk === "blackMage") {
           if (!ch.monthly) ch.monthly = newMonthly();
+          /* 재동기화는 이미 맞춰 둔 파티 인원을 절대 덮어쓰지 않는다 (API에는 인원 정보가 없음) */
+          const keepBmP = Math.min(Math.max(Number(ch.monthly.p) || 1, 1), BLACK_MAGE.max);
           if (!complete) return;
           ch.monthly.cleared = true;
           res.cleared += 1;
@@ -4337,6 +4490,7 @@
             if (dk === "hard" || dk === "extreme") ch.monthly.d = dk;
             res.auto.push(BLACK_MAGE.name);
           }
+          ch.monthly.p = keepBmP;
           return;
         }
 
@@ -4348,8 +4502,11 @@
           return;
         }
         res.cleared += 1;
+        /* 새로 추가되는 보스만 1인으로 시작 — 이미 맞춰 둔 인원(cfg.p)은 그대로 둔다 */
+        const keepP = cfg ? Math.min(Math.max(Number(cfg.p) || 1, 1), boss.max) : 1;
         if (!cfg) cfg = ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: false, cleared: false };
         cfg.cleared = true;
+        cfg.p = keepP;
         if (cfg.on === true) return;
 
         const validD = !!(dk && boss.diffs.some(function (x) { return x[0] === dk; }));
@@ -4466,12 +4623,18 @@
 
         lastSyncInfo = "마지막 동기화 " + hhmm(new Date().toISOString()) +
           " · " + ok + "명 반영" + (clearedTotal ? " · 완료 " + clearedTotal + "개" : "") +
-          (skipped ? " · " + skipped + "명 건너뜀" : "");
+          (skipped ? " · " + skipped + "명 건너뜀" : "") +
+          (autoTotal ? " · 새로 추가 " + autoTotal + "개는 1인 기준" : "");
         renderApiBits();
+        if (autoTotal > 0) {
+          /* API에 인원 정보가 없어서 새로 들어온 보스·검마는 1인으로 계산된다 — 그대로 알려 준다 */
+          log("note", "안내", SYNC_PARTY_NOTE);
+        }
         if (where === "api") {
           log(ok ? "ok" : "skip", "결과", lastSyncInfo);
         } else {
-          showToast("동기화 완료 · " + ok + "명 반영" + (skipped ? " · " + skipped + "명 건너뜀" : ""), false);
+          const doneMsg = "동기화 완료 · " + ok + "명 반영" + (skipped ? " · " + skipped + "명 건너뜀" : "");
+          showToast(autoTotal > 0 ? doneMsg + " · " + SYNC_PARTY_NOTE : doneMsg, false, autoTotal > 0 ? 6500 : undefined);
         }
       } finally {
         syncState.busy = false;
@@ -5131,7 +5294,7 @@
     let lastUndo = null;
     let toastTimer = null;
 
-    function showToast(msg, canUndo) {
+    function showToast(msg, canUndo, holdMs) {
       const toast = document.getElementById("toast");
       document.getElementById("toastText").textContent = msg;
       document.getElementById("toastUndo").style.display = canUndo && lastUndo ? "inline-block" : "none";
@@ -5139,7 +5302,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () {
         toast.classList.remove("show");
-      }, canUndo ? 5200 : 2600);
+      }, holdMs || (canUndo ? 5200 : 2600));
     }
 
     function applyPreset(ch, preset) {
@@ -5167,6 +5330,15 @@
       renderCrystal();
       const card = document.querySelector('.char-card[data-id="' + id + '"]');
       if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* 90개 초과 목록 펼치기/접기 */
+    const capToggleBtn = document.getElementById("capToggle");
+    if (capToggleBtn) {
+      capToggleBtn.addEventListener("click", function () {
+        crystal.capOpen = !crystal.capOpen;
+        refreshCrystal();
+      });
     }
 
     document.getElementById("toastUndo").addEventListener("click", function () {
