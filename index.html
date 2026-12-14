@@ -5350,6 +5350,8 @@
           progress("캐릭터 얼굴 불러오는 중… " + needImg.length + "명");
           const got = await fetchCharImages(needImg);
           if (got) renderCrystal();
+          renderApiBits();   /* 진행 문구를 동기화 요약으로 되돌림 */
+          if (got && where === "api") log("note", "얼굴", "캐릭터 얼굴 " + got + "개 저장됨");
         }
 
         if (where === "api") {

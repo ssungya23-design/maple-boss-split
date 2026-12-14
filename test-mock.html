@@ -5350,6 +5350,8 @@
           progress("캐릭터 얼굴 불러오는 중… " + needImg.length + "명");
           const got = await fetchCharImages(needImg);
           if (got) renderCrystal();
+          renderApiBits();   /* 진행 문구를 동기화 요약으로 되돌림 */
+          if (got && where === "api") log("note", "얼굴", "캐릭터 얼굴 " + got + "개 저장됨");
         }
 
         if (where === "api") {
@@ -6498,7 +6500,7 @@
 
 <script>
 /* ============================================================
-   임시 테스트 하네스 (mock API) — 배포 후 삭제
+   임시 테스트 하네스 (mock API) — 검증 후 삭제
    ============================================================ */
 (function () {
   var FACE = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -6530,7 +6532,7 @@
   window.getApiKey = function () { return 'MOCK-KEY-FOR-TEST'; };
 
   window.nexonGet = function (path) {
-    return new Promise(function (resolve, reject) {
+    return new Promise(function (resolve) {
       setTimeout(function () {
         var ocid = decodeURIComponent(String(path).split('ocid=')[1] || '');
         if (path.indexOf('/scheduler/character-state') === 0) {
@@ -6583,7 +6585,7 @@
 
   var out = document.createElement('div');
   out.id = 'mockOut';
-  out.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:200;max-height:46vh;overflow:auto;' +
+  out.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:200;max-height:40vh;overflow:auto;' +
     'background:#161311;color:#f3efe8;font:12px/1.55 "JetBrains Mono",monospace;padding:10px 12px 14px;' +
     'border-top:2px solid #6d28d9;white-space:pre-wrap;';
   document.body.appendChild(out);
@@ -6604,37 +6606,33 @@
   }
 
   function say(t) { out.textContent = t; }
-
   function line(ok, text) { return (ok ? '✅ ' : '❌ ') + text + '\n'; }
-
-  function stateOf(ch, bk) { return ch.bosses[bk] || null; }
+  function S(ch, bk) { return ch.bosses[bk] || null; }
 
   window.__scenario1 = async function () {
     seed();
-    var A = STATE['mock-main'] = DAILY.concat([
+    STATE['mock-main'] = DAILY.concat([
       { content_name: '윌', difficulty: 'hard', cycle: 'bossWeekly', complete_flag: 'true' },
       { content_name: '찬란한 흉성', difficulty: 'normal', cycle: 'bossWeekly', complete_flag: 'true' },
       { content_name: '진 힐라', difficulty: 'hard', cycle: 'bossWeekly', complete_flag: 'false' }
     ]);
     STATE['mock-sub1'] = [{ content_name: '윌', difficulty: 'hard', cycle: 'bossWeekly', complete_flag: 'true' }];
     STATE['mock-sub2'] = [];
-    var r = await runBossSync('api');
+    await runBossSync('api');
     var ch = crystal.chars.normal[0];
     var sub = crystal.chars.normal[1];
-    var txt = '';
-    txt += '시나리오 1 — 일일 보스 무시 / 12개 꽥 참 교체\n\n';
-    txt += line(!stateOf(ch, 'zakum'), '일일 자쿰(chaos)을 주간 클리어로 안 셀함 — 자쿰 cleared=' + !!(stateOf(ch, 'zakum') || {}).cleared);
-    txt += line(!stateOf(ch, 'magnus'), '일일 매그너스 안 들어옴 (on/추가 없음)');
-    txt += line(!stateOf(ch, 'papulatus') && !stateOf(ch, 'vellum'), '일일 파풀라투스·벨룸도 무시');
-    txt += line(onBossKeys(ch).length === 12, '캐릭터당 12개 유지 — ' + onBossKeys(ch).length + '개');
-    txt += line(!!stateOf(ch, 'hyungseong') && stateOf(ch, 'hyungseong').on === true && stateOf(ch, 'hyungseong').cleared === true, '클리어한 찬란한 흉성을 12개에 밀어넣음 (cleared=true)');
-    txt += line(!!stateOf(ch, 'suu') && stateOf(ch, 'suu').on === false, '가장 싼 미완료 스우를 빼고 교체 — 스우 on=' + ((stateOf(ch, 'suu') || {}).on));
-    txt += line(stateOf(ch, 'will').d === 'hard' && stateOf(ch, 'will').cleared === true, '이미 켜둔 윌은 난이도를 하드로 갱신 — d=' + stateOf(ch, 'will').d);
-    txt += line(!!stateOf(sub, 'will') && stateOf(sub, 'will').on === true, '부캐1은 자리가 남아 윌 자동 추가');
-    txt += '\n리턴값: ' + JSON.stringify({ cleared: r && r.cleared }) + '\n';
-    var last = (function () { try { return document.getElementById('csApiHint').textContent; } catch (e) { return ''; } })();
-    txt += '동기화 힌트: ' + last + '\n';
-    say(txt);
+    var t = '';
+    t += '시나리오 1 — 일일 보스 무시 / 12개 꽉 참 교체\n\n';
+    t += line(!S(ch, 'zakum'), '일일 자쿰(카오스)을 주간 클리어로 안 셈 — cleared=' + !!((S(ch, 'zakum') || {}).cleared));
+    t += line(!S(ch, 'magnus'), '일일 매그너스 안 들어옴');
+    t += line(!S(ch, 'papulatus') && !S(ch, 'vellum'), '일일 파풀라투스·벨룸도 무시');
+    t += line(onBossKeys(ch).length === 12, '캐릭터당 12개 유지 — ' + onBossKeys(ch).length + '개');
+    t += line(!!S(ch, 'hyungseong') && S(ch, 'hyungseong').on === true && S(ch, 'hyungseong').cleared === true, '클리어한 찬란한 흉성을 12개에 밀어넣음');
+    t += line(!!S(ch, 'suu') && S(ch, 'suu').on === false, '가장 싼 미완료 스우를 빼고 교체 — 스우 on=' + ((S(ch, 'suu') || {}).on));
+    t += line(S(ch, 'will').d === 'hard' && S(ch, 'will').cleared === true, '이미 켜둔 윌은 난이도를 하드로 갱신 — d=' + S(ch, 'will').d);
+    t += line(!!S(sub, 'will') && S(sub, 'will').on === true, '부캐1은 자리가 남아 윌 자동 추가');
+    t += '\n동기화 힌트: ' + document.getElementById('csApiHint').textContent + '\n';
+    say(t);
   };
 
   window.__scenario2 = async function () {
@@ -6644,26 +6642,52 @@
     STATE['mock-sub2'] = [];
     await runBossSync('api');
     say('시나리오 2 — 검은 마법사는 조용히 안 넣고 선택창을 띄운다\n\n' +
-        '모달 열림: ' + (document.getElementById('bmModal').classList.contains('open') ? '예' : '아니오') + '\n' +
-        '김동준 검마 on(자동 켜짐이면 안 됨): ' + !!crystal.chars.normal[0].monthly.on + '\n' +
-        '부캐1 검마 on(자동 켜짐이면 안 됨): ' + !!crystal.chars.normal[1].monthly.on + '\n' +
-        '선택 대기(pending): ' + pendingBmChars().length + '명\n' +
-        '90개 집계에 들어간 검마 결정 수: ' + (limitStats('normal').bmCountedCount || 0) + '\n');
+        line(document.getElementById('bmModal').classList.contains('open'), '선택창이 떴다') +
+        line(!crystal.chars.normal[0].monthly.on, '김동준 검마 on 자동 켜짐 없음') +
+        line(!crystal.chars.normal[1].monthly.on, '부캐1 검마 on 자동 켜짐 없음') +
+        line((limitStats('normal').bmCountedCount || 0) === 0, '90개 집계에 몰래 들어간 검마 0개') +
+        '선택 대기(pending): ' + pendingBmChars().length + '명\n');
+  };
+
+  window.__scenario3 = async function () {
+    seed();
+    STATE['mock-main'] = [{ content_name: '검은 마법사', difficulty: 'hard', cycle: 'bossMonthly', complete_flag: 'true' }];
+    STATE['mock-sub1'] = [];
+    STATE['mock-sub2'] = [];
+    await runBossSync('api');
+    var opened1 = document.getElementById('bmModal').classList.contains('open');
+    bmModalSetAll('skip');
+    applyBmChoices();
+    var m1 = crystal.chars.normal[0].monthly;
+    await runBossSync('api');
+    var reopened = document.getElementById('bmModal').classList.contains('open');
+    say('시나리오 3 — 제외를 고르면 다시 묻지 않는다\n\n' +
+        line(opened1, '처음엔 선택창이 떴다') +
+        line(m1.on === false && m1.cleared === false, '제외 선택 → 검마 off 유지') +
+        line(!reopened, '재동기화해도 선택창이 다시 안 뜬다') +
+        line((limitStats('normal').bmCountedCount || 0) === 0, '90개 집계에 들어간 검마 0개') +
+        '히트: ' + document.getElementById('csApiHint').textContent + '\n');
   };
 
   window.__afterApply = function () {
     var ch = crystal.chars.normal[0];
     var sub = crystal.chars.normal[1];
-    var t = '\n적용 후: 김동준 on=' + !!ch.monthly.on + ' clear=' + !!ch.monthly.cleared + ' d=' + ch.monthly.d +
+    document.getElementById('mockOut').textContent += '\n적용 후: 김동준 on=' + !!ch.monthly.on +
+      ' clear=' + !!ch.monthly.cleared + ' d=' + ch.monthly.d +
       ' / 부캐1 on=' + !!sub.monthly.on + ' clear=' + !!sub.monthly.cleared + '\n';
-    var el = document.getElementById('mockOut');
-    el.textContent += t;
   };
 
+  var hideBtn;
   btn('① 일일 보스 무시 · 12개 교체', function () { say('동기화 중…'); window.__scenario1(); });
   btn('② 검은 마법사 선택창', function () { say('동기화 중…'); window.__scenario2(); });
-  btn('③ 선택 적용', function () { applyBmChoices(); setTimeout(window.__afterApply, 60); });
-  btn('④ 처음 상태로', function () { seed(); say('시드 리셋'); });
+  btn('③ 제외 후 재동기화', function () { say('확인 중…'); window.__scenario3(); });
+  btn('④ 선택 적용', function () { applyBmChoices(); setTimeout(window.__afterApply, 60); });
+  btn('⑤ 테스트 바 숨기기', function () {
+    bar.style.display = 'none';
+    out.style.display = 'none';
+    document.getElementById('bmModal').style.paddingTop = '0';
+  });
+  btn('⑥ 처음 상태로', function () { seed(); say('시드 리셋'); });
 
   document.body.appendChild(bar);
 })();
