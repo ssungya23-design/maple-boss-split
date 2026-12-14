@@ -24,6 +24,8 @@
       --danger: #dc2626;
       --gem: #4f46e5;
       --gem-soft: #ecebff;
+      --bm: #6d28d9;
+      --bm-soft: #f1ebff;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(28, 26, 23, 0.05);
       --side: 236px;
@@ -49,6 +51,8 @@
         --danger: #f87171;
         --gem: #a5b4fc;
         --gem-soft: #232347;
+        --bm: #c4b5fd;
+        --bm-soft: #251f3d;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
       }
     }
@@ -68,6 +72,8 @@
       margin: 0 auto;
       padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
     }
+
+    .wrap.wide { max-width: 1200px; }
 
     header {
       display: flex;
@@ -714,7 +720,7 @@
       border-radius: var(--radius);
       padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      margin-bottom: 0;
     }
 
     .acc-top {
@@ -781,11 +787,275 @@
     .cap-note.ok { color: var(--green); }
     .cap-note.idle { color: var(--muted); font-weight: 500; }
 
+    /* ===== 주간 결정 계산기: 2단 레이아웃 ===== */
+    .calc-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 344px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .calc-main { min-width: 0; }
+
+    .calc-side {
+      position: sticky;
+      top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding-bottom: 2px;
+    }
+
+    @media (max-width: 1024px) {
+      .calc-layout { grid-template-columns: 1fr; }
+      .calc-main, .calc-side { display: contents; }
+      #serverTabs { order: 0; }
+      .tab-note { order: 1; }
+      .acc-card { order: 2; }
+      #charList { order: 3; }
+      .roster-card { order: 4; }
+    }
+
+    .calc-side .acc-v { font-size: 1.3rem; }
+
+    /* 계정 요약 하단 월간 영역 */
+    .acc-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 13px 0 11px;
+    }
+
+    .acc-monthly .acc-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-radius: 5px;
+      padding: 2px 5px;
+      margin-left: 4px;
+      vertical-align: 1px;
+    }
+
+    .acc-m-v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--bm);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .acc-m-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* 본캐·부캐 현황 */
+    .roster-card { padding: 14px; }
+
+    .server-pill {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--gem);
+      background: var(--gem-soft);
+      border-radius: 6px;
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
+
+    .roster-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .roster-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 8px;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 7px 9px;
+      cursor: pointer;
+    }
+    .roster-row:hover { border-color: var(--gem); }
+    .roster-row.active { border-color: var(--gem); background: var(--gem-soft); }
+
+    .roster-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .roster-row.active .roster-name::before {
+      content: "▸ ";
+      color: var(--gem);
+    }
+
+    .roster-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .roster-count.full { color: var(--green); }
+
+    .roster-money {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .roster-bm {
+      grid-column: 2 / 3;
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--bm);
+      background: var(--bm-soft);
+      border-radius: 5px;
+      padding: 2px 5px;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .roster-bm.off { display: none; }
+
+    .roster-empty {
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 6px 2px;
+    }
+
+    /* 캐릭터당 12개 배지 */
+    .char-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 7px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .char-count.full {
+      background: var(--gem-soft);
+      color: var(--gem);
+      border-color: transparent;
+    }
+
+    .stat-bm {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--bm);
+      background: var(--bm-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .stat-bm.off { display: none; }
+
+    .list-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 12px 0 7px;
+    }
+    .list-label span:last-child { font-weight: 600; }
+
+    /* 월간 보스 · 검은 마법사 */
+    .monthly-block {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      background: var(--surface-2);
+      opacity: 0.72;
+      transition: opacity 0.12s ease, background 0.12s ease;
+    }
+    .monthly-block.on {
+      opacity: 1;
+      background: linear-gradient(180deg, var(--bm-soft) 0%, var(--surface) 100%);
+      border-color: var(--bm);
+    }
+
+    .monthly-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .monthly-title {
+      flex: 1 1 140px;
+      min-width: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .monthly-tag {
+      font-size: 0.61rem;
+      font-weight: 700;
+      color: var(--bm);
+      background: var(--bm-soft);
+      border-radius: 5px;
+      padding: 2px 5px;
+    }
+
+    .monthly-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .monthly-row select {
+      width: auto !important;
+      padding: 4px 6px !important;
+      font-size: 0.73rem !important;
+      font-family: inherit !important;
+      border-radius: 7px !important;
+      background: var(--surface) !important;
+    }
+
+    .monthly-value {
+      margin-left: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--bm);
+      white-space: nowrap;
+    }
+    .monthly-block:not(.on) .monthly-value { color: var(--muted); }
+
     .char-card { margin-bottom: 10px; padding: 0; overflow: hidden; }
 
     .char-head {
       display: grid;
-      grid-template-columns: 26px 1fr auto auto;
+      grid-template-columns: 26px minmax(0, 1fr) auto auto auto;
       align-items: center;
       gap: 6px;
       padding: 10px 11px 9px;
@@ -926,6 +1196,7 @@
     }
     .boss-row.on { opacity: 1; background: var(--surface); }
     .boss-row.off-cap { border-color: var(--danger); }
+    .boss-row.locked { opacity: 0.42; }
 
     .boss-toggle {
       width: 24px;
@@ -1170,39 +1441,62 @@
 
       <!-- ================= 주간(계정) 결정 계산기 ================= -->
       <section class="view" id="view-crystal">
-        <div class="wrap">
+        <div class="wrap wide">
           <div class="view-head">
             <h1>💎 주간(계정) 결정 계산기</h1>
-            <p>서버별 주간 90개 한도 · 캐릭터 최대 10개 · 보스별 난이도/인원</p>
+            <p>캐릭터당 주간 12개 · 계정 주간 90개 · 최대 10캐릭터 · 월간 검은 마법사</p>
           </div>
 
-          <div class="server-tabs" id="serverTabs">
-            <button type="button" data-server="normal" class="active">일반 서버</button>
-            <button type="button" data-server="challengers">챌린저스 서버</button>
-          </div>
-          <p class="tab-note">
-            2026-11-19 패치 이후 일반 월드와 챌린저스(특수) 월드는 <b>메이플 ID당 주간 결정석 90개 한도가 각각 따로</b> 적용됩니다.
-            탭마다 캐릭터·결정석을 따로 계산하니 두 서버를 동시에 돌려도 여기서 한 번에 확인할 수 있어요.
-          </p>
+          <div class="calc-layout">
+            <!-- 왼쪽: 서버 탭 + 캐릭터(프리셋·보스 목록) -->
+            <div class="calc-main">
+              <div class="server-tabs" id="serverTabs">
+                <button type="button" data-server="normal" class="active">일반 서버</button>
+                <button type="button" data-server="challengers">챌린저스 서버</button>
+              </div>
+              <p class="tab-note">
+                2026-11-19 패치 이후 일반 월드와 챌린저스(특수) 월드는 <b>메이플 ID당 주간 결정석 90개 한도가 각각 따로</b> 적용됩니다.
+                캐릭터마다 <b>주간 보스 12개</b>까지 판매할 수 있고, 계정 90개 한도는 서버 탭별로 따로 계산돼요.
+              </p>
 
-          <div class="acc-card">
-            <div class="acc-top">
-              <div>
-                <div class="acc-k">이번 주 계정 수령액 (한도 반영)</div>
-                <div class="acc-v" id="accTotal">0</div>
-                <div class="acc-sub" id="accTotalKo">0 메소</div>
-              </div>
-              <div class="count-box">
-                <div class="acc-k">주간 결정석</div>
-                <div class="count-v" id="accCount">0 / 90개</div>
-              </div>
+              <div id="charList"></div>
             </div>
-            <div class="bar" id="accBarWrap"><div id="accBar"></div></div>
-            <div class="cap-note idle" id="capNote">한도까지 90개 남았습니다.</div>
-          </div>
 
-          <div id="charList"></div>
-          <button type="button" class="add-btn" id="addCharBtn">+ 캐릭터 추가 (0/10)</button>
+            <!-- 오른쪽: 붙박이 요약 패널 -->
+            <aside class="calc-side" id="calcSide">
+              <div class="acc-card">
+                <div class="acc-top">
+                  <div>
+                    <div class="acc-k">이번 주 계정 수령액 (한도 반영)</div>
+                    <div class="acc-v" id="accTotal">0</div>
+                    <div class="acc-sub" id="accTotalKo">0 메소</div>
+                  </div>
+                  <div class="count-box">
+                    <div class="acc-k">주간 결정석</div>
+                    <div class="count-v" id="accCount">0 / 90개</div>
+                  </div>
+                </div>
+                <div class="bar" id="accBarWrap"><div id="accBar"></div></div>
+                <div class="cap-note idle" id="capNote">한도까지 90개 남았습니다.</div>
+
+                <div class="acc-divider"></div>
+                <div class="acc-monthly">
+                  <div class="acc-k">월간 · 검은 마법사 <span class="acc-tag">주간 90개 한도 미포함</span></div>
+                  <div class="acc-m-v" id="accMonthly">0 메소</div>
+                  <div class="acc-m-sub" id="accMonthlyKo">0 메소 · 0개 캐릭터</div>
+                </div>
+              </div>
+
+              <div class="card roster-card">
+                <div class="card-title">
+                  <span>본캐 · 부캐 현황</span>
+                  <span class="server-pill" id="rosterServer">일반 서버</span>
+                </div>
+                <div class="roster-list" id="rosterList"></div>
+                <button type="button" class="add-btn" id="addCharBtn">+ 캐릭터 추가 (0/10)</button>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
     </div>
@@ -1732,7 +2026,16 @@
        ============================================================ */
     const CRY_PREFIX = STORAGE_PREFIX + "crystal:";
     const WEEKLY_LIMIT = 90;
+    const CHAR_WEEKLY_LIMIT = 12;
     const MAX_CHARS = 10;
+    const CHAR_CAP_MSG = "캐릭터당 주간 보스는 최대 12개까지 판매 가능합니다";
+
+    /* 월간 보스 · 검은 마법사 (주간 12개 · 90개 한도 미포함) */
+    const BLACK_MAGE = {
+      name: "검은 마법사",
+      max: 6,
+      diffs: [["hard", "하드", 465000000], ["extreme", "익스트림", 5680000000]]
+    };
 
     const BOSSES = [
       { k: "baldrix",   name: "발드릭스",            max: 3, diffs: [["normal", "노멀", 1320000000], ["hard", "하드", 3078000000], ["extreme", "익스트림", 9600000000]] },
@@ -1775,11 +2078,17 @@
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
 
-    /* ---- 보스돌이 프리셋 (누적 사다리) ---- */
-    const SET_KABEL = {
-      zakum: ["chaos", 1], vonbon: ["chaos", 1], crimsonqueen: ["chaos", 1], pierre: ["chaos", 1],
-      vellum: ["chaos", 1], magnus: ["hard", 1], papulatus: ["chaos", 1],
-      suu: ["normal", 1], damien: ["normal", 1]
+    /* ---- 보스돌이 프리셋 (캐릭터당 주간 12개) ---- */
+    const SET_GEOMB = {
+      verusHilla: ["hard", 1], dunkel: ["hard", 1], will: ["hard", 1], slime: ["chaos", 1],
+      dusk: ["chaos", 1], lucid: ["hard", 1], suu: ["hard", 1], damien: ["hard", 1],
+      papulatus: ["chaos", 1], vellum: ["chaos", 1], magnus: ["hard", 1], pierre: ["chaos", 1]
+    };
+
+    /* 진 힐라 ~ 데미안 상위 8개 (1인) */
+    const SET_TOP8 = {
+      verusHilla: ["hard", 1], dunkel: ["hard", 1], will: ["hard", 1], slime: ["chaos", 1],
+      dusk: ["chaos", 1], lucid: ["hard", 1], suu: ["hard", 1], damien: ["hard", 1]
     };
 
     function mergeSet(base, extra) {
@@ -1789,27 +2098,23 @@
       return out;
     }
 
-    const SET_GAEN = mergeSet(SET_KABEL, {
-      slime: ["normal", 1], lucid: ["normal", 1], will: ["normal", 1]
+    /* 이카돌이: 이지 카링부터 비싼 순 12개 (전부 1인) */
+    const SET_IKA = mergeSet(SET_TOP8, {
+      kaling: ["easy", 1], seren: ["hard", 1], adversary: ["easy", 1], kalos: ["easy", 1]
     });
 
-    const SET_HASDE = mergeSet(SET_GAEN, {
-      suu: ["hard", 1], damien: ["hard", 1], lucid: ["hard", 1], will: ["hard", 1],
-      dunkel: ["hard", 1], verusHilla: ["hard", 1],
-      slime: ["chaos", 1], dusk: ["chaos", 1]
-    });
-
-    const SET_IKA = mergeSet(SET_HASDE, {
-      seren: ["normal", 1], kalos: ["easy", 1], adversary: ["easy", 1], kaling: ["easy", 1]
-    });
+    /* 익흉 2인: 노멀 찬란한 흉성 2인 + 익스트림 스우 2인 + 그 아래 비싼 10개 (1인) */
+    const SET_IKH = {
+      hyungseong: ["normal", 2], suu: ["extreme", 2],
+      adversary: ["easy", 1], kalos: ["easy", 1], seren: ["normal", 1],
+      verusHilla: ["hard", 1], dunkel: ["hard", 1], will: ["hard", 1], slime: ["chaos", 1],
+      dusk: ["chaos", 1], lucid: ["hard", 1], damien: ["hard", 1]
+    };
 
     const PRESETS = [
-      { name: "카벨·스데미돌이", mode: "replace", set: SET_KABEL, hint: "카오스 자쿰~노말 스데미" },
-      { name: "가엔슬·노루윌돌이", mode: "replace", set: SET_GAEN, hint: "+가엔슬·노말 루시드/윌" },
-      { name: "하스데·진힐돌이", mode: "replace", set: SET_HASDE, hint: "하드 스데미·하드 루시드/윌·듄켈·진힐라" },
-      { name: "이카돌이", mode: "replace", set: SET_IKA, hint: "검밑솔+노말 세렌·이지 칼로스/대적자/카링" },
-      { name: "하드 흉성 2인", mode: "add", set: { hyungseong: ["hard", 2] }, hint: "찬란한 흉성 하드 · 2인" },
-      { name: "익흉·상위 2인", mode: "add", set: { hyungseong: ["hard", 2], limbo: ["hard", 2], baldrix: ["hard", 2] }, hint: "흉성·림보·발드릭스 하드 2인" }
+      { name: "검밑솔", mode: "replace", set: SET_GEOMB, hint: "하드 진힐라 포함 12개 · 전부 1인" },
+      { name: "이카돌이", mode: "replace", set: SET_IKA, hint: "이지 카링부터 비싼 순 12개 · 전부 1인" },
+      { name: "익흉 2인", mode: "replace", set: SET_IKH, hint: "노멀 흉성·익스트림 스우 2인 + 아래 비싼 10개" }
     ];
 
     function presetMeta(preset) {
@@ -1826,8 +2131,12 @@
     }
 
     /* ---- 상태 ---- */
+    function newMonthly() {
+      return { on: false, d: "hard", p: 1 };
+    }
+
     function makeChar(name, set) {
-      const ch = { id: uid(), name: name, bosses: {} };
+      const ch = { id: uid(), name: name, bosses: {}, monthly: newMonthly() };
       if (set) {
         Object.keys(set).forEach(function (bk) {
           ch.bosses[bk] = { d: set[bk][0], p: set[bk][1], on: true };
@@ -1836,14 +2145,52 @@
       return ch;
     }
 
+    function bossValueOf(bk, cfg) {
+      const boss = BOSS_MAP[bk];
+      if (!boss || !cfg) return 0;
+      const d = diffOf(boss, cfg.d);
+      const p = Math.min(Math.max(Number(cfg.p) || 1, 1), boss.max);
+      return Math.floor(d[2] / p);
+    }
+
+    function onBossKeys(ch) {
+      return Object.keys(ch.bosses || {}).filter(function (bk) {
+        return ch.bosses[bk] && ch.bosses[bk].on !== false;
+      });
+    }
+
+    /* 예전에 저장된 값 중 캐릭터당 12개를 넘는 것은 비싼 순으로 12개만 남김 */
+    function capCharBosses(ch) {
+      const keys = onBossKeys(ch);
+      if (keys.length <= CHAR_WEEKLY_LIMIT) return false;
+      keys.sort(function (a, b) {
+        return bossValueOf(b, ch.bosses[b]) - bossValueOf(a, ch.bosses[a]);
+      });
+      keys.slice(CHAR_WEEKLY_LIMIT).forEach(function (bk) { ch.bosses[bk].on = false; });
+      return true;
+    }
+
     function normalizeChar(raw) {
-      const ch = { id: raw && raw.id ? String(raw.id) : uid(), name: raw && raw.name ? String(raw.name) : "캐릭터", bosses: {} };
+      const ch = {
+        id: raw && raw.id ? String(raw.id) : uid(),
+        name: raw && raw.name ? String(raw.name) : "캐릭터",
+        bosses: {},
+        monthly: newMonthly()
+      };
       const src = (raw && raw.bosses) || {};
       Object.keys(src).forEach(function (bk) {
         const c = src[bk];
         if (!c || !BOSS_MAP[bk]) return;
         ch.bosses[bk] = { d: c.d || diffOf(BOSS_MAP[bk], null)[0], p: Number(c.p) || 1, on: c.on !== false };
       });
+      if (raw && raw.monthly) {
+        const m = raw.monthly;
+        ch.monthly = {
+          on: m.on === true,
+          d: m.d === "extreme" ? "extreme" : "hard",
+          p: Math.min(Math.max(Number(m.p) || 1, 1), BLACK_MAGE.max)
+        };
+      }
       return ch;
     }
 
@@ -1851,7 +2198,13 @@
       try {
         const raw = JSON.parse(localStorage.getItem(CRY_PREFIX + server));
         if (Array.isArray(raw) && raw.length) {
-          return raw.slice(0, MAX_CHARS).map(normalizeChar);
+          const chars = raw.slice(0, MAX_CHARS).map(normalizeChar);
+          let capped = false;
+          chars.forEach(function (ch) { if (capCharBosses(ch)) capped = true; });
+          if (capped) {
+            try { localStorage.setItem(CRY_PREFIX + server, JSON.stringify(chars)); } catch (e) {}
+          }
+          return chars;
         }
       } catch (e) {}
       if (server === "normal") return [makeChar("본캐", SET_IKA)];
@@ -1860,12 +2213,38 @@
 
     const crystal = {
       tab: localStorage.getItem(CRY_PREFIX + "tab") === "challengers" ? "challengers" : "normal",
-      expanded: {},
+      /* undefined = 아직 고른 적 없음(첫 캐릭터 자동), null = 전부 접힘 */
+      active: { normal: undefined, challengers: undefined },
       chars: { normal: loadChars("normal"), challengers: loadChars("challengers") }
     };
 
     function saveChars(server) {
       localStorage.setItem(CRY_PREFIX + server, JSON.stringify(crystal.chars[server]));
+    }
+
+    function findChar(id) {
+      const chars = crystal.chars[crystal.tab] || [];
+      for (let i = 0; i < chars.length; i++) if (chars[i].id === id) return chars[i];
+      return null;
+    }
+
+    /* ---- 월간 검은 마법사 ---- */
+    function bmDiff(key) {
+      const list = BLACK_MAGE.diffs;
+      for (let i = 0; i < list.length; i++) if (list[i][0] === key) return list[i];
+      return list[0];
+    }
+
+    function monthlyValue(m) {
+      if (!m) return 0;
+      const d = bmDiff(m.d);
+      const p = Math.min(Math.max(Number(m.p) || 1, 1), BLACK_MAGE.max);
+      return Math.floor(d[2] / p);
+    }
+
+    function monthlyShare(ch) {
+      if (!ch || !ch.monthly || ch.monthly.on !== true) return 0;
+      return monthlyValue(ch.monthly);
     }
 
     function fmtCompact(n) {
@@ -1927,6 +2306,21 @@
     }
 
     /* ---- 렌더 ---- */
+    /* 켜기 전에 캐릭터당 12개 한도를 확인 */
+    function tryTurnOnBoss(ch, bk) {
+      const boss = BOSS_MAP[bk];
+      if (!boss) return false;
+      const cfg = ch.bosses[bk];
+      if (cfg && cfg.on !== false) return true;
+      if (onBossKeys(ch).length >= CHAR_WEEKLY_LIMIT) {
+        showToast(CHAR_CAP_MSG, false);
+        return false;
+      }
+      if (!cfg) ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: true };
+      else cfg.on = true;
+      return true;
+    }
+
     function buildBossRow(ch, boss) {
       const cfg = ch.bosses[boss.k];
       const on = !!(cfg && cfg.on !== false);
@@ -1941,10 +2335,11 @@
       toggle.type = "button";
       toggle.setAttribute("aria-label", boss.name + " 선택");
       toggle.addEventListener("click", function () {
-        if (!ch.bosses[boss.k]) {
-          ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: true };
-        } else {
-          ch.bosses[boss.k].on = !(ch.bosses[boss.k].on !== false);
+        const cfg = ch.bosses[boss.k];
+        if (cfg && cfg.on !== false) {
+          cfg.on = false;
+        } else if (!tryTurnOnBoss(ch, boss.k)) {
+          return;
         }
         saveChars(crystal.tab);
         refreshCrystal();
@@ -1963,8 +2358,12 @@
         dSel.appendChild(o);
       });
       dSel.addEventListener("change", function () {
-        if (!ch.bosses[boss.k]) ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: true };
+        if (!ch.bosses[boss.k]) ch.bosses[boss.k] = { d: dSel.value, p: 1, on: false };
         ch.bosses[boss.k].d = dSel.value;
+        if (ch.bosses[boss.k].on === false && !tryTurnOnBoss(ch, boss.k)) {
+          renderCrystal();
+          return;
+        }
         ch.bosses[boss.k].on = true;
         saveChars(crystal.tab);
         renderCrystal();
@@ -1980,8 +2379,12 @@
         pSel.appendChild(o);
       }
       pSel.addEventListener("change", function () {
-        if (!ch.bosses[boss.k]) ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: true };
+        if (!ch.bosses[boss.k]) ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: false };
         ch.bosses[boss.k].p = Number(pSel.value) || 1;
+        if (ch.bosses[boss.k].on === false && !tryTurnOnBoss(ch, boss.k)) {
+          renderCrystal();
+          return;
+        }
         ch.bosses[boss.k].on = true;
         saveChars(crystal.tab);
         renderCrystal();
@@ -2001,7 +2404,7 @@
     }
 
     function buildCharCard(ch, idx) {
-      const open = crystal.expanded[ch.id] === true;
+      const open = crystal.active[crystal.tab] === ch.id;
       const card = el("div", "card char-card");
       card.dataset.id = ch.id;
 
@@ -2023,6 +2426,10 @@
         refreshCrystal();
       });
 
+      const badge = el("span", "char-count", "0 / " + CHAR_WEEKLY_LIMIT + "개");
+      badge.dataset.role = "badge";
+      badge.title = "캐릭터당 주간 보스 " + CHAR_WEEKLY_LIMIT + "개";
+
       const dup = el("button", "icon-btn", "복제");
       dup.type = "button";
       dup.title = "이 캐릭터 설정 그대로 복사";
@@ -2032,10 +2439,15 @@
           showToast("캐릭터는 최대 10개까지예요", false);
           return;
         }
-        const copy = { id: uid(), name: (ch.name || "캐릭터") + " 복사", bosses: JSON.parse(JSON.stringify(ch.bosses)) };
+        const copy = {
+          id: uid(),
+          name: (ch.name || "캐릭터") + " 복사",
+          bosses: JSON.parse(JSON.stringify(ch.bosses)),
+          monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly()))
+        };
         const at = chars.findIndex(function (c) { return c.id === ch.id; });
         chars.splice(at + 1, 0, copy);
-        crystal.expanded[copy.id] = true;
+        crystal.active[crystal.tab] = copy.id;
         saveChars(crystal.tab);
         renderCrystal();
         showToast("캐릭터를 복제했어요", false);
@@ -2052,7 +2464,7 @@
         }
         const i = chars.findIndex(function (c) { return c.id === ch.id; });
         if (i >= 0) chars.splice(i, 1);
-        delete crystal.expanded[ch.id];
+        if (crystal.active[crystal.tab] === ch.id) crystal.active[crystal.tab] = undefined;
         saveChars(crystal.tab);
         renderCrystal();
       });
@@ -2064,22 +2476,23 @@
       cntEl.dataset.role = "cnt";
       const exactEl = el("span", "exact", "");
       exactEl.dataset.role = "exact";
+      const bmEl = el("span", "stat-bm off", "");
+      bmEl.dataset.role = "bm";
       stat.appendChild(sumEl);
       stat.appendChild(cntEl);
       stat.appendChild(exactEl);
+      stat.appendChild(bmEl);
 
       function flip() {
-        crystal.expanded[ch.id] = !openState();
+        crystal.active[crystal.tab] = (crystal.active[crystal.tab] === ch.id) ? null : ch.id;
         renderCrystal();
-      }
-      function openState() {
-        return crystal.expanded[ch.id] === true;
       }
       chev.addEventListener("click", flip);
       stat.addEventListener("click", flip);
 
       head.appendChild(chev);
       head.appendChild(nameIn);
+      head.appendChild(badge);
       head.appendChild(dup);
       head.appendChild(del);
       head.appendChild(stat);
@@ -2109,7 +2522,7 @@
         chip.appendChild(el("span", "pc-name", preset.name));
         const info = preset.mode === "add"
           ? "추가 · " + (preset.hint || "")
-          : meta.cnt + "개 · " + fmtCompact(meta.val) + " (1인)";
+          : meta.cnt + "개 · " + fmtCompact(meta.val);
         chip.appendChild(el("span", "pc-meta", info));
         chip.title = preset.hint || "";
         chip.addEventListener("click", function () { applyPreset(ch, preset); });
@@ -2118,15 +2531,92 @@
       presetWrap.appendChild(presetRow);
       body.appendChild(presetWrap);
 
+      const listLabel = el("div", "list-label");
+      listLabel.appendChild(el("span", "", "주간 보스 (캐릭터당 " + CHAR_WEEKLY_LIMIT + "개)"));
+      const listCnt = el("span", "", "0 / " + CHAR_WEEKLY_LIMIT + "개");
+      listCnt.dataset.role = "listcount";
+      listLabel.appendChild(listCnt);
+      body.appendChild(listLabel);
+
       const list = el("div", "boss-list");
       BOSSES.forEach(function (boss) {
         list.appendChild(buildBossRow(ch, boss));
       });
       body.appendChild(list);
+      body.appendChild(buildMonthlyBlock(ch));
 
       card.appendChild(head);
       card.appendChild(body);
       return card;
+    }
+
+    /* ---- 월간 보스 · 검은 마법사 ---- */
+    function buildMonthlyBlock(ch) {
+      const m = ch.monthly || (ch.monthly = newMonthly());
+      const on = m.on === true;
+      const block = el("div", "monthly-block" + (on ? " on" : ""));
+
+      const top = el("div", "monthly-top");
+      const toggle = el("button", "boss-toggle", "✓");
+      toggle.type = "button";
+      toggle.setAttribute("aria-label", BLACK_MAGE.name + " 선택");
+      toggle.addEventListener("click", function () {
+        m.on = !(m.on === true);
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const title = el("div", "monthly-title");
+      title.appendChild(el("span", "", "🌑 " + BLACK_MAGE.name));
+      title.appendChild(el("span", "monthly-tag", "주간 12개 · 90개 한도 미포함"));
+
+      top.appendChild(toggle);
+      top.appendChild(title);
+
+      const row = el("div", "monthly-row");
+
+      const dSel = document.createElement("select");
+      dSel.setAttribute("aria-label", BLACK_MAGE.name + " 난이도");
+      BLACK_MAGE.diffs.slice().reverse().forEach(function (d) {
+        const o = document.createElement("option");
+        o.value = d[0];
+        o.textContent = d[1];
+        if (d[0] === m.d) o.selected = true;
+        dSel.appendChild(o);
+      });
+      dSel.addEventListener("change", function () {
+        m.d = dSel.value;
+        m.on = true;
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const pSel = document.createElement("select");
+      pSel.setAttribute("aria-label", BLACK_MAGE.name + " 파티 인원");
+      for (let p = 1; p <= BLACK_MAGE.max; p++) {
+        const o = document.createElement("option");
+        o.value = String(p);
+        o.textContent = p + "인";
+        if (p === Math.min(Math.max(Number(m.p) || 1, 1), BLACK_MAGE.max)) o.selected = true;
+        pSel.appendChild(o);
+      }
+      pSel.addEventListener("change", function () {
+        m.p = Number(pSel.value) || 1;
+        m.on = true;
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const val = el("div", "monthly-value", fmtCompact(monthlyValue(m)) + " (1인몫)");
+      val.title = fmtNum(monthlyValue(m)) + " 메소";
+
+      row.appendChild(dSel);
+      row.appendChild(pSel);
+      row.appendChild(val);
+
+      block.appendChild(top);
+      block.appendChild(row);
+      return block;
     }
 
     function renderCrystal() {
@@ -2137,12 +2627,17 @@
       const list = document.getElementById("charList");
       list.innerHTML = "";
       const chars = crystal.chars[crystal.tab];
-      if (Object.keys(crystal.expanded).length === 0 && chars.length > 0) {
-        crystal.expanded[chars[0].id] = true;
+      if (crystal.active[crystal.tab] === undefined) {
+        crystal.active[crystal.tab] = chars.length ? chars[0].id : null;
       }
       chars.forEach(function (ch, i) {
         list.appendChild(buildCharCard(ch, i));
       });
+
+      const serverLabel = document.getElementById("rosterServer");
+      if (serverLabel) {
+        serverLabel.textContent = crystal.tab === "challengers" ? "챌린저스 서버" : "일반 서버";
+      }
 
       const addBtn = document.getElementById("addCharBtn");
       addBtn.disabled = chars.length >= MAX_CHARS;
@@ -2191,9 +2686,20 @@
         note.textContent = "한도까지 " + (WEEKLY_LIMIT - n) + "개 남았습니다.";
       }
 
+      /* 월간 검은 마법사 합계 */
+      const bmTotal = chars.reduce(function (s, ch) { return s + monthlyShare(ch); }, 0);
+      const bmChars = chars.filter(function (ch) { return ch.monthly && ch.monthly.on === true; }).length;
+      document.getElementById("accMonthly").textContent = bmTotal > 0 ? fmtEokMan(bmTotal) + " 메소" : "0 메소";
+      document.getElementById("accMonthlyKo").textContent =
+        fmtNum(bmTotal) + " 메소 · " + bmChars + "개 캐릭터";
+
       const byChar = {};
       chars.forEach(function (ch) {
-        byChar[ch.id] = { cnt: 0, total: 0, selCnt: 0, selTotal: 0 };
+        byChar[ch.id] = {
+          cnt: 0, total: 0, selCnt: 0, selTotal: 0,
+          bm: monthlyShare(ch),
+          bmOn: !!(ch.monthly && ch.monthly.on === true)
+        };
       });
       ranked.forEach(function (c, i) {
         const b = byChar[c.chId];
@@ -2212,9 +2718,21 @@
         const cntEl = card.querySelector('[data-role="cnt"]');
         const sumEl = card.querySelector('[data-role="sum"]');
         const exactEl = card.querySelector('[data-role="exact"]');
+        const badge = card.querySelector('[data-role="badge"]');
+        const bmEl = card.querySelector('[data-role="bm"]');
+        const listCnt = card.querySelector('[data-role="listcount"]');
+
+        if (badge) {
+          badge.textContent = b.selCnt + " / " + CHAR_WEEKLY_LIMIT + "개";
+          badge.classList.toggle("full", b.selCnt >= CHAR_WEEKLY_LIMIT);
+        }
+        if (listCnt) {
+          listCnt.textContent = b.selCnt + " / " + CHAR_WEEKLY_LIMIT + "개";
+          listCnt.style.color = b.selCnt >= CHAR_WEEKLY_LIMIT ? "var(--gem)" : "";
+        }
         if (cntEl) {
           cntEl.textContent = b.cnt !== b.selCnt
-            ? b.cnt + "/" + b.selCnt + "개 · " + (b.selCnt - b.cnt) + "개 한도초과"
+            ? b.selCnt + "개 중 " + b.cnt + "개 반영 · " + (b.selCnt - b.cnt) + "개 계정 한도초과"
             : b.selCnt + "개";
         }
         if (sumEl) {
@@ -2226,7 +2744,46 @@
         if (exactEl) {
           exactEl.textContent = b.total > 0 ? fmtNum(b.total) + " 메소" : "";
         }
+        if (bmEl) {
+          bmEl.textContent = b.bmOn ? "🌑 흑마 " + fmtCompact(b.bm) : "";
+          bmEl.classList.toggle("off", !b.bmOn);
+          bmEl.title = b.bmOn ? "월간 검은 마법사 " + fmtNum(b.bm) + " 메소 (한도 미포함)" : "";
+        }
       });
+
+      /* 본캐 · 부캐 현황 (오른쪽 패널) */
+      const roster = document.getElementById("rosterList");
+      if (roster) {
+        roster.innerHTML = "";
+        const activeId = crystal.active[crystal.tab];
+        chars.forEach(function (ch) {
+          const b = byChar[ch.id];
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "roster-row" + (ch.id === activeId ? " active" : "");
+          row.dataset.id = ch.id;
+
+          const name = el("span", "roster-name", ch.name || "캐릭터");
+          const cnt = el("span", "roster-count" + (b.selCnt >= CHAR_WEEKLY_LIMIT ? " full" : ""),
+            b.selCnt + " / " + CHAR_WEEKLY_LIMIT + "개");
+          const money = el("span", "roster-money", b.total > 0 ? fmtEokMan(b.total) + " 메소" : "0 메소");
+          const bm = el("span", "roster-bm" + (b.bmOn ? "" : " off"),
+            b.bmOn ? "🌑 흑마 " + fmtCompact(b.bm) : "");
+
+          row.appendChild(name);
+          row.appendChild(cnt);
+          row.appendChild(money);
+          row.appendChild(bm);
+          row.title = (ch.name || "캐릭터") + " · 주간 " + b.selCnt + "/" + CHAR_WEEKLY_LIMIT +
+            "개 · " + fmtNum(b.total) + " 메소" + (b.bmOn ? " · 월간 흑마 " + fmtNum(b.bm) + " 메소" : "");
+          row.addEventListener("click", function () { focusChar(ch.id); });
+          roster.appendChild(row);
+        });
+        if (!chars.length) {
+          roster.appendChild(el("div", "roster-empty", "캐릭터를 추가해 보세요."));
+        }
+      }
+
 
       document.querySelectorAll(".boss-row").forEach(function (row) {
         const chId = row.dataset.char;
@@ -2251,6 +2808,9 @@
         row.classList.toggle("off-cap", excluded);
         const tag = row.querySelector(".cap-tag");
         if (tag) tag.style.display = excluded ? "inline-block" : "none";
+
+        const bc = byChar[chId];
+        row.classList.toggle("locked", !on && !!bc && bc.selCnt >= CHAR_WEEKLY_LIMIT);
       });
     }
 
@@ -2280,10 +2840,18 @@
         const p = Math.min(Math.max(preset.set[bk][1] || 1, 1), boss.max);
         ch.bosses[bk] = { d: preset.set[bk][0], p: p, on: true };
       });
-      crystal.expanded[ch.id] = true;
+      crystal.active[crystal.tab] = ch.id;
       saveChars(crystal.tab);
       renderCrystal();
       showToast(preset.name + " 적용됨", true);
+    }
+
+    /* 오른쪽 현황에서 캐릭터를 누르면 왼쪽 해당 캐릭터로 이동 */
+    function focusChar(id) {
+      crystal.active[crystal.tab] = id;
+      renderCrystal();
+      const card = document.querySelector('.char-card[data-id="' + id + '"]');
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     document.getElementById("toastUndo").addEventListener("click", function () {
@@ -2319,12 +2887,12 @@
       }
       const ch = makeChar("캐릭터 " + (chars.length + 1));
       chars.push(ch);
-      crystal.expanded[ch.id] = true;
+      crystal.active[crystal.tab] = ch.id;
       saveChars(crystal.tab);
       renderCrystal();
       const cards = document.querySelectorAll(".char-card");
       if (cards.length) {
-        cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "center" });
+        cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
 
