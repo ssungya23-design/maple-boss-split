@@ -808,7 +808,7 @@
       flex-direction: column;
       gap: 3px;
       margin-top: 6px;
-      max-height: 238px;
+      max-height: 262px;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
@@ -1654,6 +1654,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 7px;
+      flex-wrap: wrap;
     }
     .cs-title {
       font-size: 0.75rem;
@@ -1669,6 +1670,10 @@
       background: var(--green-soft);
       border-radius: 6px;
       padding: 2px 6px;
+      /* '한도 내 39 / 90개 (전체 43개 클리어)'가 단어 중간에서 끊기지 않게 */
+      line-height: 1.4;
+      word-break: keep-all;
+      text-align: right;
     }
     .cs-track {
       height: 7px;
