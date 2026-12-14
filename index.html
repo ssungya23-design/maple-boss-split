@@ -6453,9 +6453,8 @@
         } else {
           const keys = onBossKeys(ch);
           const done = keys.filter(function (bk) { return ch.bosses[bk] && ch.bosses[bk].cleared === true; }).length;
-          meta.textContent = "주간 " + keys.length + "/" + CHAR_WEEKLY_LIMIT +
-            (done ? " · 완료 " + done : "") +
-            " · " + (on ? "검마 " + (m.d === "extreme" ? "익스트림" : "하드") + " " + party + "인" : "검마 꺼짐");
+          meta.textContent = (ch.world ? ch.world + " · " : "") + "주간 " + keys.length + "/" + CHAR_WEEKLY_LIMIT +
+            (done ? " · 완료 " + done : "");
         }
       }
 
