@@ -1374,6 +1374,8 @@
       line-height: 1.5;
       resize: vertical;
       word-break: break-all;
+      -webkit-user-select: text;
+      user-select: text;
     }
     .save-panel .save-row { margin-top: 7px; }
 
@@ -1749,6 +1751,7 @@
                     <button type="button" class="save-btn" id="copyBackupBtn">코드 복사</button>
                     <a class="save-btn primary" id="downloadBackup" href="#" download="메이플-결정-백업.json">파일로 저장</a>
                   </div>
+                  <div class="save-hint">휴대폰에서는 코드를 길게 눌러 복사하거나 ‘파일로 저장’을 쓰세요.</div>
                 </div>
 
                 <div class="save-panel" id="importPanel">
@@ -3392,7 +3395,7 @@
         box.select();
         ok = !!(document.execCommand && document.execCommand("copy"));
       } catch (e) { ok = false; }
-      showToast(ok ? "백업 코드를 복사했어요" : "코드를 길게 눌러 직접 복사해 주세요", false);
+      showToast(ok ? "백업 코드를 복사했어요" : "코드가 선택됐어요 · 길게 눌러 복사해 주세요", false);
     }
 
     function copyBackup() {
