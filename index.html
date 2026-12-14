@@ -566,6 +566,11 @@
             </span>
           </div>
 
+          <div id="pctAlert" style="display:none; padding:9px 11px; border-radius:10px; font-size:0.8rem; font-weight:600; margin-bottom:10px; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="pctAlertText"></span>
+            <button type="button" id="evenPctBtn" class="pill" style="margin:0; white-space:nowrap;">균등 % 맞추기</button>
+          </div>
+
           <div class="member-list" id="memberList"></div>
 
           <button type="button" class="add-btn" id="addMemberBtn">+ 파티원 추가</button>
@@ -622,15 +627,22 @@
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "members"));
           if (Array.isArray(saved) && saved.length >= 1) {
-            return saved.map(m => ({
+            const sumW = saved.reduce((a, b) => a + (Number(b.weight) || 0), 0);
+            const looksLikeOldWeights = sumW > 0 && sumW < 20;
+            return saved.map((m, idx) => ({
               ...m,
-              tariffMode: m.tariffMode || (m.crossServer ? "shared" : "same")
+              tariffMode: m.tariffMode || (m.crossServer ? "shared" : "same"),
+              weight: looksLikeOldWeights
+                ? (idx === 0
+                    ? Math.round((100 / saved.length) * 10) / 10
+                    : Math.round((100 / saved.length) * 10) / 10)
+                : (Number(m.weight) ?? 0)
             }));
           }
         } catch {}
         return [
-          { id: 1, name: "파티장 (나)", isLeader: true, tariffMode: "same", recvFee: 0.03, weight: 1 },
-          { id: 2, name: "파티원 1", isLeader: false, tariffMode: "shared", recvFee: 0.05, weight: 1 }
+          { id: 1, name: "파티장 (나)", isLeader: true, tariffMode: "same", recvFee: 0.03, weight: 50 },
+          { id: 2, name: "파티원 1", isLeader: false, tariffMode: "shared", recvFee: 0.05, weight: 50 }
         ];
       })()
     };
@@ -764,18 +776,23 @@
         if (state.ratioMode === "custom") {
           const wBox = document.createElement("div");
           wBox.className = "weight-box";
-          wBox.innerHTML = `<span>몫</span>`;
+          wBox.innerHTML = `<span>비율</span>`;
           const wIn = document.createElement("input");
           wIn.type = "number";
-          wIn.min = "0.1";
-          wIn.step = "0.5";
+          wIn.min = "0";
+          wIn.max = "100";
+          wIn.step = "1";
           wIn.value = m.weight;
+          wIn.style.width = "62px";
           wIn.addEventListener("input", (e) => {
             m.weight = Math.max(0, Number(e.target.value) || 0);
             saveKey("members", state.members);
             calculate();
           });
           wBox.appendChild(wIn);
+          const pctUnit = document.createElement("span");
+          pctUnit.textContent = "%";
+          wBox.appendChild(pctUnit);
           ctrls.appendChild(wBox);
         }
 
@@ -795,6 +812,32 @@
       document.getElementById("partyCountLabel").textContent = `총 ${state.members.length}명`;
 
       const weights = state.members.map(m => state.ratioMode === "even" ? 1 : (Number(m.weight) || 0));
+
+      const pctAlert = document.getElementById("pctAlert");
+      const pctAlertText = document.getElementById("pctAlertText");
+      const evenPctBtn = document.getElementById("evenPctBtn");
+      let pctInvalid = false;
+
+      if (state.ratioMode === "custom") {
+        const sumPct = Math.round(weights.reduce((a, b) => a + b, 0) * 100) / 100;
+        pctAlert.style.display = "flex";
+        if (Math.abs(sumPct - 100) < 0.01) {
+          pctAlert.style.background = "var(--green-soft)";
+          pctAlert.style.color = "var(--green)";
+          pctAlertText.textContent = "✓ 비율 합계 100% 확인됨";
+          evenPctBtn.style.display = "none";
+        } else {
+          pctInvalid = true;
+          pctAlert.style.background = "var(--warn-soft)";
+          pctAlert.style.color = "var(--danger)";
+          const diff = Math.round((100 - sumPct) * 100) / 100;
+          const diffStr = diff > 0 ? `${diff}% 부족` : `${Math.abs(diff)}% 초과`;
+          pctAlertText.textContent = `⚠️ 현재 합계 ${sumPct}% (${diffStr}) — 100%가 되도록 다시 확인해 주세요!`;
+          evenPctBtn.style.display = "inline-block";
+        }
+      } else {
+        pctAlert.style.display = "none";
+      }
 
       let denom = 0;
       state.members.forEach((m, i) => {
@@ -863,6 +906,13 @@
 
       const container = document.getElementById("resultsContainer");
       container.innerHTML = "";
+
+      if (pctInvalid) {
+        const warnBanner = document.createElement("div");
+        warnBanner.style.cssText = "padding:12px; border-radius:10px; background:var(--warn-soft); color:var(--danger); font-size:0.84rem; font-weight:700; margin-bottom:10px; text-align:center;";
+        warnBanner.textContent = "⚠️ 파티원 비율 합계가 100%가 아닙니다. 비율을 다시 확인해 주세요!";
+        container.appendChild(warnBanner);
+      }
 
       const copyLines = [
         `[보스 분배금 정산] 총 ${fmtKorean(distributable)}`
@@ -988,6 +1038,22 @@
       });
     });
 
+    function distributeEvenPercentages() {
+      const n = state.members.length;
+      const base = Math.floor(100 / n);
+      let rem = 100 - base * n;
+      state.members.forEach((m, i) => {
+        m.weight = base + (i < rem ? 1 : 0);
+      });
+      saveKey("members", state.members);
+    }
+
+    document.getElementById("evenPctBtn").addEventListener("click", () => {
+      distributeEvenPercentages();
+      renderMembers();
+      calculate();
+    });
+
     document.getElementById("addMemberBtn").addEventListener("click", () => {
       const n = state.members.length;
       state.members.push({
@@ -996,7 +1062,7 @@
         isLeader: false,
         tariffMode: "same",
         recvFee: 0.05,
-        weight: 1
+        weight: 0
       });
       saveKey("members", state.members);
       renderMembers();
