@@ -1719,7 +1719,7 @@
       flex: 1 1 120px;
       min-width: 0;
     }
-    .cs-api-hint a { color: var(--blue); font-weight: 700; text-decoration: none; cursor: pointer; }
+    .cs-api-hint a { color: var(--blue); font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
     .cs-note {
       margin: 8px 0 0;
       font-size: 0.64rem;
@@ -2240,7 +2240,7 @@
                 <span class="api-status" id="apiStatus">키 없음</span>
               </div>
               <div class="key-box">
-                <input id="apiKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x-nxopen-api-key 값을 붙여넣기" aria-label="넥슨 API 키" />
+                <input id="apiKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API 키를 붙여넣기" aria-label="넥슨 API 키" />
                 <button type="button" class="key-eye" id="apiKeyToggle" aria-label="키 보기">보기</button>
               </div>
               <div class="key-actions">
