@@ -6496,7 +6496,7 @@
       const led = document.getElementById("qrLed");
       if (led) led.classList.toggle("on", on);
 
-      document.querySelectorAll("#qrDiffKeys .qr-key").forEach(function (b) {
+      document.querySelectorAll("#qrDiffKeys .qr-key[data-bm]").forEach(function (b) {
         const k = b.dataset.bm;
         const act = k === "off" ? (!!ch && !on) : (!!ch && on && m.d === k);
         b.classList.toggle("on", act);
@@ -6536,6 +6536,7 @@
 
     /* 끄기 / 하드 / 익스트림 */
     function qrBmSet(dk) {
+      if (dk !== "off" && dk !== "hard" && dk !== "extreme") return;
       const ch = qrChar();
       if (!ch) return;
       const m = ch.monthly || (ch.monthly = newMonthly());
@@ -6642,10 +6643,10 @@
         this.click();
       });
 
-      document.querySelectorAll("#qrDiffKeys .qr-key").forEach(function (b) {
+      document.querySelectorAll("#qrDiffKeys .qr-key[data-bm]").forEach(function (b) {
         b.addEventListener("click", function () { qrBmSet(b.dataset.bm); });
       });
-      document.querySelectorAll("#qrPartyKeys .qr-key").forEach(function (b) {
+      document.querySelectorAll("#qrPartyKeys .qr-key[data-party]").forEach(function (b) {
         b.addEventListener("click", function () { qrBmParty(Number(b.dataset.party)); });
       });
 
