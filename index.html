@@ -1735,6 +1735,207 @@
     }
 
     /* ===== 🔑 넥슨 API 연동 ===== */
+    /* 대표 캐릭터 카드 */
+    .main-char {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 12px 14px 13px;
+      margin-bottom: 12px;
+    }
+    .main-char[data-state="empty"] { display: none; }
+    .mc-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .mc-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 999px;
+      padding: 3px 11px;
+    }
+    .mc-hint { font-size: 0.7rem; color: var(--muted); }
+    .mc-body { display: flex; align-items: center; gap: 14px; }
+    .mc-avatar {
+      width: 72px;
+      height: 90px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      background: linear-gradient(180deg, var(--accent-soft), var(--surface-2));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 1.7rem;
+      line-height: 1.4;
+    }
+    .mc-avatar img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+    .mc-info { min-width: 0; flex: 1 1 auto; }
+    .mc-name {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 1.3rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      word-break: break-all;
+    }
+    .mc-world {
+      font-family: Pretendard, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+    .mc-meta { margin-top: 5px; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    .mc-note { margin-top: 9px; font-size: 0.68rem; color: var(--muted); line-height: 1.45; }
+    .mc-note.err { color: var(--danger); }
+
+    /* 사이드바 · 상단바 대표 캐릭터 뱃지 */
+    .side-main {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .side-main.show { display: flex; }
+    .side-main .sm-av {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: var(--surface);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.85rem;
+    }
+    .side-main .sm-av img { width: 100%; height: 100%; object-fit: contain; }
+    .side-main .sm-tx { min-width: 0; }
+    .side-main .sm-nm {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .side-main .sm-lv {
+      display: block;
+      font-size: 0.63rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-main {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 999px;
+      padding: 4px 9px;
+      max-width: 46%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .top-main.show { display: inline-flex; }
+
+    /* 캐릭터 고르기: 월드 칩 · 검색 · 정렬 · 일괄 선택 */
+    .api-filters { display: none; }
+    .api-filters.show { display: block; }
+    .world-chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 2px 1px 7px;
+      margin: 0 -1px 5px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .world-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .world-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .world-chip.active { border-color: transparent; background: var(--accent); color: var(--accent-text); }
+    .world-chip .wc-n { font-weight: 600; opacity: 0.78; }
+    .api-tools { display: flex; gap: 6px; margin-bottom: 7px; align-items: center; }
+    .api-tools input[type="search"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .api-tools input[type="search"]:focus { border-color: var(--accent); background: var(--surface); }
+    .api-tools .seg { flex: 0 0 auto; }
+    .api-tools .seg button { padding: 5px 9px; font-size: 0.74rem; }
+    .api-bulk { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .api-bulk .pill { margin: 0; font-size: 0.72rem; }
+    .api-bulk .pill:disabled { opacity: 0.45; cursor: default; border-color: var(--border); }
+    .api-count { font-size: 0.68rem; font-weight: 600; color: var(--muted); margin-left: auto; }
+    .api-main-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      line-height: 1;
+      padding: 5px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .api-main-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .api-main-btn.on { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+
     .api-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .api-browser-note {
       margin: 0 0 14px;
@@ -1747,7 +1948,8 @@
       padding: 9px 11px;
     }
     .api-browser-note b { color: var(--text); }
-    .api-browser-note a { color: var(--blue); font-weight: 700; text-decoration: none; }    @media (min-width: 820px) {
+    .api-browser-note a { color: var(--blue); font-weight: 700; text-decoration: none; }
+    @media (min-width: 820px) {
       .api-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
     }
     .api-card { margin-bottom: 0; }
@@ -1934,6 +2136,13 @@
           <div class="brand-sub">보스 분배금 · 주간 결정</div>
         </div>
       </div>
+      <div class="side-main" id="sideMain" title="대표 캐릭터">
+        <span class="sm-av" id="smAv">⭐</span>
+        <span class="sm-tx">
+          <span class="sm-nm" id="smName">대표 캐릭터</span>
+          <span class="sm-lv" id="smLv"></span>
+        </span>
+      </div>
       <nav class="nav">
         <button type="button" class="nav-item active" data-view="split">
           <span class="nav-ico">💰</span><span>보스 분배금 계산기</span>
@@ -1957,6 +2166,7 @@
       <div class="topbar">
         <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
         <div class="topbar-title" id="topbarTitle">보스 분배금 계산기</div>
+        <span class="top-main" id="topMain"></span>
       </div>
 
       <!-- ================= 보스 분배금 계산기 ================= -->
@@ -2108,9 +2318,9 @@
                     <div class="acc-sub" id="accTotalKo">0 메소</div>
                   </div>
                   <div class="count-box">
-                    <div class="acc-k">결정석 (주간 + 흑마)</div>
+                    <div class="acc-k">결정석 (주간 + 검마)</div>
                     <div class="count-v" id="accCount">0 / 90개</div>
-                    <div class="count-sub" id="accCountSub">주간 0 · 흑마 0</div>
+                    <div class="count-sub" id="accCountSub">주간 0 · 검마 0</div>
                   </div>
                 </div>
                 <div class="bar" id="accBarWrap"><div id="accBar"></div></div>
@@ -2227,6 +2437,21 @@
             <p>내 개인 API 키로 계정 캐릭터를 불러오고, 인게임 보스 클리어를 계산기에 자동 반영합니다.</p>
           </div>
 
+          <div class="main-char" id="mainCharCard" data-state="empty">
+            <div class="mc-head">
+              <span class="mc-tag">⭐ 대표 캐릭터</span>
+              <span class="mc-hint" id="mcHint"></span>
+            </div>
+            <div class="mc-body">
+              <div class="mc-avatar" id="mcAvatar"><span>🍁</span></div>
+              <div class="mc-info">
+                <div class="mc-name" id="mcName">—</div>
+                <div class="mc-meta" id="mcMeta">—</div>
+              </div>
+            </div>
+            <div class="mc-note" id="mcNote"></div>
+          </div>
+
           <p class="api-browser-note">
             ⚙️ 캐릭터·클리어 <b>수동 체크는 앱에서도</b> 되지만, 넥슨 API 호출은 <b>브라우저에서 열었을 때만</b> 됩니다
             (앱 화면은 외부 통신이 막혀 있어요).
@@ -2273,9 +2498,24 @@
               <span>2. 계정 캐릭터 불러오기</span>
               <button type="button" class="save-btn" id="apiListBtn" style="flex:0 0 auto;">불러오기</button>
             </div>
-            <div class="server-tabs api-tabs" id="apiServerTabs">
-              <button type="button" data-server="normal" class="active">일반 서버</button>
-              <button type="button" data-server="challengers">챌린저스 서버</button>
+            <div class="api-filters" id="apiFilters">
+              <div class="server-tabs api-tabs" id="apiServerTabs">
+                <button type="button" data-server="normal" class="active">일반 서버</button>
+                <button type="button" data-server="challengers">챌린저스 서버</button>
+              </div>
+              <div class="world-chips" id="apiWorldChips"></div>
+              <div class="api-tools">
+                <input id="apiSearch" type="search" placeholder="캐릭터 이름 · 직업 검색" aria-label="캐릭터 이름·직업 검색" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                <div class="seg" id="apiSortSeg">
+                  <button type="button" data-sort="level" class="active">레벨순</button>
+                  <button type="button" data-sort="name">이름순</button>
+                </div>
+              </div>
+              <div class="api-bulk">
+                <button type="button" class="pill" id="apiSelectAll">현재 필터 전체 선택</button>
+                <button type="button" class="pill" id="apiSelectNone">선택 해제</button>
+                <span class="api-count" id="apiFilterCount"></span>
+              </div>
             </div>
             <div class="api-char-list" id="apiCharList"></div>
             <div class="key-actions" id="apiImportRow" style="display:none;">
@@ -3196,7 +3436,7 @@
       return all;
     }
 
-    /* 90개 한도 반영: 주간 + 흑마를 한 풀에 넣고 비싼 순으로 90개만 인정 */
+    /* 90개 한도 반영: 주간 + 검마를 한 풀에 넣고 비싼 순으로 90개만 인정 */
     function limitStats(server) {
       const all = collect(server);
       const ranked = all.slice().sort(function (a, b) { return b.value - a.value; });
@@ -3690,7 +3930,7 @@
       document.getElementById("accCount").textContent = n + " / " + WEEKLY_LIMIT + "개";
       const cntSub = document.getElementById("accCountSub");
       if (cntSub) {
-        cntSub.textContent = "주간 " + stats.weeklyCount + " · 흑마 " + stats.bmCount;
+        cntSub.textContent = "주간 " + stats.weeklyCount + " · 검마 " + stats.bmCount;
       }
 
       const barWrap = document.getElementById("accBarWrap");
@@ -3783,7 +4023,7 @@
       });
       Object.keys(byChar).forEach(function (id) {
         const b = byChar[id];
-        /* 캐릭터 카드·현황의 금액은 흑마(한도 안에 들어간 경우)까지 포함 */
+        /* 캐릭터 카드·현황의 금액은 검마(한도 안에 들어간 경우)까지 포함 */
         b.totalAll = b.total + (b.bmCounted ? b.bm : 0);
         b.selTotalAll = b.selTotal + (b.bmOn ? b.bm : 0);
       });
@@ -3821,7 +4061,7 @@
           exactEl.textContent = b.totalAll > 0 ? fmtNum(b.totalAll) + " 메소" : "";
         }
         if (bmEl) {
-          bmEl.textContent = b.bmOn ? "🌑 흑마 " + fmtCompact(b.bm) + (b.bmCounted ? " 포함" : " 초과") : "";
+          bmEl.textContent = b.bmOn ? "🌑 검마 " + fmtCompact(b.bm) + (b.bmCounted ? " 포함" : " 초과") : "";
           bmEl.classList.toggle("off", !b.bmOn);
           bmEl.title = b.bmOn
             ? "월간 검은 마법사 " + fmtNum(b.bm) + " 메소 · " + (b.bmCounted ? "90개 한도 안에 포함" : "90개 한도 밖(제외)")
@@ -3869,14 +4109,14 @@
             b.selCnt + " / " + CHAR_WEEKLY_LIMIT + "개");
           const money = el("span", "roster-money", b.totalAll > 0 ? fmtEokMan(b.totalAll) + " 메소" : "0 메소");
           const bm = el("span", "roster-bm" + (b.bmOn ? "" : " off"),
-            b.bmOn ? "🌑 흑마 " + fmtCompact(b.bm) : "");
+            b.bmOn ? "🌑 검마 " + fmtCompact(b.bm) : "");
 
           row.appendChild(name);
           row.appendChild(cnt);
           row.appendChild(money);
           row.appendChild(bm);
           row.title = (ch.name || "캐릭터") + " · 주간 " + b.selCnt + "/" + CHAR_WEEKLY_LIMIT +
-            "개 · " + fmtNum(b.totalAll) + " 메소" + (b.bmOn ? " (흑마 " + fmtNum(b.bm) + " 포함)" : "");
+            "개 · " + fmtNum(b.totalAll) + " 메소" + (b.bmOn ? " (검마 " + fmtNum(b.bm) + " 포함)" : "");
           row.addEventListener("click", function () { focusChar(ch.id); });
           roster.appendChild(row);
         });
@@ -3950,7 +4190,7 @@
       const combNote = document.getElementById("combinedNote");
       if (combNote) {
         combNote.textContent = "서버마다 90개 한도가 따로 적용돼요 · 일반 " + normalStats.count +
-          "개 + 챌린저스 " + chalStats.count + "개 (흑마 포함)";
+          "개 + 챌린저스 " + chalStats.count + "개 (검마 포함)";
       }
     }
 
@@ -4022,7 +4262,7 @@
     };
 
     const BOSS_ALIAS = {
-      "검은마법사": "blackMage", "흑마": "blackMage", "블랙메이지": "blackMage",
+      "검은마법사": "blackMage", "검마": "blackMage", "블랙메이지": "blackMage",
       "힐라": "verusHilla", "진힐라": "verusHilla", "세렌": "seren", "선택받은세렌": "seren",
       "칼로스": "kalos", "감시자칼로스": "kalos", "대적자": "adversary", "최초의대적자": "adversary",
       "슬라임": "slime", "가디언엔젤슬라임": "slime", "흉성": "hyungseong", "찬란한흉성": "hyungseong",
@@ -4245,8 +4485,207 @@
       tab: "normal",
       chars: [],
       loaded: false,
-      sel: { normal: [], challengers: [] }
+      sel: { normal: [], challengers: [] },
+      world: "all",          /* 서버 탭 안에서 월드로 한 번 더 걸러내기 */
+      q: "",                 /* 캐릭터 이름·직업 검색어 */
+      sort: (function () {
+        try { return localStorage.getItem(STORAGE_PREFIX + "api_sort") === "name" ? "name" : "level"; }
+        catch (e) { return "level"; }
+      })()
     };
+
+    /* ---- 대표 캐릭터 (⭐) ---- */
+    const MAIN_OCID_STORE = STORAGE_PREFIX + "main_ocid";
+    const MAIN_INFO_STORE = STORAGE_PREFIX + "main_char";
+    const mainState = { info: null, loading: false, err: "" };
+
+    function getMainOcid() {
+      try { return localStorage.getItem(MAIN_OCID_STORE) || ""; } catch (e) { return ""; }
+    }
+
+    function setMainOcid(ocid) {
+      try {
+        if (ocid) localStorage.setItem(MAIN_OCID_STORE, String(ocid));
+        else localStorage.removeItem(MAIN_OCID_STORE);
+      } catch (e) {}
+    }
+
+    function getCachedMainInfo() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(MAIN_INFO_STORE));
+        return raw && raw.ocid ? raw : null;
+      } catch (e) { return null; }
+    }
+
+    function cacheMainInfo(info) {
+      try {
+        if (info && info.ocid) localStorage.setItem(MAIN_INFO_STORE, JSON.stringify(info));
+        else localStorage.removeItem(MAIN_INFO_STORE);
+      } catch (e) {}
+    }
+
+    /* 아바타 이미지가 안 뜨면(앱 화면·이미지 차단 등) 이모지로 대체 */
+    function fillAvatar(box, info, fallback) {
+      if (!box) return;
+      box.innerHTML = "";
+      if (info && info.img) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = info.img;
+        img.addEventListener("error", function () {
+          box.innerHTML = "";
+          box.textContent = fallback;
+        });
+        box.appendChild(img);
+      } else {
+        box.textContent = fallback;
+      }
+    }
+
+    function renderMainBadges(info) {
+      const name = info && info.name ? info.name : "";
+      const side = document.getElementById("sideMain");
+      if (side) {
+        side.classList.toggle("show", !!name);
+        side.title = name ? "대표 캐릭터 · " + name : "대표 캐릭터";
+        fillAvatar(document.getElementById("smAv"), info, "⭐");
+        const nm = document.getElementById("smName");
+        if (nm) nm.textContent = name || "대표 캐릭터";
+        const lv = document.getElementById("smLv");
+        if (lv) lv.textContent = name ? [info.world, "Lv." + info.level].filter(Boolean).join(" · ") : "";
+      }
+      const top = document.getElementById("topMain");
+      if (top) {
+        top.classList.toggle("show", !!name);
+        top.textContent = name ? "⭐ " + name + (info.level ? " Lv." + info.level : "") : "";
+        top.title = name ? "대표 캐릭터 · " + name : "";
+      }
+    }
+
+    function renderMainChar() {
+      const card = document.getElementById("mainCharCard");
+      if (!card) return;
+      const info = mainState.info;
+      const name = info && info.name ? info.name : "";
+      if (!name) {
+        card.setAttribute("data-state", "empty");
+        renderMainBadges(null);
+        return;
+      }
+      card.setAttribute("data-state", "ready");
+      fillAvatar(document.getElementById("mcAvatar"), info, "🍁");
+
+      const nm = document.getElementById("mcName");
+      if (nm) {
+        nm.innerHTML = "";
+        nm.appendChild(el("span", "", name));
+        if (info.world) nm.appendChild(el("span", "mc-world", info.world));
+      }
+      const meta = document.getElementById("mcMeta");
+      if (meta) {
+        const parts = [];
+        if (info.level) parts.push("Lv." + info.level);
+        if (info.cls) parts.push(info.cls);
+        if (info.guild) parts.push("길드 " + info.guild);
+        meta.textContent = parts.join(" · ") || "정보 없음";
+      }
+      const hint = document.getElementById("mcHint");
+      if (hint) hint.textContent = mainState.loading ? "불러오는 중…" : "";
+      const note = document.getElementById("mcNote");
+      if (note) {
+        note.className = "mc-note" + (mainState.err ? " err" : "");
+        note.textContent = mainState.err
+          ? "캐릭터 정보를 못 불러왔어요 — " + mainState.err
+          : "목록에서 ☆를 누르면 대표 캐릭터를 바꿀 수 있어요 · 외형·길드는 넥슨 API에서 가져옵니다";
+      }
+      renderMainBadges(info);
+    }
+
+    function setMainChar(c) {
+      if (!c || !c.ocid) return;
+      setMainOcid(c.ocid);
+      mainState.err = "";
+      mainState.info = {
+        ocid: c.ocid,
+        name: c.name || "",
+        world: c.world || "",
+        level: Number(c.level) || 0,
+        cls: c.cls || "",
+        guild: "",
+        img: ""
+      };
+      renderMainChar();
+      renderApiChars();
+      showToast((c.name || "캐릭터") + " 대표 캐릭터로 지정했어요", false);
+      fetchMainChar({ force: true, ocid: c.ocid });
+    }
+
+    /* character/basic (date 없이) → 대표 캐릭터 외형·길드 */
+    async function fetchMainChar(opts) {
+      opts = opts || {};
+      const key = getApiKey();
+      if (!key) {
+        mainState.info = null;
+        mainState.loading = false;
+        renderMainChar();
+        return;
+      }
+      if (!apiState.loaded) loadCachedChars();
+      const chars = apiState.chars;
+      let ocid = String(opts.ocid || getMainOcid() || "");
+      const found = ocid ? chars.filter(function (c) { return c.ocid === ocid; })[0] : null;
+      if (ocid && chars.length && !found) ocid = "";   /* 저장된 ocid가 이 계정에 없음 */
+      if (!ocid && chars.length) {
+        const top = chars.slice().sort(function (a, b) { return b.level - a.level; })[0];
+        ocid = top ? top.ocid : "";
+      }
+      if (!ocid) {
+        mainState.info = null;
+        renderMainChar();
+        return;
+      }
+      setMainOcid(ocid);
+
+      const meta = chars.filter(function (c) { return c.ocid === ocid; })[0];
+      const cached = getCachedMainInfo();
+      if (!opts.force && cached && cached.ocid === ocid) {
+        mainState.info = cached;
+      } else if (!mainState.info || mainState.info.ocid !== ocid) {
+        mainState.info = {
+          ocid: ocid,
+          name: meta ? meta.name : "",
+          world: meta ? meta.world : "",
+          level: meta ? meta.level : 0,
+          cls: meta ? meta.cls : "",
+          guild: "",
+          img: ""
+        };
+      }
+      mainState.err = "";
+      mainState.loading = true;
+      renderMainChar();
+
+      try {
+        const data = await nexonGet("/character/basic?ocid=" + encodeURIComponent(ocid), key);
+        const info = {
+          ocid: ocid,
+          name: String(data.character_name || (meta ? meta.name : "")),
+          world: String(data.world_name || (meta ? meta.world : "")),
+          level: Number(data.character_level) || (meta ? meta.level : 0),
+          cls: String(data.character_class || (meta ? meta.cls : "")),
+          guild: String(data.character_guild_name || ""),
+          img: String(data.character_image || ""),
+          at: new Date().toISOString()
+        };
+        mainState.info = info;
+        cacheMainInfo(info);
+      } catch (e) {
+        mainState.err = e && e.message ? e.message : "불러오지 못했어요";
+      } finally {
+        mainState.loading = false;
+        renderMainChar();
+      }
+    }
 
     function apiMsg(id, text, kind) {
       const box = typeof id === "string" ? document.getElementById(id) : id;
@@ -4307,11 +4746,88 @@
       return null;
     }
 
+    function apiWorlds(server) {
+      const map = {};
+      charsOfServer(server).forEach(function (c) {
+        const w = c.world || "월드 미상";
+        map[w] = (map[w] || 0) + 1;
+      });
+      return Object.keys(map).map(function (w) {
+        return { world: w, n: map[w] };
+      }).sort(function (x, y) {
+        return y.n - x.n || x.world.localeCompare(y.world, "ko");
+      });
+    }
+
+    /* 지금 서버 탭 + 월드 + 검색어 + 정렬을 적용한 목록 */
+    function filteredApiChars() {
+      const q = String(apiState.q || "").trim().toLowerCase();
+      let list = charsOfServer(apiState.tab).slice();
+      if (apiState.world !== "all") {
+        list = list.filter(function (c) { return (c.world || "월드 미상") === apiState.world; });
+      }
+      if (q) {
+        list = list.filter(function (c) {
+          return (String(c.name || "") + " " + String(c.cls || "")).toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      if (apiState.sort === "name") {
+        list.sort(function (x, y) { return String(x.name || "").localeCompare(String(y.name || ""), "ko"); });
+      } else {
+        list.sort(function (x, y) {
+          return (y.level - x.level) || String(x.name || "").localeCompare(String(y.name || ""), "ko");
+        });
+      }
+      return list;
+    }
+
+    function renderApiWorldChips() {
+      const box = document.getElementById("apiWorldChips");
+      if (!box) return;
+      const worlds = apiWorlds(apiState.tab);
+      if (apiState.world !== "all" && !worlds.some(function (w) { return w.world === apiState.world; })) {
+        apiState.world = "all";
+      }
+      box.innerHTML = "";
+      function chip(label, value, n) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "world-chip" + (apiState.world === value ? " active" : "");
+        b.setAttribute("aria-pressed", apiState.world === value ? "true" : "false");
+        b.appendChild(document.createTextNode(label));
+        b.appendChild(el("span", "wc-n", "(" + n + ")"));
+        b.addEventListener("click", function () {
+          apiState.world = value;
+          renderApiChars();
+        });
+        box.appendChild(b);
+      }
+      chip("전체", "all", charsOfServer(apiState.tab).length);
+      worlds.forEach(function (w) { chip(w.world, w.world, w.n); });
+    }
+
+    /* 지금 보이는(필터된) 캐릭터만 한 번에 체크 */
+    function apiSelectAllFiltered() {
+      const list = filteredApiChars();
+      const sel = apiState.sel[apiState.tab] || (apiState.sel[apiState.tab] = []);
+      let added = 0, skipped = 0;
+      list.forEach(function (c) {
+        if (sel.indexOf(c.ocid) >= 0) return;
+        if (sel.length >= MAX_CHARS) { skipped += 1; return; }
+        sel.push(c.ocid);
+        added += 1;
+      });
+      renderApiChars();
+      if (skipped) showToast(added + "개 선택 · 서버당 " + MAX_CHARS + "개까지만 넣을 수 있어 " + skipped + "개는 제외됐어요", false);
+      else if (added) showToast(added + "개 선택했어요", false);
+      else showToast("이미 다 선택돼 있어요", false);
+    }
+
     function renderApiChars() {
       const box = document.getElementById("apiCharList");
       const row = document.getElementById("apiImportRow");
+      const filters = document.getElementById("apiFilters");
       if (!box) return;
-      const list = charsOfServer(apiState.tab);
       const sel = apiState.sel[apiState.tab] || [];
       box.innerHTML = "";
 
@@ -4323,24 +4839,54 @@
           (cnt ? " · 선택 " + cnt : "");
       });
 
+      if (filters) filters.classList.toggle("show", !!apiState.loaded);
+
       if (!apiState.loaded) {
         box.appendChild(el("div", "api-empty", "API 키를 저장하고 ‘불러오기’를 누르면 이 계정 캐릭터가 나옵니다."));
         if (row) row.style.display = "none";
         return;
       }
-      if (!list.length) {
+
+      renderApiWorldChips();
+
+      const all = charsOfServer(apiState.tab);
+      const list = filteredApiChars();
+
+      const search = document.getElementById("apiSearch");
+      if (search && search.value !== apiState.q) search.value = apiState.q;
+      document.querySelectorAll("#apiSortSeg button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.sort === apiState.sort);
+      });
+
+      const cnt = document.getElementById("apiFilterCount");
+      if (cnt) cnt.textContent = "표시 " + list.length + " / " + all.length + "명 · 선택 " + sel.length + " / " + MAX_CHARS;
+      const selAllBtn = document.getElementById("apiSelectAll");
+      if (selAllBtn) selAllBtn.disabled = !list.length;
+      const selNoneBtn = document.getElementById("apiSelectNone");
+      if (selNoneBtn) selNoneBtn.disabled = !sel.length;
+
+      if (!all.length) {
         box.appendChild(el("div", "api-empty", apiState.tab === "challengers"
           ? "챌린저스 서버 캐릭터가 없어요."
           : "일반 서버 캐릭터가 없어요."));
         if (row) row.style.display = "none";
         return;
       }
+      if (!list.length) {
+        box.appendChild(el("div", "api-empty", "조건에 맞는 캐릭터가 없어요. 월드를 ‘전체’로 바꾸거나 검색어를 지워 보세요."));
+        if (row) row.style.display = "";
+        apiMsg("apiImportMsg", "고를 캐릭터가 없어요", "");
+        const importBtn0 = document.getElementById("apiImportBtn");
+        if (importBtn0) importBtn0.disabled = !sel.length;
+        return;
+      }
 
-      list.sort(function (a, b) { return b.level - a.level; });
+      const mainOcid = getMainOcid();
       list.forEach(function (c) {
         const inCalc = findCalcCharByName(c.server, c.name);
         const isSel = sel.indexOf(c.ocid) >= 0;
         const full = sel.length >= MAX_CHARS && !isSel;
+        const isMain = c.ocid === mainOcid;
         const item = document.createElement("label");
         item.className = "api-char" + (isSel ? " sel" : "") + (full ? " off" : "");
 
@@ -4364,12 +4910,27 @@
         main.appendChild(el("b", "", c.name));
         main.appendChild(el("span", "", [c.world, c.cls, "Lv." + c.level].filter(Boolean).join(" · ")));
 
-        const tag = el("span", "api-char-tag" + (inCalc && inCalc.ocid ? " on" : ""),
-          inCalc ? (inCalc.ocid ? "계산기 · 연결됨" : "계산기에 있음") : "새로 추가");
+        const tag = el("span", "api-char-tag" + (inCalc ? " on" : ""), inCalc ? "✓ 등록됨" : "새로 추가");
+        tag.title = inCalc ? "이미 계산기에 들어 있는 캐릭터" : "계산기에 아직 없음";
+
+        const star = document.createElement("button");
+        star.type = "button";
+        star.className = "api-main-btn" + (isMain ? " on" : "");
+        star.textContent = isMain ? "★" : "☆";
+        star.title = isMain ? "지금 대표 캐릭터" : "대표 캐릭터로 지정";
+        star.setAttribute("aria-label", (c.name || "캐릭터") + " 대표 캐릭터로 지정");
+        star.setAttribute("aria-pressed", isMain ? "true" : "false");
+        star.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isMain) { showToast("이미 대표 캐릭터예요", false); return; }
+          setMainChar(c);
+        });
 
         item.appendChild(cb);
         item.appendChild(main);
         item.appendChild(tag);
+        item.appendChild(star);
         box.appendChild(item);
       });
 
@@ -4465,7 +5026,16 @@
         if (tg) tg.textContent = "보기";
       }
       if (!apiState.loaded && getApiKey()) loadCachedChars();
+      if (getApiKey() && !mainState.info) {
+        const cached = getCachedMainInfo();
+        if (cached) mainState.info = cached;
+      }
+      if (!getApiKey()) {
+        mainState.info = null;
+        mainState.err = "";
+      }
       renderApiBits();
+      renderMainChar();
       renderApiChars();
     }
 
@@ -4482,12 +5052,16 @@
         apiState.chars = flattenAccount(data);
         apiState.loaded = true;
         apiState.sel = { normal: [], challengers: [] };
+        apiState.world = "all";
+        apiState.q = "";
+        apiState.tab = apiState.chars.some(function (c) { return c.server === "normal"; }) ? "normal" : "challengers";
         saveCachedChars();
         renderApiChars();
         const n = apiState.chars.length;
         apiMsg("apiMsg", n ? "연결 성공 · 캐릭터 " + n + "개를 찾았어요" : "연결 성공 · 이 계정에 캐릭터가 없어요", "ok");
         renderApiBits();
         showToast("API 연결 성공", false);
+        fetchMainChar({ force: true });
       } catch (e) {
         apiMsg("apiMsg", e.message || "연결에 실패했어요", "err");
         const st = document.getElementById("apiStatus");
@@ -4508,9 +5082,11 @@
         apiState.chars = flattenAccount(data);
         apiState.loaded = true;
         apiState.sel = { normal: [], challengers: [] };
+        apiState.world = "all";
         saveCachedChars();
         renderApiChars();
         apiMsg("apiMsg", "캐릭터 " + apiState.chars.length + "개를 불러왔어요", "ok");
+        fetchMainChar({ force: true });
       } catch (e) {
         apiMsg("apiMsg", e.message || "불러오지 못했어요", "err");
       } finally {
@@ -4679,6 +5255,13 @@
           apiState.chars = [];
           apiState.loaded = false;
           apiState.sel = { normal: [], challengers: [] };
+          apiState.world = "all";
+          apiState.q = "";
+          mainState.info = null;
+          mainState.err = "";
+          cacheMainInfo(null);
+          setMainOcid("");
+          renderMainChar();
           renderApiChars();
           apiMsg("apiMsg", "키를 삭제했어요. 계산기의 캐릭터·클리어 표시는 그대로 남습니다.", "");
           showToast("API 키를 삭제했어요", false);
@@ -4687,6 +5270,37 @@
 
       const listBtn = document.getElementById("apiListBtn");
       if (listBtn) listBtn.addEventListener("click", apiFetchChars);
+
+      const search = document.getElementById("apiSearch");
+      if (search) {
+        search.addEventListener("input", function () {
+          apiState.q = String(search.value || "");
+          renderApiChars();
+        });
+        search.addEventListener("search", function () {
+          apiState.q = String(search.value || "");
+          renderApiChars();
+        });
+      }
+
+      document.querySelectorAll("#apiSortSeg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          apiState.sort = b.dataset.sort === "name" ? "name" : "level";
+          try { localStorage.setItem(STORAGE_PREFIX + "api_sort", apiState.sort); } catch (e) {}
+          renderApiChars();
+        });
+      });
+
+      const selAll = document.getElementById("apiSelectAll");
+      if (selAll) selAll.addEventListener("click", apiSelectAllFiltered);
+
+      const selNone = document.getElementById("apiSelectNone");
+      if (selNone) selNone.addEventListener("click", function () {
+        if (!(apiState.sel[apiState.tab] || []).length) { showToast("선택한 캐릭터가 없어요", false); return; }
+        apiState.sel[apiState.tab] = [];
+        renderApiChars();
+        showToast("선택을 해제했어요", false);
+      });
 
       const importBtn = document.getElementById("apiImportBtn");
       if (importBtn) importBtn.addEventListener("click", importApiChars);
@@ -4708,6 +5322,13 @@
           setView("api");
         }
       });
+
+      /* 앱을 열 때 이미 연결된 키가 있으면 캐시된 대표 캐릭터를 바로 보여줌 */
+      if (getApiKey() && !mainState.info) {
+        const cached = getCachedMainInfo();
+        if (cached) mainState.info = cached;
+      }
+      renderMainChar();
     })();
 
     /* ---- 이벤트 ---- */
