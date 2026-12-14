@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>메이플 보스 분배금 계산기 (타서버 관세 포함)</title>
+  <title>메이플 계산기 (보스 분배금 · 주간 결정)</title>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -22,8 +22,11 @@
       --warn: #b45309;
       --warn-soft: #fef3c7;
       --danger: #dc2626;
+      --gem: #4f46e5;
+      --gem-soft: #ecebff;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(28, 26, 23, 0.05);
+      --side: 236px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -44,6 +47,8 @@
         --warn: #fbbf24;
         --warn-soft: #332610;
         --danger: #f87171;
+        --gem: #a5b4fc;
+        --gem-soft: #232347;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
       }
     }
@@ -82,6 +87,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .title-box p {
@@ -132,6 +138,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .seg {
@@ -380,6 +387,12 @@
       border-color: var(--accent);
       color: var(--accent);
     }
+    .add-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      border-color: var(--border);
+      color: var(--muted);
+    }
 
     .summary-grid {
       display: grid;
@@ -499,119 +512,698 @@
       display: flex;
       justify-content: space-between;
     }
+
+    /* ===== 레이아웃: 사이드바 + 본문 ===== */
+    .app-shell { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--side);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 60;
+      transform: translateX(0);
+      transition: transform 0.24s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 2px 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon { font-size: 1.5rem; line-height: 1; }
+
+    .brand-name {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav { display: flex; flex-direction: column; gap: 5px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.885rem;
+      font-weight: 600;
+      padding: 11px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-item:hover { background: var(--surface-2); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+    .nav-ico { font-size: 1.05rem; line-height: 1; }
+
+    .side-foot {
+      margin-top: auto;
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.55;
+      padding: 0 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .main {
+      margin-left: var(--side);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .topbar { display: none; }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 55;
+    }
+    .backdrop.show { display: block; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); box-shadow: 0 0 30px rgba(0, 0, 0, 0.2); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .topbar {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .menu-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .topbar-title {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ===== 주간 결정 계산기 ===== */
+    .view-head { margin-bottom: 14px; }
+
+    .view-head h1 {
+      margin: 0;
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-head p {
+      margin: 4px 0 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .server-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 8px;
+    }
+
+    .server-tabs button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .server-tabs button.active {
+      background: var(--surface);
+      color: var(--gem);
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.09);
+    }
+
+    .tab-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 2px 14px;
+    }
+
+    .acc-card {
+      background: linear-gradient(180deg, var(--gem-soft) 0%, var(--surface) 78%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .acc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .acc-k {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .acc-v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--green);
+      margin-top: 5px;
+      word-break: break-all;
+    }
+
+    .acc-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .count-box { text-align: right; flex: 0 0 auto; }
+    .count-v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .bar > div {
+      height: 100%;
+      width: 0;
+      background: var(--gem);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar.full > div { background: var(--danger); }
+
+    .cap-note { margin-top: 9px; font-size: 0.78rem; line-height: 1.45; font-weight: 600; }
+    .cap-note.over { color: var(--danger); }
+    .cap-note.ok { color: var(--green); }
+    .cap-note.idle { color: var(--muted); font-weight: 500; }
+
+    .char-card { margin-bottom: 10px; padding: 0; overflow: hidden; }
+
+    .char-head {
+      display: grid;
+      grid-template-columns: 26px 1fr auto auto;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 11px 9px;
+    }
+
+    .char-expand {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 7px;
+      padding: 0;
+    }
+    .char-expand:hover { background: var(--surface-2); color: var(--text); }
+
+    .char-name {
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .char-name:hover { background: var(--surface-2); }
+    .char-name:focus { background: var(--surface-2); border-color: var(--accent); }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .char-stat {
+      grid-column: 2 / -1;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 0 8px 2px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+
+    .char-stat b {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .char-body {
+      display: none;
+      padding: 0 11px 13px;
+      border-top: 1px solid var(--border);
+    }
+    .char-body.open { display: block; }
+
+    .preset-wrap { margin: 12px 0 11px; }
+
+    .preset-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .link-btn:hover { color: var(--danger); }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .preset-chip:hover { border-color: var(--gem); color: var(--gem); }
+    .preset-chip.add { background: var(--gem-soft); border-color: transparent; }
+    .preset-chip .pc-name { font-size: 0.79rem; font-weight: 700; display: block; }
+    .preset-chip .pc-meta { font-size: 0.67rem; color: var(--muted); margin-top: 2px; display: block; }
+
+    .boss-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .boss-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      opacity: 0.6;
+      flex-wrap: wrap;
+    }
+    .boss-row.on { opacity: 1; background: var(--surface); }
+    .boss-row.off-cap { border-color: var(--danger); }
+
+    .boss-toggle {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: all 0.1s ease;
+    }
+    .boss-row.on .boss-toggle { background: var(--gem); border-color: var(--gem); color: #fff; }
+
+    .boss-name {
+      flex: 1 1 84px;
+      min-width: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .boss-row select {
+      width: auto !important;
+      padding: 4px 6px !important;
+      font-size: 0.73rem !important;
+      font-family: inherit !important;
+      border-radius: 7px !important;
+      background: var(--surface) !important;
+    }
+
+    .boss-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.77rem;
+      font-weight: 700;
+      min-width: 58px;
+      text-align: right;
+      flex: 0 0 auto;
+    }
+
+    .boss-row.on.off-cap .boss-val { color: var(--danger); text-decoration: line-through; }
+
+    .cap-tag {
+      font-size: 0.61rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--warn-soft);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex: 0 0 auto;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 14px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1c1a17;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 11px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 80;
+      max-width: calc(100vw - 28px);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
+    .toast button {
+      border: 0;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="title-box">
-        <h1>🍁 보스 분배금 계산기 <span class="badge">타서버 10% 관세 지원</span></h1>
-        <p>판매 수수료 + 분배 수수료 + 타서버 관세까지 한 번에 역산</p>
-      </div>
-    </header>
-
-    <div class="grid">
-      <!-- 입력 패널 -->
-      <div class="left-col">
-        <div class="card" style="margin-bottom: 14px;">
-          <div class="card-title">
-            <span>1. 판매 금액</span>
-            <div class="seg" id="priceModeSeg">
-              <button type="button" data-mode="gross" class="active">판매가 (세전)</button>
-              <button type="button" data-mode="net">실수령액 (세후)</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="amountInput" id="amountLabel">경매장 판매가 (메소)</label>
-            <div class="input-row">
-              <input type="text" id="amountInput" inputmode="numeric" value="1,000,000,000" placeholder="예: 1000000000" />
-            </div>
-            <div class="quick-pills">
-              <button type="button" class="pill" data-add="100000000">+1억</button>
-              <button type="button" class="pill" data-add="500000000">+5억</button>
-              <button type="button" class="pill" data-add="1000000000">+10억</button>
-              <button type="button" class="pill" data-add="5000000000">+50억</button>
-              <button type="button" class="pill" id="resetAmtBtn">초기화</button>
-            </div>
-          </div>
-
-          <div class="field" id="sellerFeeWrap">
-            <label>판매자(파티장) 경매장 수수료</label>
-            <div class="seg" id="sellerFeeSeg">
-              <button type="button" data-fee="0.03" class="active">3% (MVP·PC방)</button>
-              <button type="button" data-fee="0.05">5% (일반)</button>
-              <button type="button" data-fee="0">0%</button>
-            </div>
-          </div>
-
-          <div class="net-banner">
-            <span>파티장이 손에 쥔 분배 가능 메소</span>
-            <span class="mono" id="distributableDisplay">970,000,000</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>2. 파티원 &amp; 타서버 관세</span>
-            <div class="seg" id="ratioModeSeg">
-              <button type="button" data-ratio="even" class="active">1/N</button>
-              <button type="button" data-ratio="custom">비율</button>
-            </div>
-          </div>
-
-          <div class="field" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-            <span style="font-size:0.78rem; color:var(--muted);">
-              파티원마다 <b>같은 서버 / 타서버(공동부담) / 타서버(본인부담)</b>를 따로 고를 수 있어요.
-            </span>
-          </div>
-
-          <div id="pctAlert" style="display:none; padding:9px 11px; border-radius:10px; font-size:0.8rem; font-weight:600; margin-bottom:10px; align-items:center; justify-content:space-between; gap:8px;">
-            <span id="pctAlertText"></span>
-            <button type="button" id="evenPctBtn" class="pill" style="margin:0; white-space:nowrap;">균등 % 맞추기</button>
-          </div>
-
-          <div class="member-list" id="memberList"></div>
-
-          <button type="button" class="add-btn" id="addMemberBtn">+ 파티원 추가</button>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🍁</span>
+        <div>
+          <div class="brand-name">메이플 계산기</div>
+          <div class="brand-sub">보스 분배금 · 주간 결정</div>
         </div>
       </div>
+      <nav class="nav">
+        <button type="button" class="nav-item active" data-view="split">
+          <span class="nav-ico">💰</span><span>보스 분배금 계산기</span>
+        </button>
+        <button type="button" class="nav-item" data-view="crystal">
+          <span class="nav-ico">💎</span><span>주간(계정) 결정 계산기</span>
+        </button>
+      </nav>
+      <div class="side-foot">
+        KMS 2026.12 기준<br />
+        주간 보스 결정석 가격표 반영
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
 
-      <!-- 결과 패널 -->
-      <div class="right-col">
-        <div class="card">
-          <div class="card-title">
-            <span>3. 정산 결과</span>
-            <span style="font-size:0.78rem; color:var(--muted);" id="partyCountLabel">총 2명</span>
-          </div>
+    <div class="main">
+      <div class="topbar">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
+        <div class="topbar-title" id="topbarTitle">보스 분배금 계산기</div>
+      </div>
 
-          <div class="summary-grid">
-            <div class="stat-box">
-              <div class="k">1인당 최종 실수령 (1몫)</div>
-              <div class="v" id="unitNetDisplay">-</div>
-              <div class="sub" id="unitNetKorean">-</div>
+      <!-- ================= 보스 분배금 계산기 ================= -->
+      <section class="view active" id="view-split">
+        <div class="wrap">
+          <header>
+            <div class="title-box">
+              <h1>🍁 보스 분배금 계산기 <span class="badge">타서버 10% 관세 지원</span></h1>
+              <p>판매 수수료 + 분배 수수료 + 타서버 관세까지 한 번에 역산</p>
             </div>
-            <div class="stat-box">
-              <div class="k">총 사라지는 분배 수수료+관세</div>
-              <div class="v" id="totalLossDisplay" style="color:var(--warn);">-</div>
-              <div class="sub" id="tariffSumDisplay">타서버 관세 0</div>
+          </header>
+
+          <div class="grid">
+            <!-- 입력 패널 -->
+            <div class="left-col">
+              <div class="card" style="margin-bottom: 14px;">
+                <div class="card-title">
+                  <span>1. 판매 금액</span>
+                  <div class="seg" id="priceModeSeg">
+                    <button type="button" data-mode="gross" class="active">판매가 (세전)</button>
+                    <button type="button" data-mode="net">실수령액 (세후)</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="amountInput" id="amountLabel">경매장 판매가 (메소)</label>
+                  <div class="input-row">
+                    <input type="text" id="amountInput" inputmode="numeric" value="1,000,000,000" placeholder="예: 1000000000" />
+                  </div>
+                  <div class="quick-pills">
+                    <button type="button" class="pill" data-add="100000000">+1억</button>
+                    <button type="button" class="pill" data-add="500000000">+5억</button>
+                    <button type="button" class="pill" data-add="1000000000">+10억</button>
+                    <button type="button" class="pill" data-add="5000000000">+50억</button>
+                    <button type="button" class="pill" id="resetAmtBtn">초기화</button>
+                  </div>
+                </div>
+
+                <div class="field" id="sellerFeeWrap">
+                  <label>판매자(파티장) 경매장 수수료</label>
+                  <div class="seg" id="sellerFeeSeg">
+                    <button type="button" data-fee="0.03" class="active">3% (MVP·PC방)</button>
+                    <button type="button" data-fee="0.05">5% (일반)</button>
+                    <button type="button" data-fee="0">0%</button>
+                  </div>
+                </div>
+
+                <div class="net-banner">
+                  <span>파티장이 손에 쥔 분배 가능 메소</span>
+                  <span class="mono" id="distributableDisplay">970,000,000</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">
+                  <span>2. 파티원 &amp; 타서버 관세</span>
+                  <div class="seg" id="ratioModeSeg">
+                    <button type="button" data-ratio="even" class="active">1/N</button>
+                    <button type="button" data-ratio="custom">비율</button>
+                  </div>
+                </div>
+
+                <div class="field" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                  <span style="font-size:0.78rem; color:var(--muted);">
+                    파티원마다 <b>같은 서버 / 타서버(공동부담) / 타서버(본인부담)</b>를 따로 고를 수 있어요.
+                  </span>
+                </div>
+
+                <div id="pctAlert" style="display:none; padding:9px 11px; border-radius:10px; font-size:0.8rem; font-weight:600; margin-bottom:10px; align-items:center; justify-content:space-between; gap:8px;">
+                  <span id="pctAlertText"></span>
+                  <button type="button" id="evenPctBtn" class="pill" style="margin:0; white-space:nowrap;">균등 % 맞추기</button>
+                </div>
+
+                <div class="member-list" id="memberList"></div>
+
+                <button type="button" class="add-btn" id="addMemberBtn">+ 파티원 추가</button>
+              </div>
             </div>
-          </div>
 
-          <div id="resultsContainer"></div>
+            <!-- 결과 패널 -->
+            <div class="right-col">
+              <div class="card">
+                <div class="card-title">
+                  <span>3. 정산 결과</span>
+                  <span style="font-size:0.78rem; color:var(--muted);" id="partyCountLabel">총 2명</span>
+                </div>
 
-          <div class="verify-line">
-            <span>검산 (파티장 잔액 + 파티원 구매총액)</span>
-            <strong id="verifyTotal">-</strong>
-          </div>
+                <div class="summary-grid">
+                  <div class="stat-box">
+                    <div class="k">1인당 최종 실수령 (1몫)</div>
+                    <div class="v" id="unitNetDisplay">-</div>
+                    <div class="sub" id="unitNetKorean">-</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="k">총 사라지는 분배 수수료+관세</div>
+                    <div class="v" id="totalLossDisplay" style="color:var(--warn);">-</div>
+                    <div class="sub" id="tariffSumDisplay">타서버 관세 0</div>
+                  </div>
+                </div>
 
-          <div class="field" style="margin-top: 12px; margin-bottom: 0;">
-            <label for="copyBox">파티 채팅용 정산표 (길게 누르거나 드래그해서 복사)</label>
-            <textarea id="copyBox" readonly rows="4" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); font-size:0.8rem; font-family:inherit; resize:vertical; line-height:1.45;"></textarea>
+                <div id="resultsContainer"></div>
+
+                <div class="verify-line">
+                  <span>검산 (파티장 잔액 + 파티원 구매총액)</span>
+                  <strong id="verifyTotal">-</strong>
+                </div>
+
+                <div class="field" style="margin-top: 12px; margin-bottom: 0;">
+                  <label for="copyBox">파티 채팅용 정산표 (길게 누르거나 드래그해서 복사)</label>
+                  <textarea id="copyBox" readonly rows="4" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); color:var(--text); font-size:0.8rem; font-family:inherit; resize:vertical; line-height:1.45;"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <!-- ================= 주간(계정) 결정 계산기 ================= -->
+      <section class="view" id="view-crystal">
+        <div class="wrap">
+          <div class="view-head">
+            <h1>💎 주간(계정) 결정 계산기</h1>
+            <p>서버별 주간 90개 한도 · 캐릭터 최대 10개 · 보스별 난이도/인원</p>
+          </div>
+
+          <div class="server-tabs" id="serverTabs">
+            <button type="button" data-server="normal" class="active">일반 서버</button>
+            <button type="button" data-server="challengers">챌린저스 서버</button>
+          </div>
+          <p class="tab-note">
+            2026-11-19 패치 이후 일반 월드와 챌린저스(특수) 월드는 <b>메이플 ID당 주간 결정석 90개 한도가 각각 따로</b> 적용됩니다.
+            탭마다 캐릭터·결정석을 따로 계산하니 두 서버를 동시에 돌려도 여기서 한 번에 확인할 수 있어요.
+          </p>
+
+          <div class="acc-card">
+            <div class="acc-top">
+              <div>
+                <div class="acc-k">이번 주 계정 수령액 (한도 반영)</div>
+                <div class="acc-v" id="accTotal">0</div>
+                <div class="acc-sub" id="accTotalKo">0 메소</div>
+              </div>
+              <div class="count-box">
+                <div class="acc-k">주간 결정석</div>
+                <div class="count-v" id="accCount">0 / 90개</div>
+              </div>
+            </div>
+            <div class="bar" id="accBarWrap"><div id="accBar"></div></div>
+            <div class="cap-note idle" id="capNote">한도까지 90개 남았습니다.</div>
+          </div>
+
+          <div id="charList"></div>
+          <button type="button" class="add-btn" id="addCharBtn">+ 캐릭터 추가 (0/10)</button>
+        </div>
+      </section>
     </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText"></span>
+    <button type="button" id="toastUndo">실행 취소</button>
   </div>
 
   <script>
@@ -869,12 +1461,10 @@
           let leaderCost = 0;
 
           if (m.tariffMode === "self") {
-            // 본인부담: 파티장 지출 예산은 같은 서버 기준(w*unitNet/(1-f))으로 고정하고, 그 안에서 관세 10% 차감
             leaderCost = Math.floor((unitNet * w) / (1 - f));
             listPrice = Math.floor(leaderCost / (1 + t));
             tariff = leaderCost - listPrice;
           } else {
-            // 같은 서버 또는 타서버 공동부담: 최종 실수령이 unitNet * w 가 되도록 역산
             const targetRecv = unitNet * w;
             listPrice = Math.floor(targetRecv / (1 - f));
             tariff = Math.round(listPrice * t);
@@ -1076,6 +1666,654 @@
     syncUI();
     renderMembers();
     calculate();
+  </script>
+
+  <script>
+    /* ============================================================
+       공통: 사이드바 메뉴 / 뷰 전환
+       ============================================================ */
+    const VIEW_TITLE = {
+      split: "보스 분배금 계산기",
+      crystal: "주간(계정) 결정 계산기"
+    };
+
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("backdrop");
+    const menuBtn = document.getElementById("menuBtn");
+
+    function closeDrawer() {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("show");
+    }
+
+    function openDrawer() {
+      sidebar.classList.add("open");
+      backdrop.classList.add("show");
+    }
+
+    function setView(v) {
+      if (!VIEW_TITLE[v]) v = "split";
+      document.querySelectorAll(".view").forEach((s) => {
+        s.classList.toggle("active", s.id === "view-" + v);
+      });
+      document.querySelectorAll(".nav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === v);
+      });
+      document.getElementById("topbarTitle").textContent = VIEW_TITLE[v];
+      localStorage.setItem(STORAGE_PREFIX + "view", v);
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      b.addEventListener("click", () => setView(b.dataset.view));
+    });
+
+    menuBtn.addEventListener("click", () => {
+      if (sidebar.classList.contains("open")) closeDrawer();
+      else openDrawer();
+    });
+    backdrop.addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    /* ============================================================
+       주간(계정) 결정 계산기
+       2026-12 KMS 주간 보스 결정석 가격표 (1인 기준, 메소)
+       분배금 = Math.floor(가격 / 파티인원)
+       ============================================================ */
+    const CRY_PREFIX = STORAGE_PREFIX + "crystal:";
+    const WEEKLY_LIMIT = 90;
+    const MAX_CHARS = 10;
+
+    const BOSSES = [
+      { k: "baldrix",   name: "발드릭스",            max: 3, diffs: [["normal", "노멀", 1320000000], ["hard", "하드", 3078000000], ["extreme", "익스트림", 9600000000]] },
+      { k: "jupiter",   name: "유피테르",            max: 3, diffs: [["normal", "노멀", 1560000000], ["hard", "하드", 5387000000]] },
+      { k: "limbo",     name: "림보",                max: 3, diffs: [["normal", "노멀", 995000000], ["hard", "하드", 2385000000], ["extreme", "익스트림", 7500000000]] },
+      { k: "hyungseong",name: "찬란한 흉성",         max: 3, diffs: [["normal", "노멀", 576000000], ["hard", "하드", 2678000000]] },
+      { k: "bellona",   name: "벨로나",              max: 3, diffs: [["easy", "이지", 396000000], ["normal", "노멀", 824000000], ["hard", "하드", 2950000000]] },
+      { k: "kaling",    name: "카링",                max: 6, diffs: [["easy", "이지", 320000000], ["normal", "노멀", 593000000], ["hard", "하드", 1560000000], ["extreme", "익스트림", 4845000000]] },
+      { k: "adversary", name: "최초의 대적자",       max: 3, diffs: [["easy", "이지", 261000000], ["normal", "노멀", 532000000], ["hard", "하드", 1390000000], ["extreme", "익스트림", 4712000000]] },
+      { k: "kalos",     name: "감시자 칼로스",       max: 6, diffs: [["easy", "이지", 238000000], ["normal", "노멀", 479000000], ["chaos", "카오스", 1230000000], ["extreme", "익스트림", 4104000000]] },
+      { k: "seren",     name: "선택받은 세렌",       max: 6, diffs: [["normal", "노멀", 167000000], ["hard", "하드", 302000000], ["extreme", "익스트림", 1840000000]] },
+      { k: "verusHilla",name: "진 힐라",             max: 6, diffs: [["normal", "노멀", 67600000], ["hard", "하드", 100000000]] },
+      { k: "dunkel",    name: "듄켈",                max: 6, diffs: [["normal", "노멀", 23700000], ["hard", "하드", 89600000]] },
+      { k: "will",      name: "윌",                  max: 6, diffs: [["easy", "이지", 16100000], ["normal", "노멀", 20500000], ["hard", "하드", 73200000]] },
+      { k: "slime",     name: "가디언 엔젤 슬라임",  max: 6, diffs: [["normal", "노멀", 12700000], ["chaos", "카오스", 71300000]] },
+      { k: "dusk",      name: "더스크",              max: 6, diffs: [["normal", "노멀", 22000000], ["chaos", "카오스", 66300000]] },
+      { k: "lucid",     name: "루시드",              max: 6, diffs: [["easy", "이지", 14900000], ["normal", "노멀", 17800000], ["hard", "하드", 59700000]] },
+      { k: "suu",       name: "스우",                max: 2, diffs: [["normal", "노멀", 8350000], ["hard", "하드", 48900000], ["extreme", "익스트림", 545000000]] },
+      { k: "damien",    name: "데미안",              max: 6, diffs: [["normal", "노멀", 8750000], ["hard", "하드", 46400000]] },
+      { k: "papulatus", name: "파풀라투스",          max: 6, diffs: [["chaos", "카오스", 6550000]] },
+      { k: "vellum",    name: "벨룸",                max: 6, diffs: [["chaos", "카오스", 4640000]] },
+      { k: "magnus",    name: "매그너스",            max: 6, diffs: [["hard", "하드", 4280000]] },
+      { k: "pierre",    name: "피에르",              max: 6, diffs: [["chaos", "카오스", 4080000]] },
+      { k: "vonbon",    name: "반반",                max: 6, diffs: [["chaos", "카오스", 4070000]] },
+      { k: "crimsonqueen", name: "블러디퀸",         max: 6, diffs: [["chaos", "카오스", 4070000]] },
+      { k: "zakum",     name: "자쿰",                max: 6, diffs: [["chaos", "카오스", 4040000]] }
+    ];
+
+    const BOSS_MAP = {};
+    BOSSES.forEach(function (b) { BOSS_MAP[b.k] = b; });
+
+    function diffOf(boss, key) {
+      for (let i = 0; i < boss.diffs.length; i++) {
+        if (boss.diffs[i][0] === key) return boss.diffs[i];
+      }
+      return boss.diffs[0];
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    /* ---- 보스돌이 프리셋 (누적 사다리) ---- */
+    const SET_KABEL = {
+      zakum: ["chaos", 1], vonbon: ["chaos", 1], crimsonqueen: ["chaos", 1], pierre: ["chaos", 1],
+      vellum: ["chaos", 1], magnus: ["hard", 1], papulatus: ["chaos", 1],
+      suu: ["normal", 1], damien: ["normal", 1]
+    };
+
+    function mergeSet(base, extra) {
+      const out = {};
+      Object.keys(base).forEach(function (k) { out[k] = base[k].slice(); });
+      Object.keys(extra).forEach(function (k) { out[k] = extra[k].slice(); });
+      return out;
+    }
+
+    const SET_GAEN = mergeSet(SET_KABEL, {
+      slime: ["normal", 1], lucid: ["normal", 1], will: ["normal", 1]
+    });
+
+    const SET_HASDE = mergeSet(SET_GAEN, {
+      suu: ["hard", 1], damien: ["hard", 1], lucid: ["hard", 1], will: ["hard", 1],
+      dunkel: ["hard", 1], verusHilla: ["hard", 1],
+      slime: ["chaos", 1], dusk: ["chaos", 1]
+    });
+
+    const SET_IKA = mergeSet(SET_HASDE, {
+      seren: ["normal", 1], kalos: ["easy", 1], adversary: ["easy", 1], kaling: ["easy", 1]
+    });
+
+    const PRESETS = [
+      { name: "카벨·스데미돌이", mode: "replace", set: SET_KABEL, hint: "카오스 자쿰~노말 스데미" },
+      { name: "가엔슬·노루윌돌이", mode: "replace", set: SET_GAEN, hint: "+가엔슬·노말 루시드/윌" },
+      { name: "하스데·진힐돌이", mode: "replace", set: SET_HASDE, hint: "하드 스데미·하드 루시드/윌·듄켈·진힐라" },
+      { name: "이카돌이", mode: "replace", set: SET_IKA, hint: "검밑솔+노말 세렌·이지 칼로스/대적자/카링" },
+      { name: "하드 흉성 2인", mode: "add", set: { hyungseong: ["hard", 2] }, hint: "찬란한 흉성 하드 · 2인" },
+      { name: "익흉·상위 2인", mode: "add", set: { hyungseong: ["hard", 2], limbo: ["hard", 2], baldrix: ["hard", 2] }, hint: "흉성·림보·발드릭스 하드 2인" }
+    ];
+
+    function presetMeta(preset) {
+      let cnt = 0, val = 0;
+      Object.keys(preset.set).forEach(function (bk) {
+        const boss = BOSS_MAP[bk];
+        if (!boss) return;
+        const d = diffOf(boss, preset.set[bk][0]);
+        const p = Math.min(Math.max(preset.set[bk][1] || 1, 1), boss.max);
+        cnt += 1;
+        val += Math.floor(d[2] / p);
+      });
+      return { cnt: cnt, val: val };
+    }
+
+    /* ---- 상태 ---- */
+    function makeChar(name, set) {
+      const ch = { id: uid(), name: name, bosses: {} };
+      if (set) {
+        Object.keys(set).forEach(function (bk) {
+          ch.bosses[bk] = { d: set[bk][0], p: set[bk][1], on: true };
+        });
+      }
+      return ch;
+    }
+
+    function normalizeChar(raw) {
+      const ch = { id: raw && raw.id ? String(raw.id) : uid(), name: raw && raw.name ? String(raw.name) : "캐릭터", bosses: {} };
+      const src = (raw && raw.bosses) || {};
+      Object.keys(src).forEach(function (bk) {
+        const c = src[bk];
+        if (!c || !BOSS_MAP[bk]) return;
+        ch.bosses[bk] = { d: c.d || diffOf(BOSS_MAP[bk], null)[0], p: Number(c.p) || 1, on: c.on !== false };
+      });
+      return ch;
+    }
+
+    function loadChars(server) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CRY_PREFIX + server));
+        if (Array.isArray(raw) && raw.length) {
+          return raw.slice(0, MAX_CHARS).map(normalizeChar);
+        }
+      } catch (e) {}
+      if (server === "normal") return [makeChar("본캐", SET_IKA)];
+      return [makeChar("본캐")];
+    }
+
+    const crystal = {
+      tab: localStorage.getItem(CRY_PREFIX + "tab") === "challengers" ? "challengers" : "normal",
+      expanded: {},
+      chars: { normal: loadChars("normal"), challengers: loadChars("challengers") }
+    };
+
+    function saveChars(server) {
+      localStorage.setItem(CRY_PREFIX + server, JSON.stringify(crystal.chars[server]));
+    }
+
+    function fmtCompact(n) {
+      n = Math.round(n);
+      if (n >= 100000000) {
+        const e = n / 100000000;
+        let s = e >= 100 ? Math.round(e).toLocaleString("ko-KR") : e.toFixed(2);
+        s = s.replace(/0+$/, "").replace(/\.$/, "");
+        return s + "억";
+      }
+      if (n >= 10000) return Math.round(n / 10000).toLocaleString("ko-KR") + "만";
+      return n.toLocaleString("ko-KR");
+    }
+
+    function fmtEokMan(n) {
+      n = Math.round(n);
+      if (n <= 0) return "0";
+      const eok = Math.floor(n / 100000000);
+      const man = Math.floor((n % 100000000) / 10000);
+      const rest = n % 10000;
+      const parts = [];
+      if (eok > 0) parts.push(eok.toLocaleString("ko-KR") + "억");
+      if (man > 0) parts.push(man.toLocaleString("ko-KR") + "만");
+      if (!parts.length && rest > 0) parts.push(rest.toLocaleString("ko-KR"));
+      return parts.join(" ");
+    }
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined && text !== null) e.textContent = text;
+      return e;
+    }
+
+    /* ---- 계산 ---- */
+    function collect(server) {
+      const chars = crystal.chars[server] || [];
+      const all = [];
+      chars.forEach(function (ch) {
+        Object.keys(ch.bosses || {}).forEach(function (bk) {
+          const cfg = ch.bosses[bk];
+          if (!cfg || cfg.on === false) return;
+          const boss = BOSS_MAP[bk];
+          if (!boss) return;
+          const d = diffOf(boss, cfg.d);
+          const party = Math.min(Math.max(Number(cfg.p) || 1, 1), boss.max);
+          all.push({
+            chId: ch.id,
+            bk: bk,
+            diffKey: d[0],
+            party: party,
+            value: Math.floor(d[2] / party)
+          });
+        });
+      });
+      const ranked = all.slice().sort(function (a, b) { return b.value - a.value; });
+      ranked.forEach(function (c, i) { c.counted = i < WEEKLY_LIMIT; });
+      return all;
+    }
+
+    /* ---- 렌더 ---- */
+    function buildBossRow(ch, boss) {
+      const cfg = ch.bosses[boss.k];
+      const on = !!(cfg && cfg.on !== false);
+      const curD = cfg ? diffOf(boss, cfg.d)[0] : boss.diffs[0][0];
+      const curP = Math.min(Math.max(Number(cfg && cfg.p) || 1, 1), boss.max);
+
+      const row = el("div", "boss-row" + (on ? " on" : ""));
+      row.dataset.char = ch.id;
+      row.dataset.boss = boss.k;
+
+      const toggle = el("button", "boss-toggle", "✓");
+      toggle.type = "button";
+      toggle.setAttribute("aria-label", boss.name + " 선택");
+      toggle.addEventListener("click", function () {
+        if (!ch.bosses[boss.k]) {
+          ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: true };
+        } else {
+          ch.bosses[boss.k].on = !(ch.bosses[boss.k].on !== false);
+        }
+        saveChars(crystal.tab);
+        refreshCrystal();
+      });
+
+      const nameEl = el("div", "boss-name", boss.name);
+      nameEl.title = boss.name + " (최대 " + boss.max + "인)";
+
+      const dSel = document.createElement("select");
+      dSel.setAttribute("aria-label", boss.name + " 난이도");
+      boss.diffs.slice().reverse().forEach(function (d) {
+        const o = document.createElement("option");
+        o.value = d[0];
+        o.textContent = d[1];
+        if (d[0] === curD) o.selected = true;
+        dSel.appendChild(o);
+      });
+      dSel.addEventListener("change", function () {
+        if (!ch.bosses[boss.k]) ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: true };
+        ch.bosses[boss.k].d = dSel.value;
+        ch.bosses[boss.k].on = true;
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const pSel = document.createElement("select");
+      pSel.setAttribute("aria-label", boss.name + " 파티 인원");
+      for (let p = 1; p <= boss.max; p++) {
+        const o = document.createElement("option");
+        o.value = String(p);
+        o.textContent = p + "인";
+        if (p === curP) o.selected = true;
+        pSel.appendChild(o);
+      }
+      pSel.addEventListener("change", function () {
+        if (!ch.bosses[boss.k]) ch.bosses[boss.k] = { d: boss.diffs[0][0], p: 1, on: true };
+        ch.bosses[boss.k].p = Number(pSel.value) || 1;
+        ch.bosses[boss.k].on = true;
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const val = el("div", "boss-val", "");
+      const tag = el("span", "cap-tag", "한도초과");
+      tag.style.display = "none";
+
+      row.appendChild(toggle);
+      row.appendChild(nameEl);
+      row.appendChild(dSel);
+      row.appendChild(pSel);
+      row.appendChild(val);
+      row.appendChild(tag);
+      return row;
+    }
+
+    function buildCharCard(ch, idx) {
+      const open = crystal.expanded[ch.id] === true;
+      const card = el("div", "card char-card");
+      card.dataset.id = ch.id;
+
+      const head = el("div", "char-head");
+
+      const chev = el("button", "char-expand", open ? "▾" : "▸");
+      chev.type = "button";
+      chev.setAttribute("aria-label", "펼치기");
+
+      const nameIn = document.createElement("input");
+      nameIn.type = "text";
+      nameIn.className = "char-name";
+      nameIn.value = ch.name;
+      nameIn.placeholder = "캐릭터 이름";
+      nameIn.setAttribute("aria-label", "캐릭터 이름");
+      nameIn.addEventListener("input", function () {
+        ch.name = nameIn.value;
+        saveChars(crystal.tab);
+        refreshCrystal();
+      });
+
+      const dup = el("button", "icon-btn", "복제");
+      dup.type = "button";
+      dup.title = "이 캐릭터 설정 그대로 복사";
+      dup.addEventListener("click", function () {
+        const chars = crystal.chars[crystal.tab];
+        if (chars.length >= MAX_CHARS) {
+          showToast("캐릭터는 최대 10개까지예요", false);
+          return;
+        }
+        const copy = { id: uid(), name: (ch.name || "캐릭터") + " 복사", bosses: JSON.parse(JSON.stringify(ch.bosses)) };
+        const at = chars.findIndex(function (c) { return c.id === ch.id; });
+        chars.splice(at + 1, 0, copy);
+        crystal.expanded[copy.id] = true;
+        saveChars(crystal.tab);
+        renderCrystal();
+        showToast("캐릭터를 복제했어요", false);
+      });
+
+      const del = el("button", "icon-btn danger", "✕");
+      del.type = "button";
+      del.title = "캐릭터 삭제";
+      del.addEventListener("click", function () {
+        const chars = crystal.chars[crystal.tab];
+        if (chars.length <= 1) {
+          showToast("캐릭터는 최소 1개는 남겨야 해요", false);
+          return;
+        }
+        const i = chars.findIndex(function (c) { return c.id === ch.id; });
+        if (i >= 0) chars.splice(i, 1);
+        delete crystal.expanded[ch.id];
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const stat = el("div", "char-stat");
+      const sumEl = el("b", "", "-");
+      sumEl.dataset.role = "sum";
+      const cntEl = el("span", "", "-");
+      cntEl.dataset.role = "cnt";
+      stat.appendChild(sumEl);
+      stat.appendChild(cntEl);
+
+      function flip() {
+        crystal.expanded[ch.id] = !openState();
+        renderCrystal();
+      }
+      function openState() {
+        return crystal.expanded[ch.id] === true;
+      }
+      chev.addEventListener("click", flip);
+      stat.addEventListener("click", flip);
+
+      head.appendChild(chev);
+      head.appendChild(nameIn);
+      head.appendChild(dup);
+      head.appendChild(del);
+      head.appendChild(stat);
+
+      const body = el("div", "char-body" + (open ? " open" : ""));
+
+      const presetWrap = el("div", "preset-wrap");
+      const presetLabel = el("div", "preset-label");
+      presetLabel.appendChild(el("span", "", "보스돌이 프리셋"));
+      const clearBtn = el("button", "link-btn", "전체 해제");
+      clearBtn.type = "button";
+      clearBtn.addEventListener("click", function () {
+        lastUndo = { chId: ch.id, bosses: JSON.parse(JSON.stringify(ch.bosses)) };
+        Object.keys(ch.bosses).forEach(function (bk) { ch.bosses[bk].on = false; });
+        saveChars(crystal.tab);
+        renderCrystal();
+        showToast("선택을 모두 해제했어요", true);
+      });
+      presetLabel.appendChild(clearBtn);
+      presetWrap.appendChild(presetLabel);
+
+      const presetRow = el("div", "preset-row");
+      PRESETS.forEach(function (preset) {
+        const meta = presetMeta(preset);
+        const chip = el("button", "preset-chip" + (preset.mode === "add" ? " add" : ""));
+        chip.type = "button";
+        chip.appendChild(el("span", "pc-name", preset.name));
+        const info = preset.mode === "add"
+          ? "추가 · " + (preset.hint || "")
+          : meta.cnt + "개 · " + fmtCompact(meta.val) + " (1인)";
+        chip.appendChild(el("span", "pc-meta", info));
+        chip.title = preset.hint || "";
+        chip.addEventListener("click", function () { applyPreset(ch, preset); });
+        presetRow.appendChild(chip);
+      });
+      presetWrap.appendChild(presetRow);
+      body.appendChild(presetWrap);
+
+      const list = el("div", "boss-list");
+      BOSSES.forEach(function (boss) {
+        list.appendChild(buildBossRow(ch, boss));
+      });
+      body.appendChild(list);
+
+      card.appendChild(head);
+      card.appendChild(body);
+      return card;
+    }
+
+    function renderCrystal() {
+      document.querySelectorAll("#serverTabs button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.server === crystal.tab);
+      });
+
+      const list = document.getElementById("charList");
+      list.innerHTML = "";
+      const chars = crystal.chars[crystal.tab];
+      chars.forEach(function (ch, i) {
+        list.appendChild(buildCharCard(ch, i));
+      });
+
+      const addBtn = document.getElementById("addCharBtn");
+      addBtn.disabled = chars.length >= MAX_CHARS;
+      addBtn.textContent = chars.length >= MAX_CHARS
+        ? "캐릭터 최대 10개"
+        : "+ 캐릭터 추가 (" + chars.length + "/10)";
+
+      refreshCrystal();
+    }
+
+    function refreshCrystal() {
+      const chars = crystal.chars[crystal.tab] || [];
+      const all = collect(crystal.tab);
+      const ranked = all.slice().sort(function (a, b) { return b.value - a.value; });
+      const countedSet = {};
+      ranked.forEach(function (c, i) {
+        if (i < WEEKLY_LIMIT) countedSet[c.chId + "|" + c.bk] = true;
+      });
+
+      const counted = ranked.filter(function (c, i) { return i < WEEKLY_LIMIT; });
+      const total = counted.reduce(function (s, c) { return s + c.value; }, 0);
+      const n = all.length;
+      const excCount = Math.max(0, n - WEEKLY_LIMIT);
+      const excVal = ranked.slice(WEEKLY_LIMIT).reduce(function (s, c) { return s + c.value; }, 0);
+
+      document.getElementById("accTotal").textContent = fmtEokMan(total) + (total > 0 ? " 메소" : "");
+      document.getElementById("accTotalKo").textContent = fmtNum(total) + " 메소";
+      document.getElementById("accCount").textContent = n + " / " + WEEKLY_LIMIT + "개";
+
+      const barWrap = document.getElementById("accBarWrap");
+      const bar = document.getElementById("accBar");
+      bar.style.width = Math.min(100, (n / WEEKLY_LIMIT) * 100) + "%";
+      barWrap.classList.toggle("full", n >= WEEKLY_LIMIT);
+
+      const note = document.getElementById("capNote");
+      note.className = "cap-note";
+      if (excCount > 0) {
+        note.classList.add("over");
+        note.textContent = "⚠️ 90개 초과 — 값이 낮은 결정 " + excCount + "개(" +
+          fmtCompact(excVal) + ", " + fmtNum(excVal) + " 메소)는 이번 주 한도에서 제외됩니다.";
+      } else if (n === WEEKLY_LIMIT) {
+        note.classList.add("ok");
+        note.textContent = "✅ 90개를 정확히 채웠습니다. 더 돌려도 이번 주에는 결정석이 나오지 않아요.";
+      } else {
+        note.classList.add("idle");
+        note.textContent = "한도까지 " + (WEEKLY_LIMIT - n) + "개 남았습니다.";
+      }
+
+      const byChar = {};
+      chars.forEach(function (ch) {
+        byChar[ch.id] = { cnt: 0, total: 0, selCnt: 0, selTotal: 0 };
+      });
+      ranked.forEach(function (c, i) {
+        const b = byChar[c.chId];
+        if (!b) return;
+        b.selCnt += 1;
+        b.selTotal += c.value;
+        if (i < WEEKLY_LIMIT) {
+          b.cnt += 1;
+          b.total += c.value;
+        }
+      });
+
+      document.querySelectorAll(".char-card").forEach(function (card) {
+        const b = byChar[card.dataset.id];
+        if (!b) return;
+        const cntEl = card.querySelector('[data-role="cnt"]');
+        const sumEl = card.querySelector('[data-role="sum"]');
+        if (cntEl) {
+          cntEl.textContent = b.cnt !== b.selCnt
+            ? b.cnt + "/" + b.selCnt + "개 · " + (b.selCnt - b.cnt) + "개 한도초과"
+            : b.selCnt + "개";
+        }
+        if (sumEl) {
+          sumEl.textContent = fmtEokMan(b.total) + " 메소";
+          if (b.cnt !== b.selCnt) {
+            sumEl.textContent += " (선택 " + fmtCompact(b.selTotal) + ")";
+          }
+        }
+      });
+
+      document.querySelectorAll(".boss-row").forEach(function (row) {
+        const chId = row.dataset.char;
+        const bk = row.dataset.boss;
+        let target = null;
+        for (let i = 0; i < chars.length; i++) {
+          if (chars[i].id === chId) { target = chars[i]; break; }
+        }
+        if (!target) return;
+        const boss = BOSS_MAP[bk];
+        if (!boss) return;
+        const cfg = target.bosses[bk];
+        const on = !!(cfg && cfg.on !== false);
+        row.classList.toggle("on", on);
+
+        const d = diffOf(boss, cfg ? cfg.d : boss.diffs[0][0]);
+        const party = Math.min(Math.max(Number(cfg && cfg.p) || 1, 1), boss.max);
+        const valEl = row.querySelector(".boss-val");
+        if (valEl) valEl.textContent = fmtCompact(Math.floor(d[2] / party));
+
+        const excluded = on && !countedSet[chId + "|" + bk];
+        row.classList.toggle("off-cap", excluded);
+        const tag = row.querySelector(".cap-tag");
+        if (tag) tag.style.display = excluded ? "inline-block" : "none";
+      });
+    }
+
+    /* ---- 프리셋 / 되돌리기 ---- */
+    let lastUndo = null;
+    let toastTimer = null;
+
+    function showToast(msg, canUndo) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      document.getElementById("toastUndo").style.display = canUndo && lastUndo ? "inline-block" : "none";
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("show");
+      }, canUndo ? 5200 : 2600);
+    }
+
+    function applyPreset(ch, preset) {
+      lastUndo = { chId: ch.id, bosses: JSON.parse(JSON.stringify(ch.bosses)) };
+      if (preset.mode === "replace") {
+        Object.keys(ch.bosses).forEach(function (bk) { ch.bosses[bk].on = false; });
+      }
+      Object.keys(preset.set).forEach(function (bk) {
+        const boss = BOSS_MAP[bk];
+        if (!boss) return;
+        const p = Math.min(Math.max(preset.set[bk][1] || 1, 1), boss.max);
+        ch.bosses[bk] = { d: preset.set[bk][0], p: p, on: true };
+      });
+      crystal.expanded[ch.id] = true;
+      saveChars(crystal.tab);
+      renderCrystal();
+      showToast(preset.name + " 적용됨", true);
+    }
+
+    document.getElementById("toastUndo").addEventListener("click", function () {
+      if (!lastUndo) return;
+      const chars = crystal.chars[crystal.tab];
+      let target = null;
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i].id === lastUndo.chId) { target = chars[i]; break; }
+      }
+      if (target) {
+        target.bosses = lastUndo.bosses;
+        saveChars(crystal.tab);
+        renderCrystal();
+      }
+      lastUndo = null;
+      document.getElementById("toast").classList.remove("show");
+    });
+
+    /* ---- 이벤트 ---- */
+    document.querySelectorAll("#serverTabs button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        crystal.tab = b.dataset.server;
+        localStorage.setItem(CRY_PREFIX + "tab", crystal.tab);
+        renderCrystal();
+      });
+    });
+
+    document.getElementById("addCharBtn").addEventListener("click", function () {
+      const chars = crystal.chars[crystal.tab];
+      if (chars.length >= MAX_CHARS) {
+        showToast("캐릭터는 최대 10개까지예요", false);
+        return;
+      }
+      const ch = makeChar("캐릭터 " + (chars.length + 1));
+      chars.push(ch);
+      crystal.expanded[ch.id] = true;
+      saveChars(crystal.tab);
+      renderCrystal();
+      const cards = document.querySelectorAll(".char-card");
+      if (cards.length) {
+        cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    /* ---- 시작 ---- */
+    renderCrystal();
+    setView(localStorage.getItem(STORAGE_PREFIX + "view") || "split");
   </script>
 </body>
 </html>
