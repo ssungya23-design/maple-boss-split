@@ -872,15 +872,16 @@
     }
 
     /* 중간 화면: 오른쪽 칸 맨 위에 빠른 리모콘, 그 아래 요약 패널 */
-    @media (min-width: 1025px) and (max-width: 1365.98px) {
+    @media (min-width: 1025px) and (max-width: 1399.98px) {
       .calc-remote-col { grid-column: 2; grid-row: 1; }
       .calc-side { grid-column: 2; grid-row: 2; position: static; max-height: none; overflow: visible; }
       .calc-remote-col .qremote { position: static; max-width: none; margin: 0; }
+      .calc-side .acc-top { flex-wrap: wrap; gap: 10px; }
     }
 
     /* 넓은 화면: 빠른 리모콘을 제일 오른쪽 칸으로 */
-    @media (min-width: 1366px) {
-      .calc-layout { grid-template-columns: minmax(0, 1fr) 336px minmax(290px, 320px); }
+    @media (min-width: 1400px) {
+      .calc-layout { grid-template-columns: minmax(0, 1fr) 320px minmax(280px, 300px); }
       .calc-main { grid-column: 1; grid-row: 1; }
       .calc-side { grid-column: 2; grid-row: 1; }
       .calc-remote-col {
@@ -898,6 +899,7 @@
       /* 좁은 오른쪽 칸에서 버튼 글자가 잘리지 않게 실행 버튼은 2×2로 */
       .calc-remote-col .qr-acts { flex-wrap: wrap; }
       .calc-remote-col .qr-acts .qr-key { flex: 1 1 calc(50% - 2px); }
+      .calc-side .acc-top { flex-wrap: wrap; gap: 10px; }
     }
 
     @media (max-width: 1024px) {
