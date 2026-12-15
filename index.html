@@ -844,8 +844,8 @@
     .cap-list-empty { font-size: 0.68rem; color: var(--muted); padding: 2px 2px; }
 
     /* ===== 주간 결정 계산기: 3단 레이아웃 =====
-       넓은 화면(≥1366px): 캐릭터 목록 | 요약 패널 | 빠른 리모콘(제일 오른쪽 칸)
-       중간 화면(1025~1365px): 캐릭터 목록 | (빠른 리모콘 + 요약 패널)
+       넓은 화면(≥1400px): 캐릭터 목록 | 요약 패널 | 빠른 리모콘(제일 오른쪽 칸)
+       중간 화면(1025~1399px): 캐릭터 목록 | 오른쪽 칸(빠른 리모콘 + 요약 패널)
        좁은 화면(~1024px): 한 줄 (탭 → 요약 → 리모콘 → 캐릭터 목록 → …) */
     .calc-layout {
       display: grid;
@@ -856,6 +856,8 @@
 
     .calc-main { min-width: 0; }
     .calc-mid { min-width: 0; }
+    /* 오른쪽 칸 묶음: 넓은 화면에서는 display:contents 로 리모콘/요약이 각자 칸을 차지한다 */
+    .calc-side-col { display: contents; }
     .calc-remote-col { min-width: 0; }
 
     .calc-side {
@@ -873,10 +875,22 @@
 
     /* 중간 화면: 오른쪽 칸 맨 위에 빠른 리모콘, 그 아래 요약 패널 */
     @media (min-width: 1025px) and (max-width: 1399.98px) {
-      .calc-remote-col { grid-column: 2; grid-row: 1; }
-      .calc-side { grid-column: 2; grid-row: 2; position: static; max-height: none; overflow: visible; }
+      .calc-side-col {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      .calc-side { position: static; max-height: none; overflow: visible; }
       .calc-remote-col .qremote { position: static; max-width: none; margin: 0; }
-      .calc-side .acc-top { flex-wrap: wrap; gap: 10px; }
     }
 
     /* 넓은 화면: 빠른 리모콘을 제일 오른쪽 칸으로 */
@@ -904,7 +918,7 @@
 
     @media (max-width: 1024px) {
       .calc-layout { grid-template-columns: 1fr; }
-      .calc-main, .calc-side, .calc-remote-col { display: contents; }
+      .calc-main, .calc-side, .calc-remote-col, .calc-side-col { display: contents; }
       #serverTabs { order: 0; }
       .tab-note { order: 1; }
       .acc-card { order: 2; }
@@ -2969,7 +2983,8 @@
               </div>
             </div>
 
-            <!-- 제일 오른쪽 칸: 🎛️ 빠른 리모콘 -->
+            <!-- 제일 오른쪽 칸: 🎛️ 빠른 리모콘 + 요약 패널 -->
+            <div class="calc-side-col">
             <aside class="calc-remote-col">
                 <!-- 🎛️ 빠른 리모콘 — 활성 캐릭터 검마 원클릭 + 실행 버튼 -->
                 <div class="qremote" id="quickRemote" role="group" aria-label="빠른 리모콘">
@@ -3143,6 +3158,8 @@
                 </div>
               </div>
             </aside>
+            </div>
+
           </div>
         </div>
       </section>

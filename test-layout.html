@@ -14,7 +14,7 @@
   var h = parseInt((location.search.match(/h=(\d+)/) || [])[1] || "945", 10);
   var f = document.createElement("iframe");
   f.id = "frame";
-  f.src = "index.html";
+  f.src = "index.html?cb=" + Date.now();
   f.width = w;
   f.height = h;
   document.body.appendChild(f);
