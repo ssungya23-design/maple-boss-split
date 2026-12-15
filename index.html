@@ -73,7 +73,7 @@
       padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
     }
 
-    .wrap.wide { max-width: 1200px; }
+    .wrap.wide { max-width: 1560px; }
 
     header {
       display: flex;
@@ -843,7 +843,10 @@
     }
     .cap-list-empty { font-size: 0.68rem; color: var(--muted); padding: 2px 2px; }
 
-    /* ===== 주간 결정 계산기: 2단 레이아웃 ===== */
+    /* ===== 주간 결정 계산기: 3단 레이아웃 =====
+       넓은 화면(≥1366px): 캐릭터 목록 | 요약 패널 | 빠른 리모콘(제일 오른쪽 칸)
+       중간 화면(1025~1365px): 캐릭터 목록 | (빠른 리모콘 + 요약 패널)
+       좁은 화면(~1024px): 한 줄 (탭 → 요약 → 리모콘 → 캐릭터 목록 → …) */
     .calc-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 344px;
@@ -853,6 +856,7 @@
 
     .calc-main { min-width: 0; }
     .calc-mid { min-width: 0; }
+    .calc-remote-col { min-width: 0; }
 
     .calc-side {
       position: sticky;
@@ -867,16 +871,46 @@
       padding-bottom: 2px;
     }
 
+    /* 중간 화면: 오른쪽 칸 맨 위에 빠른 리모콘, 그 아래 요약 패널 */
+    @media (min-width: 1025px) and (max-width: 1365.98px) {
+      .calc-remote-col { grid-column: 2; grid-row: 1; }
+      .calc-side { grid-column: 2; grid-row: 2; position: static; max-height: none; overflow: visible; }
+      .calc-remote-col .qremote { position: static; max-width: none; margin: 0; }
+    }
+
+    /* 넓은 화면: 빠른 리모콘을 제일 오른쪽 칸으로 */
+    @media (min-width: 1366px) {
+      .calc-layout { grid-template-columns: minmax(0, 1fr) 336px minmax(290px, 320px); }
+      .calc-main { grid-column: 1; grid-row: 1; }
+      .calc-side { grid-column: 2; grid-row: 1; }
+      .calc-remote-col {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: start;
+        position: sticky;
+        top: 14px;
+      }
+      .calc-remote-col .qremote {
+        position: static;
+        max-width: none;
+        margin: 0;
+      }
+      /* 좁은 오른쪽 칸에서 버튼 글자가 잘리지 않게 실행 버튼은 2×2로 */
+      .calc-remote-col .qr-acts { flex-wrap: wrap; }
+      .calc-remote-col .qr-acts .qr-key { flex: 1 1 calc(50% - 2px); }
+    }
+
     @media (max-width: 1024px) {
       .calc-layout { grid-template-columns: 1fr; }
-      .calc-main, .calc-side { display: contents; }
+      .calc-main, .calc-side, .calc-remote-col { display: contents; }
       #serverTabs { order: 0; }
       .tab-note { order: 1; }
       .acc-card { order: 2; }
-      .calc-mid { order: 3; display: block; }
-      .combined-card { order: 4; }
-      .roster-card { order: 5; }
-      .save-card { order: 6; }
+      .qremote { order: 3; }
+      .calc-mid { order: 4; display: block; }
+      .combined-card { order: 5; }
+      .roster-card { order: 6; }
+      .save-card { order: 7; }
     }
 
     .calc-side .acc-v { font-size: 1.3rem; }
@@ -2929,6 +2963,12 @@
               </p>
 
               <div class="calc-mid">
+                <div id="charList"></div>
+              </div>
+            </div>
+
+            <!-- 제일 오른쪽 칸: 🎛️ 빠른 리모콘 -->
+            <aside class="calc-remote-col">
                 <!-- 🎛️ 빠른 리모콘 — 활성 캐릭터 검마 원클릭 + 실행 버튼 -->
                 <div class="qremote" id="quickRemote" role="group" aria-label="빠른 리모콘">
                   <div class="qr-head">
@@ -2974,10 +3014,7 @@
                     </div>
                   </div>
                 </div>
-
-                <div id="charList"></div>
-              </div>
-            </div>
+            </aside>
 
             <!-- 오른쪽: 붙박이 요약 패널 -->
             <aside class="calc-side" id="calcSide">
