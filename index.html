@@ -2799,6 +2799,141 @@
       .qr-narrow { display: inline; }
       .qr-acts .qr-key { font-size: 0.64rem; }
     }
+
+    /* ================= 📅 사냥 메제 달력 ================= */
+    .ml-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 780px) {
+      .ml-setup-grid { grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr; }
+    }
+    .ml-setup .field { margin-bottom: 0; min-width: 0; }
+    .ml-limit-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-top: 12px; padding: 10px 12px; border-radius: 11px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .ml-limit-line b { font-family: "JetBrains Mono", monospace; font-size: 0.9rem; }
+    .ml-limit-line .ml-limit-rule { font-weight: 600; opacity: 0.85; font-size: 0.73rem; }
+
+    .ml-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 780px) { .ml-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .ml-summary .stat-box { min-width: 0; }
+    .ml-summary .stat-box .v { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* --- 달력 --- */
+    .ml-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ml-cal-nav { display: flex; align-items: center; gap: 6px; }
+    .ml-month { min-width: 104px; text-align: center; font-size: 0.98rem; font-weight: 800; letter-spacing: -0.01em; }
+    .ml-dow, .ml-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .ml-dow { margin-bottom: 6px; }
+    .ml-dow span { text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted); padding: 2px 0; }
+    .ml-dow .sun { color: #d94848; }
+    .ml-dow .sat { color: #3b6fd4; }
+    .ml-cell {
+      min-width: 0; min-height: 76px; padding: 5px 4px 6px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+      border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface-2); color: var(--text);
+      font-family: inherit; text-align: left; cursor: pointer; overflow: hidden;
+      -webkit-appearance: none; appearance: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ml-cell.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+    .ml-cell.has { background: var(--surface); }
+    .ml-cell.full { background: var(--green-soft); border-color: transparent; }
+    .ml-cell:hover { border-color: var(--accent); }
+    .ml-cell.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .ml-cell.today .ml-num { background: var(--accent); color: #fff; }
+    .ml-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 800; font-family: "JetBrains Mono", monospace;
+    }
+    .ml-cdur { font-size: 0.58rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ml-mini { display: block; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .ml-mini > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+    .ml-cell.full .ml-mini > i { background: var(--green); }
+    .ml-cpct { font-family: "JetBrains Mono", monospace; font-size: 0.56rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .ml-cell.full .ml-cpct { color: var(--green); }
+    .ml-camt { font-family: "JetBrains Mono", monospace; font-size: 0.58rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.75; }
+    .ml-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 0.72rem; color: var(--muted); }
+    .ml-legend .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; border: 1px solid var(--border); vertical-align: -1px; }
+    .ml-legend .lg-none { background: var(--surface-2); }
+    .ml-legend .lg-part { background: var(--accent); border-color: var(--accent); }
+    .ml-legend .lg-full { background: var(--green); border-color: var(--green); }
+
+    /* --- 선택한 날짜 기록 --- */
+    .ml-pct-badge { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .ml-pct-badge.full { background: var(--green-soft); color: var(--green); }
+    .ml-progress { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 12px; margin-bottom: 14px; }
+    .ml-progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 700; }
+    .ml-progress-top .mono { font-family: "JetBrains Mono", monospace; font-size: 0.92rem; }
+    .ml-bar { height: 12px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 8px 0 6px; }
+    .ml-bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
+    .ml-progress.full .ml-bar > i { background: var(--green); }
+    .ml-progress-sub { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); }
+    .ml-progress-sub .mono { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+    .ml-form { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .ml-form { grid-template-columns: 1fr 1fr; } .ml-form .span2 { grid-column: 1 / -1; } }
+    .ml-form .field { margin-bottom: 0; min-width: 0; }
+    .ml-dur-row input[type="number"] { flex: 1 1 0; min-width: 0; text-align: center; }
+    .ml-unit { font-size: 0.8rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .ml-pen { margin-top: 6px; font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+    .ml-pen b { color: var(--text); }
+    .ml-pen.warn, .ml-pen.warn b { color: var(--danger); }
+    .ml-est-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .ml-est-toggle { align-self: flex-start; }
+    .ml-est-toggle.open { border-color: var(--accent); color: var(--accent); }
+    .ml-est-box { border: 1px dashed var(--border); border-radius: 11px; padding: 11px; background: var(--surface-2); display: flex; flex-direction: column; gap: 9px; }
+    .ml-est-box[hidden] { display: none; }
+    .ml-est-box .field { margin: 0; }
+    .ml-est-box .save-btn { flex: 0 0 auto; align-self: flex-start; padding: 8px 14px; }
+    .ml-est-hint { font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+    .ml-net-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 13px; border-radius: 11px; background: var(--blue-soft); color: var(--blue); font-size: 0.82rem; font-weight: 700; }
+    .ml-net-banner em { font-style: normal; font-weight: 600; opacity: 0.8; font-size: 0.74rem; }
+    .ml-net-banner b { font-family: "JetBrains Mono", monospace; font-size: 1.02rem; white-space: nowrap; }
+    .ml-form-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ml-form-acts .save-btn { flex: 1 1 110px; padding: 12px; }
+    .ml-form-acts .save-btn.primary { flex: 2 1 180px; font-size: 0.86rem; }
+    .ml-form-acts .save-btn.arm { border-color: var(--danger); color: var(--danger); background: var(--surface); }
+
+    .ml-sess { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .ml-sess-head { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .ml-sess-head b { color: var(--text); }
+    .ml-sess-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); min-width: 0; }
+    .ml-sess-row .s-main { font-size: 0.84rem; font-weight: 800; white-space: nowrap; }
+    .ml-sess-row .s-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+    .ml-sess-row .s-memo { flex: 1 1 auto; min-width: 0; font-size: 0.74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ml-x { flex: 0 0 auto; margin-left: auto; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+    .ml-x.arm { border-color: var(--danger); color: var(--danger); }
+    .ml-empty { font-size: 0.78rem; color: var(--muted); line-height: 1.6; padding: 4px 2px; }
+
+    .ml-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ml-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.8rem; }
+    .ml-table th { text-align: left; font-size: 0.72rem; font-weight: 800; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .ml-table td { padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .ml-table tr:last-child td { border-bottom: 0; }
+    .ml-table tbody tr { cursor: pointer; }
+    .ml-table tbody tr:hover td { background: var(--surface-2); }
+    .ml-table tbody tr.sel td { background: var(--accent-soft); }
+    .ml-table .num { text-align: right; font-family: "JetBrains Mono", monospace; white-space: nowrap; }
+    .ml-table .d-date { font-weight: 800; white-space: nowrap; }
+    .ml-table .d-date span { font-weight: 600; color: var(--muted); font-size: 0.72rem; }
+    .ml-table .ml-tpct { display: block; font-size: 0.68rem; font-weight: 700; color: var(--accent); }
+    .ml-table .ml-tpct.full { color: var(--green); }
+    .ml-table .d-memo { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 0.76rem; }
+    @media (max-width: 520px) {
+      .ml-cell { min-height: 68px; padding: 4px 3px 5px; }
+      .ml-cdur, .ml-camt { font-size: 0.54rem; }
+      .ml-cpct { font-size: 0.53rem; }
+      .ml-num { width: 16px; height: 16px; font-size: 0.66rem; }
+      .ml-legend { gap: 9px; font-size: 0.68rem; }
+    }
   </style>
 </head>
 <body>
@@ -2824,6 +2959,9 @@
         </button>
         <button type="button" class="nav-item" data-view="crystal">
           <span class="nav-ico">💎</span><span>주간(계정) 결정 계산기</span>
+        </button>
+        <button type="button" class="nav-item" data-view="mesolog">
+          <span class="nav-ico">📅</span><span>사냥 메제 달력</span>
         </button>
         <button type="button" class="nav-item" data-view="api">
           <span class="nav-ico">🔑</span><span>넥슨 API 연동</span>
@@ -3162,6 +3300,199 @@
             </aside>
             </div>
 
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 📅 사냥 메제 달력 ================= -->
+      <section class="view" id="view-mesolog">
+        <div class="wrap">
+          <div class="view-head">
+            <h1>📅 사냥 메제 달력</h1>
+            <p>하루 기본 메소 상한(메제) · 사냥 기록 · 예상 실수령 메소</p>
+          </div>
+
+          <!-- 캐릭터 · 레벨 설정 -->
+          <div class="card ml-setup" style="margin-bottom: 14px;">
+            <div class="card-title">
+              <span>캐릭터 · 일일 메제 상한</span>
+              <span class="badge" id="mlLimitBadge">Lv 280 · 1.9억</span>
+            </div>
+            <div class="ml-setup-grid">
+              <div class="field">
+                <label for="mlChar">캐릭터 (넥슨 API 연동 시 자동)</label>
+                <select id="mlChar">
+                  <option value="">직접 입력</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mlLevel">레벨</label>
+                <input type="number" id="mlLevel" min="1" max="300" inputmode="numeric" value="280" />
+              </div>
+              <div class="field">
+                <label for="mlMeheuk">내 메획 (%)</label>
+                <input type="number" id="mlMeheuk" min="0" max="500" inputmode="numeric" value="100" />
+              </div>
+              <div class="field">
+                <label for="mlAheuk">아획 (%)</label>
+                <input type="number" id="mlAheuk" min="0" max="500" inputmode="numeric" value="0" />
+              </div>
+            </div>
+            <div class="ml-limit-line">
+              <span>하루 기본 메소 상한 <b id="mlLimitTxt">1억 9,000만</b></span>
+              <span class="ml-limit-rule" id="mlLimitRule">260레벨부터 5레벨마다 +1,000만 · 매일 0시 초기화</span>
+            </div>
+          </div>
+
+          <!-- 이번 달 요약 -->
+          <div class="summary-grid ml-summary" style="margin-bottom: 14px;">
+            <div class="stat-box">
+              <div class="k">이번 달 총 사냥 시간</div>
+              <div class="v" id="mlSMin">0분</div>
+              <div class="sub" id="mlSMinSub">기록 없음</div>
+            </div>
+            <div class="stat-box">
+              <div class="k">누적 기본 메소 (메제)</div>
+              <div class="v" id="mlSBase">0</div>
+              <div class="sub" id="mlSBaseSub">이번 달 0일 기록</div>
+            </div>
+            <div class="stat-box">
+              <div class="k">예상 실수령 메소</div>
+              <div class="v" id="mlSNet">0</div>
+              <div class="sub" id="mlSNetSub">메획 100% 반영</div>
+            </div>
+            <div class="stat-box">
+              <div class="k">메제 100% 완주</div>
+              <div class="v" id="mlSFull">0일</div>
+              <div class="sub" id="mlSFullSub">하루 1.9억 기준</div>
+            </div>
+          </div>
+
+          <!-- 달력 -->
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="ml-cal-head">
+              <div class="ml-cal-nav">
+                <button type="button" class="pill" id="mlPrev">‹ 이전 달</button>
+                <span class="ml-month" id="mlMonth">2026년 12월</span>
+                <button type="button" class="pill" id="mlNext">다음 달 ›</button>
+              </div>
+              <button type="button" class="pill" id="mlTodayBtn">오늘로</button>
+            </div>
+            <div class="ml-dow">
+              <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+            </div>
+            <div class="ml-grid" id="mlGrid"></div>
+            <div class="ml-legend">
+              <span><i class="lg lg-none"></i>기록 없음</span>
+              <span><i class="lg lg-part"></i>메제 진행 중</span>
+              <span><i class="lg lg-full"></i>100% 완료</span>
+              <span>막대 = 기본 메소 ÷ 일일 상한</span>
+            </div>
+          </div>
+
+          <!-- 달력 아래칸: 선택한 날짜 기록 -->
+          <div class="card" style="margin-bottom: 14px;">
+            <div class="card-title">
+              <span id="mlDayTitle">오늘 · 12월 16일 (수)</span>
+              <span class="ml-pct-badge" id="mlDayBadge">0%</span>
+            </div>
+
+            <div class="ml-progress" id="mlProgress">
+              <div class="ml-progress-top">
+                <span>누적 기본 메소 / 일일 상한</span>
+                <span class="mono" id="mlProgTxt">0 / 1.9억</span>
+              </div>
+              <div class="ml-bar"><i id="mlBar"></i></div>
+              <div class="ml-progress-sub">
+                <span class="mono" id="mlProgPct">0%</span>
+                <span id="mlProgRemain">상한까지 1.9억 남음</span>
+              </div>
+              <div class="ml-progress-sub" style="margin-top: 5px;">
+                <span>예상 실수령 <b class="mono" id="mlDayNet" style="color: var(--text);">0</b></span>
+                <span id="mlDayNetSub">메획 100% · 레벨 패널티 반영</span>
+              </div>
+            </div>
+
+            <div class="ml-form">
+              <div class="span2 field">
+                <label>사냥 시간</label>
+                <div class="quick-pills" id="mlDurPills" style="margin-top: 0;">
+                  <button type="button" class="pill" data-min="30">+30분</button>
+                  <button type="button" class="pill" data-min="60">+1시간</button>
+                  <button type="button" class="pill" data-min="120">+1재획(2시간)</button>
+                  <button type="button" class="pill" data-min="180">+3시간</button>
+                  <button type="button" class="pill" id="mlDurReset">초기화</button>
+                </div>
+                <div class="input-row ml-dur-row" style="margin-top: 8px;">
+                  <input type="number" id="mlHours" min="0" max="24" value="0" inputmode="numeric" aria-label="사냥 시간" />
+                  <span class="ml-unit">시간</span>
+                  <input type="number" id="mlMins" min="0" max="59" value="0" inputmode="numeric" aria-label="사냥 분" />
+                  <span class="ml-unit">분</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mlBaseMeso">기본 메소 (메제에 쌓이는 금액)</label>
+                <input type="text" id="mlBaseMeso" inputmode="numeric" placeholder="예: 120000000 또는 1.2억" />
+                <div class="quick-pills">
+                  <button type="button" class="pill" data-addm="10000000">+1,000만</button>
+                  <button type="button" class="pill" data-addm="50000000">+5,000만</button>
+                  <button type="button" class="pill" data-addm="100000000">+1억</button>
+                  <button type="button" class="pill" id="mlBaseReset">초기화</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mlMobLv">사냥터 몬스터 레벨 (선택)</label>
+                <div class="input-row">
+                  <input type="number" id="mlMobLv" min="1" max="300" inputmode="numeric" placeholder="예: 279" />
+                </div>
+                <div class="ml-pen" id="mlPenTxt">몬스터 레벨을 넣으면 2026-11-19 패치 기준 레벨 패널티를 계산해요.</div>
+              </div>
+
+              <div class="span2 ml-est-wrap">
+                <button type="button" class="pill ml-est-toggle" id="mlEstToggle" aria-expanded="false" aria-controls="mlEstBox">🧮 6분 마릿수로 기본 메소 자동 추정</button>
+                <div class="ml-est-box" id="mlEstBox" hidden>
+                  <div class="field">
+                    <label for="mlKills6">6분 마릿수 (처치)</label>
+                    <input type="number" id="mlKills6" min="0" step="1" inputmode="numeric" placeholder="예: 750" />
+                  </div>
+                  <div class="ml-est-hint">
+                    기본 메소 ≈ <b>몬스터 레벨 × 7.5 × 마릿수 × (사냥 시간 ÷ 6분)</b><br />
+                    위의 몬스터 레벨과 사냥 시간을 같이 써서 계산해요. 실제 값과는 차이가 있을 수 있어요.
+                  </div>
+                  <button type="button" class="save-btn" id="mlEstBtn">추정값 넣기</button>
+                </div>
+              </div>
+
+              <div class="span2 ml-net-banner">
+                <span>예상 실수령 메소 <em>(기본 + 메획, 레벨 패널티 반영)</em></span>
+                <b id="mlNetVal">0</b>
+              </div>
+
+              <div class="span2 field">
+                <label for="mlMemo">메모 · 사냥터 (선택)</label>
+                <input type="text" id="mlMemo" maxlength="40" placeholder="예: 카르시온 1재획" />
+              </div>
+
+              <div class="span2 ml-form-acts">
+                <button type="button" class="save-btn primary" id="mlAddBtn">+ 기록에 추가</button>
+                <button type="button" class="save-btn" id="mlOverwriteBtn">덮어쓰기</button>
+              </div>
+            </div>
+
+            <div class="ml-sess" id="mlSessions"></div>
+          </div>
+
+          <!-- 이번 달 사냥 기록표 -->
+          <div class="card">
+            <div class="card-title">
+              <span>이번 달 사냥 기록표</span>
+              <span class="badge" id="mlTableBadge">0일</span>
+            </div>
+            <div class="ml-table-wrap">
+              <table class="ml-table" id="mlTable"></table>
+            </div>
           </div>
         </div>
       </section>
@@ -3778,6 +4109,7 @@
     const VIEW_TITLE = {
       split: "보스 분배금 계산기",
       crystal: "주간(계정) 결정 계산기",
+      mesolog: "사냥 메제 달력",
       api: "넥슨 API 연동"
     };
 
@@ -3808,6 +4140,7 @@
       closeDrawer();
       window.scrollTo({ top: 0, behavior: "auto" });
       if (v === "api") renderApiView();
+      if (v === "mesolog" && typeof window.renderMesoLog === "function") window.renderMesoLog();
     }
 
     document.querySelectorAll(".nav-item").forEach((b) => {
@@ -6916,7 +7249,8 @@
         chars: {
           normal: crystal.chars.normal || [],
           challengers: crystal.chars.challengers || []
-        }
+        },
+        mesolog: (typeof window.mesoLogBackup === "function" ? window.mesoLogBackup() : null)
       };
     }
 
@@ -6978,6 +7312,9 @@
     function applyBackup(raw) {
       let data = null;
       try { data = JSON.parse(String(raw || "").trim()); } catch (e) { data = null; }
+      if (data && data.mesolog && typeof window.mesoLogRestore === "function") {
+        window.mesoLogRestore(data.mesolog);
+      }
       const src = data && data.chars ? data.chars : (Array.isArray(data) ? { normal: data } : null);
       if (!src) {
         showToast("백업 코드를 읽지 못했어요 (JSON 형식 확인)", false);
@@ -7095,6 +7432,758 @@
     renderApiBits();
     renderCrystal();
     setView(localStorage.getItem(STORAGE_PREFIX + "view") || "split");
+  </script>
+
+  <script>
+    /* ============================================================
+       📅 사냥 메제 달력 — 일일 기본 메소 상한(메제) · 사냥 기록
+
+       일일 누적 기본 메소 상한 (2024-01-25 필드 메소 획득 제한)
+         1~99    20,000,000
+         100~199 40,000,000
+         200~259 80,000,000 + (레벨-200)/5 × 5,000,000
+         260~300 150,000,000 + (레벨-260)/5 × 10,000,000
+       기본 메소 = 메획·레벨 패널티 적용 전 금액. 상한에는 기본 메소만 쌓임.
+       레벨 차이 메소 패널티: 2026-11-19(1.2.421) 기준
+         내가 +6 → 50%, +7 → 40% … +10 → 10%, +11 이상 → 0%
+         내가 -10 ~ +5 → 100%, -11 → 97% … -20 → 70%, -21 → 65% … -33 → 5%, -34 이하 → 0%
+       ============================================================ */
+    (function () {
+      "use strict";
+
+      var ML_KEY = "mapleMesoLog.v1:";
+      var ML_CFG = ML_KEY + "cfg";
+      var ML_DAY = ML_KEY + "day:";
+      var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+      var CFG_DEFAULT = { level: 280, charName: "", meheuk: 100, aheuk: 0, mobLv: 0, kills6: 0 };
+
+      var ml = {
+        year: 0,
+        month: 0,
+        sel: "",
+        cfg: Object.assign({}, CFG_DEFAULT),
+        arm: "",
+        armTimer: null
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function numVal(el) {
+        if (!el) return 0;
+        var v = Number(String(el.value == null ? "" : el.value).replace(/,/g, ""));
+        return isFinite(v) ? v : 0;
+      }
+
+      /* ---------------- 날짜 ---------------- */
+      function ymd(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+      function todayStr() { return ymd(new Date()); }
+      function dateOf(s) {
+        var p = String(s).split("-").map(Number);
+        return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+      }
+      function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+      function dayKey(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
+
+      /* ---------------- 숫자 표기 ---------------- */
+      function fmtWon(n) { return Math.round(Number(n) || 0).toLocaleString("ko-KR"); }
+      function fmtMeso(n) {
+        n = Math.max(0, Math.round(Number(n) || 0));
+        if (n >= 100000000) {
+          var eok = n / 100000000;
+          return (eok >= 100 ? Math.round(eok) : Math.round(eok * 10) / 10) + "억";
+        }
+        if (n >= 10000) {
+          var man = n / 10000;
+          return fmtWon(man >= 1000 ? Math.round(man / 10) * 10 : Math.round(man)) + "만";
+        }
+        return fmtWon(n);
+      }
+      function fmtLimit(n) {
+        n = Math.round(Number(n) || 0);
+        var eok = Math.floor(n / 100000000);
+        var man = Math.round((n % 100000000) / 10000);
+        var out = "";
+        if (eok) out += eok + "억";
+        if (man) out += (out ? " " : "") + fmtWon(man) + "만";
+        return out || "0";
+      }
+      function fmtDur(min) {
+        min = Math.max(0, Math.round(Number(min) || 0));
+        if (!min) return "0분";
+        var h = Math.floor(min / 60), m = min % 60;
+        if (!h) return m + "분";
+        return h + "시간" + (m ? " " + m + "분" : "");
+      }
+      function fmtJae(min) {
+        min = Math.max(0, Number(min) || 0);
+        if (!min) return "0재획";
+        return (Math.round(min / 120 * 100) / 100) + "재획";
+      }
+      function fmtCellDur(min) {
+        min = Math.max(0, Math.round(Number(min) || 0));
+        if (min >= 120) return (Math.round(min / 120 * 100) / 100) + "재획";
+        if (min >= 60) return (Math.round(min / 60 * 100) / 100) + "h";
+        return min + "분";
+      }
+      function parseMeso(v) {
+        var s = String(v == null ? "" : v).trim();
+        if (!s) return 0;
+        var mul = 1;
+        if (/억/.test(s)) mul = 100000000;
+        else if (/천만/.test(s)) mul = 10000000;
+        else if (/만/.test(s)) mul = 10000;
+        var n = Number(s.replace(/[^0-9.]/g, ""));
+        return isFinite(n) ? Math.round(n * mul) : 0;
+      }
+
+      /* ---------------- 메제 상한 · 레벨 패널티 ---------------- */
+      function dailyLimit(lv) {
+        lv = Math.max(1, Math.min(300, Math.floor(Number(lv) || 1)));
+        if (lv <= 99) return 20000000;
+        if (lv <= 199) return 40000000;
+        if (lv <= 259) return 80000000 + Math.floor((lv - 200) / 5) * 5000000;
+        return 150000000 + Math.floor((lv - 260) / 5) * 10000000;
+      }
+      function levelPenalty(charLv, mobLv) {
+        charLv = Math.floor(Number(charLv) || 0);
+        mobLv = Math.floor(Number(mobLv) || 0);
+        if (!charLv || !mobLv) return 1;
+        var d = charLv - mobLv;
+        if (d <= -34) return 0;
+        if (d <= -11) {
+          var a = -d;
+          return a <= 20 ? 1 - 0.03 * (a - 10) : 0.7 - 0.05 * (a - 20);
+        }
+        if (d <= 5) return 1;
+        if (d <= 10) return (11 - d) / 10;
+        return 0;
+      }
+
+      /* ---------------- 저장 ---------------- */
+      function loadCfg() {
+        try {
+          var o = JSON.parse(localStorage.getItem(ML_CFG));
+          if (o && typeof o === "object") {
+            Object.keys(CFG_DEFAULT).forEach(function (k) {
+              if (o[k] !== undefined && o[k] !== null && o[k] !== "") ml.cfg[k] = o[k];
+            });
+            if (!ml.cfg.level) ml.cfg.level = CFG_DEFAULT.level;
+          }
+        } catch (e) {}
+      }
+      function saveCfg() {
+        try { localStorage.setItem(ML_CFG, JSON.stringify(ml.cfg)); } catch (e) {}
+      }
+      function daySessions(ds) {
+        try {
+          var raw = JSON.parse(localStorage.getItem(ML_DAY + ds));
+          return Array.isArray(raw) ? raw.filter(function (s) { return s && typeof s === "object"; }) : [];
+        } catch (e) { return []; }
+      }
+      function saveDay(ds, list) {
+        try {
+          if (!list || !list.length) localStorage.removeItem(ML_DAY + ds);
+          else localStorage.setItem(ML_DAY + ds, JSON.stringify(list));
+        } catch (e) {}
+      }
+      function allDays() {
+        var out = {};
+        try {
+          var keys = [];
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf(ML_DAY) === 0) keys.push(k);
+          }
+          keys.forEach(function (k) {
+            var ds = k.slice(ML_DAY.length);
+            var list = daySessions(ds);
+            if (list.length) out[ds] = list;
+          });
+        } catch (e) {}
+        return out;
+      }
+
+      function sumOf(list) {
+        var min = 0, base = 0;
+        (list || []).forEach(function (s) {
+          min += Number(s.min) || 0;
+          base += Number(s.base) || 0;
+        });
+        return { min: min, base: base, n: (list || []).length };
+      }
+      function netOf(s) {
+        var base = Number(s.base) || 0;
+        var pen = (s.pen === undefined || s.pen === null) ? 1 : Number(s.pen);
+        return Math.round(base * (1 + (Number(ml.cfg.meheuk) || 0) / 100) * pen);
+      }
+      function netOfList(list) {
+        var n = 0;
+        (list || []).forEach(function (s) { n += netOf(s); });
+        return n;
+      }
+
+      /* ---------------- 렌더 ---------------- */
+      function renderLimit() {
+        var lim = dailyLimit(ml.cfg.level);
+        var lv = Math.floor(Number(ml.cfg.level) || 0);
+        $("mlLimitBadge").textContent = "Lv " + lv + " · " + fmtMeso(lim);
+        $("mlLimitTxt").textContent = fmtLimit(lim);
+        var rule;
+        if (lv <= 99) rule = "1~99레벨 고정 · 매일 0시 초기화";
+        else if (lv <= 199) rule = "100~199레벨 고정 · 매일 0시 초기화";
+        else if (lv <= 259) rule = "200레벨부터 5레벨마다 +500만 · 매일 0시 초기화";
+        else rule = "260레벨부터 5레벨마다 +1,000만 · 매일 0시 초기화";
+        $("mlLimitRule").textContent = rule;
+        $("mlSFullSub").textContent = "하루 " + fmtMeso(lim) + " 기준";
+      }
+
+      function renderSummary() {
+        var y = ml.year, m = ml.month, n = daysIn(y, m);
+        var lim = dailyLimit(ml.cfg.level);
+        var min = 0, base = 0, net = 0, full = 0, days = 0;
+        for (var d = 1; d <= n; d++) {
+          var list = daySessions(dayKey(y, m, d));
+          if (!list.length) continue;
+          var t = sumOf(list);
+          days++;
+          min += t.min;
+          base += t.base;
+          net += netOfList(list);
+          if (t.base >= lim) full++;
+        }
+        $("mlSMin").textContent = min ? fmtDur(min) : "0분";
+        $("mlSMinSub").textContent = min ? fmtJae(min) + " · " + days + "일 기록" : "기록 없음";
+        $("mlSBase").textContent = fmtMeso(base) + (base ? "" : "");
+        $("mlSBaseSub").textContent = "이번 달 " + days + "일 기록";
+        $("mlSNet").textContent = fmtMeso(net);
+        $("mlSNetSub").textContent = "메획 " + (Math.floor(Number(ml.cfg.meheuk) || 0)) + "% 반영";
+        $("mlSFull").textContent = full + "일";
+      }
+
+      function renderCalendar() {
+        var y = ml.year, m = ml.month;
+        var lim = dailyLimit(ml.cfg.level);
+        var today = todayStr();
+        var first = new Date(y, m, 1).getDay();
+        var n = daysIn(y, m);
+        $("mlMonth").textContent = y + "년 " + pad2(m + 1) + "월";
+
+        var html = "";
+        for (var i = 0; i < first; i++) html += '<span class="ml-cell empty" aria-hidden="true"></span>';
+        for (var d = 1; d <= n; d++) {
+          var ds = dayKey(y, m, d);
+          var list = daySessions(ds);
+          var t = sumOf(list);
+          var pct = lim ? Math.round(t.base / lim * 1000) / 10 : 0;
+          var cls = ["ml-cell"];
+          if (t.n) cls.push("has");
+          if (t.base >= lim && t.base > 0) cls.push("full");
+          if (ds === ml.sel) cls.push("sel");
+          if (ds === today) cls.push("today");
+          var w = Math.max(0, Math.min(100, pct));
+          var title = ds + " · " + (t.n ? fmtDur(t.min) + " · 기본 " + fmtMeso(t.base) + " (" + pct + "%) · 실수령 " + fmtMeso(netOfList(list)) : "기록 없음");
+          html += '<button type="button" class="' + cls.join(" ") + '" data-date="' + ds + '" title="' + esc(title) + '">';
+          html += '<span class="ml-num">' + d + "</span>";
+          if (t.n) {
+            html += '<span class="ml-cdur">' + fmtCellDur(t.min) + "</span>";
+            html += '<span class="ml-mini"><i style="width:' + w + '%"></i></span>';
+            html += '<span class="ml-cpct">' + (pct >= 100 ? "100%" : pct + "%") + "</span>";
+            html += '<span class="ml-camt">' + fmtMeso(t.base) + "</span>";
+          }
+          html += "</button>";
+        }
+        $("mlGrid").innerHTML = html;
+      }
+
+      function renderDay() {
+        var ds = ml.sel || todayStr();
+        var d = dateOf(ds);
+        var lim = dailyLimit(ml.cfg.level);
+        var list = daySessions(ds);
+        var t = sumOf(list);
+        var pct = lim ? Math.min(9999, Math.round(t.base / lim * 1000) / 10) : 0;
+        var isToday = ds === todayStr();
+        var title = (isToday ? "오늘 · " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")";
+        if (d.getFullYear() !== new Date().getFullYear()) title = d.getFullYear() + "년 " + title;
+        $("mlDayTitle").textContent = title;
+
+        var badge = $("mlDayBadge");
+        badge.textContent = pct >= 100 ? "100% 완료" : pct + "%";
+        badge.className = "ml-pct-badge" + (pct >= 100 ? " full" : "");
+
+        $("mlProgTxt").textContent = fmtMeso(t.base) + " / " + fmtMeso(lim) + " (" + pct + "%)";
+        $("mlBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+        $("mlProgress").classList.toggle("full", pct >= 100);
+
+        var left = pct + "%" + (t.min ? " · " + fmtDur(t.min) + " · 시간당 " + fmtMeso(t.min ? t.base / t.min * 60 : 0) : "");        var remain = Math.max(0, lim - t.base);
+        var right;
+        if (!t.n) right = "상한까지 " + fmtMeso(lim) + " 남음";
+        else if (remain <= 0) right = t.base > lim ? "상한 " + fmtMeso(t.base - lim) + " 초과" : "상한 도달 · 100%";
+        else {
+          right = "상한까지 " + fmtMeso(remain) + " 남음";
+          if (t.min > 0) {
+            var perMin = t.base / t.min;
+            if (perMin > 0) right += " · 약 " + fmtJae(remain / perMin) + " 더";
+          }
+        }
+        $("mlProgPct").textContent = left;
+        $("mlProgRemain").textContent = right;
+        $("mlDayNet").textContent = fmtMeso(netOfList(list));
+        $("mlDayNetSub").textContent = "메획 " + Math.floor(Number(ml.cfg.meheuk) || 0) + "% · 레벨 패널티 반영";
+      }
+
+      function renderSessions() {
+        var box = $("mlSessions");
+        var list = daySessions(ml.sel);
+        if (!list.length) {
+          box.innerHTML = '<div class="ml-empty">이 날짜에는 아직 기록이 없어요. 위에서 사냥 시간과 기본 메소를 넣고 <b>+ 기록에 추가</b>를 누르면 아래 표와 달력에 같이 쌓여요.</div>';
+          return;
+        }
+        var html = '<div class="ml-sess-head">' + (ml.sel === todayStr() ? "오늘" : "선택한 날짜") + ' 기록 <b>' + list.length + "건</b></div>";
+        list.forEach(function (s) {
+          var key = "sess:" + s.id;
+          var armed = ml.arm === key;
+          html += '<div class="ml-sess-row">';
+          html += '<span class="s-main">' + fmtDur(s.min) + "</span>";
+          html += '<span class="s-sub">기본 ' + fmtMeso(s.base) + " · 실수령 " + fmtMeso(netOf(s)) + "</span>";
+          if (s.memo) html += '<span class="s-memo">' + esc(s.memo) + "</span>";
+          html += '<button type="button" class="ml-x' + (armed ? " arm" : "") + '" data-del="' + esc(s.id) + '">' + (armed ? "삭제?" : "✕") + "</button>";
+          html += "</div>";
+        });
+        box.innerHTML = html;
+      }
+
+      function renderTable() {
+        var y = ml.year, m = ml.month, n = daysIn(y, m);
+        var lim = dailyLimit(ml.cfg.level);
+        var rows = [];
+        for (var d = 1; d <= n; d++) {
+          var ds = dayKey(y, m, d);
+          var list = daySessions(ds);
+          if (list.length) rows.push({ ds: ds, d: d, list: list });
+        }
+        $("mlTableBadge").textContent = rows.length + "일";
+        var tbl = $("mlTable");
+        if (!rows.length) {
+          tbl.innerHTML = '<tbody><tr><td class="ml-empty" style="border:0; cursor:default;">이번 달 기록이 아직 없어요. 날짜를 골라 사냥 기록을 넣으면 여기에 날짜별로 모여요.</td></tr></tbody>';
+          return;
+        }
+        var html = '<thead><tr><th>날짜</th><th>사냥 시간</th><th class="num">기본 메소 (메제)</th><th class="num">실수령 메소</th><th>메모</th><th></th></tr></thead><tbody>';
+        rows.forEach(function (r) {
+          var t = sumOf(r.list);
+          var pct = lim ? Math.round(t.base / lim * 1000) / 10 : 0;
+          var memos = [];
+          r.list.forEach(function (s) {
+            if (s.memo && memos.indexOf(s.memo) < 0) memos.push(s.memo);
+          });
+          var dd = dateOf(r.ds);
+          var key = "day:" + r.ds;
+          var armed = ml.arm === key;
+          html += '<tr data-sel="' + r.ds + '"' + (r.ds === ml.sel ? ' class="sel"' : "") + ">";
+          html += '<td class="d-date">' + r.d + "일 <span>(" + DOW[dd.getDay()] + ")</span></td>";
+          html += '<td>' + fmtDur(t.min) + (t.n > 1 ? ' <span style="color:var(--muted);font-size:0.72rem;">' + t.n + "회</span>" : "") + "</td>";
+          html += '<td class="num">' + fmtMeso(t.base) + '<span class="ml-tpct' + (pct >= 100 ? " full" : "") + '">' + (pct >= 100 ? "100% 완료" : pct + "%") + "</span></td>";
+          html += '<td class="num">' + fmtMeso(netOfList(r.list)) + "</td>";
+          html += '<td><div class="d-memo" title="' + esc(memos.join(", ")) + '">' + (memos.length ? esc(memos.join(", ")) : "-") + "</div></td>";
+          html += '<td><button type="button" class="ml-x' + (armed ? " arm" : "") + '" data-deld="' + r.ds + '">' + (armed ? "삭제?" : "✕") + "</button></td>";
+          html += "</tr>";
+        });
+        html += "</tbody>";
+        tbl.innerHTML = html;
+      }
+
+      /* ---------------- 입력 상태 ---------------- */
+      function draft() {
+        var h = numVal($("mlHours")), mi = numVal($("mlMins"));
+        var min = Math.max(0, Math.round(h * 60 + mi));
+        var base = parseMeso($("mlBaseMeso").value);
+        var mob = Math.max(0, Math.round(numVal($("mlMobLv"))));
+        return { min: min, base: base, mob: mob };
+      }
+
+      function setDraftMin(min) {
+        min = Math.max(0, Math.round(min));
+        $("mlHours").value = String(Math.floor(min / 60));
+        $("mlMins").value = String(min % 60);
+        updatePreview();
+      }
+
+      function setBase(amount) {
+        amount = Math.max(0, Math.round(amount));
+        $("mlBaseMeso").value = amount ? fmtWon(amount) : "";
+        updatePreview();
+      }
+
+      function updatePreview() {
+        var v = draft();
+        var pen = levelPenalty(ml.cfg.level, v.mob);
+        var net = Math.round(v.base * (1 + (Number(ml.cfg.meheuk) || 0) / 100) * pen);
+        $("mlNetVal").textContent = fmtMeso(net);
+
+        var el = $("mlPenTxt");
+        if (!v.mob) {
+          el.className = "ml-pen";
+          el.innerHTML = "몬스터 레벨을 넣으면 2026-11-19 패치 기준 레벨 패널티를 계산해요. (내 Lv " + (Math.floor(Number(ml.cfg.level) || 0)) + " · 차이 ±5 구간은 패널티 없음)";
+          return;
+        }
+        var d = Math.floor(Number(ml.cfg.level) || 0) - v.mob;
+        var pctTxt = Math.round(pen * 1000) / 10 + "%";
+        var msg;
+        if (pen >= 1) msg = "패널티 없음 · 메소 <b>" + pctTxt + "</b>";
+        else if (pen <= 0) msg = "메소가 아예 안 떨어져요 · <b>0%</b>";
+        else msg = "메소 <b>" + pctTxt + "</b>로 감소";
+        el.className = "ml-pen" + (pen < 1 ? " warn" : "");
+        el.innerHTML = "몬스터 Lv " + v.mob + " · 내가 " + (d > 0 ? "+" : "") + d + " → " + msg;
+      }
+
+      function arm(key) {
+        if (ml.arm === key) {
+          ml.arm = "";
+          clearTimeout(ml.armTimer);
+          return true;
+        }
+        ml.arm = key;
+        clearTimeout(ml.armTimer);
+        ml.armTimer = setTimeout(function () {
+          ml.arm = "";
+          renderSessions();
+          renderTable();
+          renderOverwriteBtn();
+        }, 3400);
+        return false;
+      }
+
+      function renderOverwriteBtn() {
+        var b = $("mlOverwriteBtn");
+        if (!b) return;
+        var armed = ml.arm === "overwrite";
+        b.textContent = armed ? "정말 덮어쓸까요?" : "덮어쓰기";
+        b.classList.toggle("arm", armed);
+      }
+
+      function renderAll() {
+        renderLimit();
+        renderSummary();
+        renderCalendar();
+        renderDay();
+        renderSessions();
+        renderTable();
+        renderOverwriteBtn();
+        updatePreview();
+      }
+
+      /* 달을 바꿈 때 선택 날짜도 그 달로 옮긴다 (이번 달이면 오늘) */
+      function pickMonthDay() {
+        var now = new Date();
+        ml.arm = "";
+        if (ml.year === now.getFullYear() && ml.month === now.getMonth()) ml.sel = todayStr();
+        else ml.sel = dayKey(ml.year, ml.month, 1);
+        renderAll();
+      }
+
+      function renderChars() {
+        var sel = $("mlChar");
+        if (!sel) return;
+        var list = [];
+        try {
+          if (typeof apiState !== "undefined" && apiState && Array.isArray(apiState.chars) && apiState.chars.length) {
+            list = apiState.chars.slice();
+          } else {
+            var raw = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "nexon_char_cache"));
+            if (Array.isArray(raw)) list = raw.filter(function (c) { return c && c.ocid; });
+          }
+        } catch (e) {}
+        list.sort(function (a, b) { return (Number(b.level) || 0) - (Number(a.level) || 0); });
+        list = list.slice(0, 30);
+
+        var html = '<option value="">직접 입력</option>';
+        var cur = "";
+        list.forEach(function (c, i) {
+          var nm = String(c.name || "?");
+          if (nm === ml.cfg.charName) cur = String(i);
+          html += '<option value="' + i + '">' + esc(nm) + " · Lv " + (Number(c.level) || 0) + "</option>";
+        });
+        sel.innerHTML = html;
+        sel.value = cur;
+      }
+
+      /* ---------------- 기록 추가 ---------------- */
+      function addSession(overwrite) {
+        var ds = ml.sel;
+        var v = draft();
+        if (!v.min && !v.base) {
+          showToast("사냥 시간이나 기본 메소를 먼저 넣어 주세요", false);
+          return;
+        }
+        var pen = levelPenalty(ml.cfg.level, v.mob);
+        var entry = {
+          id: "s" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
+          min: v.min,
+          base: Math.round(v.base),
+          memo: String($("mlMemo").value || "").trim().slice(0, 40),
+          lv: Math.floor(Number(ml.cfg.level) || 0),
+          mobLv: v.mob,
+          pen: Math.round(pen * 1000) / 1000,
+          at: new Date().toISOString()
+        };
+        var list = overwrite ? [] : daySessions(ds);
+        list.push(entry);
+        saveDay(ds, list);
+
+        $("mlMemo").value = "";
+        setDraftMin(0);
+        setBase(0);
+        ml.arm = "";
+        renderAll();
+
+        var d = dateOf(ds);
+        showToast(
+          (overwrite ? "덮어썼어요" : "기록에 추가했어요") + " · " + (d.getMonth() + 1) + "/" + d.getDate() +
+          " " + fmtDur(v.min) + " · 기본 " + fmtMeso(v.base),
+          false
+        );
+      }
+
+      /* ---------------- 초기화 ---------------- */
+      function init() {
+        loadCfg();
+        /* 대표 캐릭터가 잡혀 있으면 처음 기본값으로 */
+        try {
+          if (!ml.cfg.charName) {
+            var info = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "main_char"));
+            if (info && info.name && Number(info.level)) {
+              ml.cfg.charName = String(info.name);
+              ml.cfg.level = Math.round(Number(info.level));
+              saveCfg();
+            }
+          }
+        } catch (e) {}
+        var now = new Date();
+        ml.year = now.getFullYear();
+        ml.month = now.getMonth();
+        ml.sel = todayStr();
+
+        $("mlLevel").value = String(ml.cfg.level);
+        $("mlMeheuk").value = String(Math.floor(Number(ml.cfg.meheuk) || 0));
+        $("mlAheuk").value = String(Math.floor(Number(ml.cfg.aheuk) || 0));
+        if (ml.cfg.mobLv) $("mlMobLv").value = String(ml.cfg.mobLv);
+        if (ml.cfg.kills6) $("mlKills6").value = String(ml.cfg.kills6);
+        renderChars();
+        renderAll();
+
+        /* 달 이동 */
+        $("mlPrev").addEventListener("click", function () {
+          if (--ml.month < 0) { ml.month = 11; ml.year--; }
+          pickMonthDay();
+        });
+        $("mlNext").addEventListener("click", function () {
+          if (++ml.month > 11) { ml.month = 0; ml.year++; }
+          pickMonthDay();
+        });
+        $("mlTodayBtn").addEventListener("click", function () {
+          var d = new Date();
+          ml.year = d.getFullYear();
+          ml.month = d.getMonth();
+          ml.sel = todayStr();
+          ml.arm = "";
+          renderAll();
+        });
+
+        /* 달력 날짜 선택 */
+        $("mlGrid").addEventListener("click", function (e) {
+          var cell = e.target.closest ? e.target.closest(".ml-cell[data-date]") : null;
+          if (!cell) return;
+          ml.sel = cell.getAttribute("data-date");
+          ml.arm = "";
+          renderCalendar(); renderDay(); renderSessions(); renderTable(); renderOverwriteBtn();
+        });
+
+        /* 사냥 시간 퀵 버튼 */
+        $("mlDurPills").addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("button[data-min]") : null;
+          if (!b) return;
+          setDraftMin(draft().min + (Number(b.getAttribute("data-min")) || 0));
+        });
+        $("mlDurReset").addEventListener("click", function () { setDraftMin(0); });
+
+        /* 기본 메소 퀵 버튼 */
+        var quickBase = document.querySelectorAll("[data-addm]");
+        Array.prototype.forEach.call(quickBase, function (b) {
+          b.addEventListener("click", function () {
+            setBase(draft().base + (Number(b.getAttribute("data-addm")) || 0));
+          });
+        });
+        $("mlBaseReset").addEventListener("click", function () { setBase(0); });
+
+        /* 추정 도우미 */
+        $("mlEstToggle").addEventListener("click", function () {
+          var box = $("mlEstBox");
+          var open = box.hasAttribute("hidden");
+          if (open) box.removeAttribute("hidden");
+          else box.setAttribute("hidden", "");
+          $("mlEstToggle").classList.toggle("open", open);
+          $("mlEstToggle").setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        $("mlEstBtn").addEventListener("click", function () {
+          var v = draft();
+          var mob = v.mob;
+          var kills = Math.max(0, Math.round(numVal($("mlKills6"))));
+          if (!mob) { showToast("몬스터 레벨을 먼저 넣어 주세요", false); return; }
+          if (!kills) { showToast("6분 마릿수를 넣어 주세요", false); return; }
+          var min = v.min || 120;
+          if (!v.min) setDraftMin(min);
+          var est = Math.round(mob * 7.5 * kills * (min / 6));
+          setBase(est);
+          ml.cfg.mobLv = mob;
+          ml.cfg.kills6 = kills;
+          saveCfg();
+          showToast("기본 메소 " + fmtMeso(est) + "로 추정했어요 · " + fmtDur(min), false);
+        });
+
+        /* 미리보기 갱신 */
+        ["mlHours", "mlMins", "mlBaseMeso", "mlMobLv"].forEach(function (id) {
+          $(id).addEventListener("input", updatePreview);
+          $(id).addEventListener("change", updatePreview);
+        });
+
+        /* 레벨 · 메획 · 아획 */
+        $("mlLevel").addEventListener("change", function () {
+          var lv = Math.max(1, Math.min(300, Math.round(numVal($("mlLevel")) || 1)));
+          $("mlLevel").value = String(lv);
+          ml.cfg.level = lv;
+          saveCfg();
+          renderAll();
+        });
+        $("mlMeheuk").addEventListener("change", function () {
+          var v = Math.max(0, Math.min(500, Math.round(numVal($("mlMeheuk")))));
+          $("mlMeheuk").value = String(v);
+          ml.cfg.meheuk = v;
+          saveCfg();
+          renderSummary(); renderSessions(); renderTable(); updatePreview();
+        });
+        $("mlAheuk").addEventListener("change", function () {
+          var v = Math.max(0, Math.min(500, Math.round(numVal($("mlAheuk")))));
+          $("mlAheuk").value = String(v);
+          ml.cfg.aheuk = v;
+          saveCfg();
+        });
+        $("mlMobLv").addEventListener("change", function () {
+          ml.cfg.mobLv = Math.max(0, Math.round(numVal($("mlMobLv"))));
+          saveCfg();
+        });
+        $("mlKills6").addEventListener("change", function () {
+          ml.cfg.kills6 = Math.max(0, Math.round(numVal($("mlKills6"))));
+          saveCfg();
+        });
+
+        /* 캐릭터 선택 */
+        $("mlChar").addEventListener("change", function () {
+          var idx = this.value;
+          if (idx === "") { ml.cfg.charName = ""; saveCfg(); renderChars(); return; }
+          var list = [];
+          try {
+            if (typeof apiState !== "undefined" && apiState && Array.isArray(apiState.chars) && apiState.chars.length) list = apiState.chars.slice();
+            else {
+              var raw = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "nexon_char_cache"));
+              if (Array.isArray(raw)) list = raw.filter(function (c) { return c && c.ocid; });
+            }
+          } catch (e) {}
+          list.sort(function (a, b) { return (Number(b.level) || 0) - (Number(a.level) || 0); });
+          list = list.slice(0, 30);
+          var c = list[Number(idx)];
+          if (!c) return;
+          ml.cfg.charName = String(c.name || "");
+          if (Number(c.level)) ml.cfg.level = Math.round(Number(c.level));
+          $("mlLevel").value = String(ml.cfg.level);
+          saveCfg();
+          renderChars();
+          renderAll();
+          showToast(markName() + " Lv " + ml.cfg.level + " 기준으로 상한을 다시 계산했어요", false);
+        });
+
+        /* 추가 / 덮어쓰기 */
+        $("mlAddBtn").addEventListener("click", function () { addSession(false); });
+        $("mlOverwriteBtn").addEventListener("click", function () {
+          if (!arm("overwrite")) { renderOverwriteBtn(); return; }
+          addSession(true);
+          renderOverwriteBtn();
+        });
+
+        /* 기록 삭제 (두 번 눌러 확인) */
+        $("mlSessions").addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("[data-del]") : null;
+          if (!b) return;
+          var id = b.getAttribute("data-del");
+          if (!arm("sess:" + id)) { renderSessions(); return; }
+          var list = daySessions(ml.sel).filter(function (s) { return s.id !== id; });
+          saveDay(ml.sel, list);
+          renderAll();
+          showToast("기록 한 건을 지웠어요", false);
+        });
+
+        /* 기록표: 행 선택 / 날짜 삭제 */
+        $("mlTable").addEventListener("click", function (e) {
+          var del = e.target.closest ? e.target.closest("[data-deld]") : null;
+          if (del) {
+            e.stopPropagation();
+            var ds = del.getAttribute("data-deld");
+            if (!arm("day:" + ds)) { renderTable(); return; }
+            saveDay(ds, []);
+            renderAll();
+            showToast("그 날짜 기록을 모두 지웠어요", false);
+            return;
+          }
+          var tr = e.target.closest ? e.target.closest("tr[data-sel]") : null;
+          if (!tr) return;
+          ml.sel = tr.getAttribute("data-sel");
+          ml.arm = "";
+          renderCalendar(); renderDay(); renderSessions(); renderTable(); renderOverwriteBtn();
+        });
+      }
+
+      function markName() {
+        return ml.cfg.charName ? "\"" + ml.cfg.charName + "\"" : "";
+      }
+
+      /* 뷰 전환 시 다시 그리기 + 넥슨 캐릭터 목록 갱신 */
+      window.renderMesoLog = function () {
+        loadCfg();
+        renderChars();
+        renderAll();
+      };
+
+      /* 백업/복원 연결 */
+      window.mesoLogBackup = function () {
+        return { cfg: ml.cfg, days: allDays() };
+      };
+      window.mesoLogRestore = function (data) {
+        if (!data || typeof data !== "object") return;
+        if (data.cfg && typeof data.cfg === "object") {
+          Object.keys(CFG_DEFAULT).forEach(function (k) {
+            if (data.cfg[k] !== undefined && data.cfg[k] !== null && data.cfg[k] !== "") ml.cfg[k] = data.cfg[k];
+          });
+          saveCfg();
+          if ($("mlLevel")) $("mlLevel").value = String(ml.cfg.level);
+          if ($("mlMeheuk")) $("mlMeheuk").value = String(Math.floor(Number(ml.cfg.meheuk) || 0));
+          if ($("mlAheuk")) $("mlAheuk").value = String(Math.floor(Number(ml.cfg.aheuk) || 0));
+          renderChars();
+        }
+        if (data.days && typeof data.days === "object") {
+          Object.keys(data.days).forEach(function (ds) {
+            var list = Array.isArray(data.days[ds]) ? data.days[ds] : [];
+            if (list.length) saveDay(ds, list);
+          });
+        }
+        renderAll();
+      };
+
+      init();
+    })();
   </script>
 </body>
 </html>
