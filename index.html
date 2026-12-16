@@ -2928,6 +2928,8 @@
     .ml-table td { padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .ml-table tr:last-child td { border-bottom: 0; }
     .ml-table tbody tr { cursor: pointer; }
+    .ml-table tbody tr:not([data-sel]) { cursor: default; }
+    .ml-table tbody tr:not([data-sel]):hover td { background: transparent; }
     .ml-table tbody tr:hover td { background: var(--surface-2); }
     .ml-table tbody tr.sel td { background: var(--accent-soft); }
     .ml-table .num { text-align: right; font-family: "JetBrains Mono", monospace; white-space: nowrap; }
