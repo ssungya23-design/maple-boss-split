@@ -7329,8 +7329,8 @@
     function applyBackup(raw) {
       let data = null;
       try { data = JSON.parse(String(raw || "").trim()); } catch (e) { data = null; }
-      if (data && data.mesolog && typeof window.mesoLogRestore === "function") {
-        window.mesoLogRestore(data.mesolog);
+      if (data && data.mesolog) {
+        try { if (typeof window.mesoLogRestore === "function") window.mesoLogRestore(data.mesolog); } catch (e) {}
       }
       const src = data && data.chars ? data.chars : (Array.isArray(data) ? { normal: data } : null);
       if (!src) {
