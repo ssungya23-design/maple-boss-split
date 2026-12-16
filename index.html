@@ -9986,14 +9986,18 @@
 
       function isWeaponSlot(slot) { return /무기|보조무기|엠블렘/.test(String(slot || "")); }
 
-      /* 시드링(스페셜 스킬 링) — API special_ring_level > 0 이거나 이름으로 판별. 스타포스·잠재 둘 다 불가 */
+      /* 시드링(스페셜 스킬 링) — 이름으로 판별. 스타포스·잠재 둘 다 불가.
+         (special_ring_level > 0 은 레벨 있는 이벤트 링에도 붙어서 스타포스 불가 판정에만 쓴다) */
       const SEED_RING_RE = /리스트레인트|웨폰퍼프|컨티뉴어스|리스크테이커|링 오브 썸|크라이시스|오버패스|리밋\s*링|얼티메이덤|버프 마스터/;
       function isSeedRing(it) {
         if (!it) return false;
-        if (Number(it.specialRing) > 0) return true;
         const n = String(it.name || "");
         if (!n || n === "— 없음 —") return false;
         return SEED_RING_RE.test(n);
+      }
+      /* 스페셜 링(이벤트 링·시드링) — 스타포스 불가. 이벤트 링은 잠재·에디는 가능 */
+      function isSpecialRing(it) {
+        return !!(it && (Number(it.specialRing) > 0 || isSeedRing(it)));
       }
       /* 잠재가 존재할 수 없는 부위 (뱃지·포켓·훈장·칭호) + 시드링 */
       function slotHasNoPotential(it) {
@@ -10032,7 +10036,7 @@
         const slot = String(it.slot || "");
         const name = String(it.name || "");
         if (!name || name === "— 없음 —") return 0;
-        if (isSeedRing(it)) return 0;                                /* 시드링(스페셜 스킬 링) = 스타포스 불가 */
+        if (isSpecialRing(it)) return 0;                             /* 시드링·이벤트 링(스페셜 링) = 스타포스 불가 */
         if (/엠블렘|뱃지|포켓|훈장|칭호/.test(slot)) return 0;
         if (/보조무기/.test(slot)) {
           /* 방패·제로·블레이드(듀얼블레이드) 보조무기만 스타포스 가능 */
