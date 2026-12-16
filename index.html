@@ -3210,10 +3210,10 @@
     .sp-spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 620px) { .sp-spec { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .sp-spec .stat-box .v { font-size: 0.92rem; }
-    .sp-spec .stat-box.main { background: var(--accent-soft); }
-    .sp-spec .stat-box.main .v { color: var(--accent); }
-    .sp-spec .stat-box.cp { background: var(--gem-soft); }
-    .sp-spec .stat-box.cp .v { color: var(--gem); }
+    .sp-spec .stat-box.sp-hl { background: var(--accent-soft); }
+    .sp-spec .stat-box.sp-hl .v { color: var(--accent); }
+    .sp-spec .stat-box.sp-cp { background: var(--gem-soft); }
+    .sp-spec .stat-box.sp-cp .v { color: var(--gem); }
 
     .sp-edit { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
     .sp-edit > summary { font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; list-style: none; }
@@ -10304,8 +10304,8 @@
         const el = document.getElementById("spSpec");
         el.innerHTML =
           box("", "레벨 · 직업", "Lv." + c.level, c.cls || "") +
-          box("cp", "전투력", cpStr(cp), c.cp ? "인게임 값" : "추정치") +
-          box("main", "주스탯 " + (c.mainName || "STR"), comma(c.stat), (c.statPct ? "잠재 " + Math.round(c.statPct) + "% 포함" : "")) +
+          box("sp-cp", "전투력", cpStr(cp), c.cp ? "인게임 값" : "추정치") +
+          box("sp-hl", "주스탯 " + (c.mainName || "STR"), comma(c.stat), (c.statPct ? "잠재 " + Math.round(c.statPct) + "% 포함" : "")) +
           box("", "부스탯", comma(c.sub), "") +
           box("", "공격력", comma(c.att), (c.attPct ? "잠재 " + Math.round(c.attPct) + "% 포함" : "")) +
           box("", "보스 데미지", Math.round(c.boss) + "%", "데미지 " + Math.round(c.dmg) + "%") +
