@@ -3270,14 +3270,24 @@
 
     @media (max-width: 720px) {
       .sp-row {
-        grid-template-columns: 28px minmax(0, 1fr) 74px;
+        grid-template-columns: 22px minmax(0, 1fr) 94px;
         grid-template-areas: "rk name gain" "rk cost eff";
-        row-gap: 3px;
+        row-gap: 2px;
+        padding: 9px 2px;
+        column-gap: 6px;
       }
+      .sp-rk { font-size: 0.74rem; }
+      .sp-up-name { white-space: normal; font-size: 0.78rem; }
+      .sp-up-sub { white-space: normal; font-size: 0.68rem; }
       .sp-cell-gain { text-align: right; }
-      .sp-cell-cost, .sp-cell-eff { text-align: left; }
-      .sp-col-lb { display: inline; }
-      .sp-eff-bar { width: 46px; display: inline-block; vertical-align: 2px; margin-left: 5px; margin-top: 0; }
+      .sp-cell-cost { text-align: left; }
+      .sp-cell-eff { text-align: right; }
+      .sp-col-lb { display: inline; font-size: 0.62rem; }
+      .sp-gain { font-size: 0.8rem; }
+      .sp-cost { font-size: 0.72rem; }
+      .sp-eff-v { font-size: 0.76rem; }
+      .sp-eff-bar { display: none; }
+      .sp-tag { font-size: 0.58rem; padding: 1px 5px; margin-right: 4px; }
     }
 
     .sp-empty { padding: 20px 4px; font-size: 0.82rem; color: var(--muted); text-align: center; }
