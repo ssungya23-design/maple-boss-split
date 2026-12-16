@@ -8047,7 +8047,7 @@
           if (t.base >= lim) full++;
         }
         $("mlSMin").textContent = min ? fmtDur(min) : "0분";
-        $("mlSMinSub").textContent = min ? fmtJae(min) + " · " + days + "일 기록" : "기록 없음";
+        $("mlSMinSub").textContent = min ? fmtJae(min) + " · " + days + "일 기록" : (days ? days + "일 기록 · 시간 미입력" : "기록 없음");
         $("mlSBase").textContent = fmtMeso(base);
         $("mlSBaseSub").textContent = "이번 달 " + days + "일 기록";
         $("mlSNet").textContent = fmtMeso(net);
@@ -8112,7 +8112,7 @@
           html += '<button type="button" class="' + cls.join(" ") + '" data-date="' + ds + '" title="' + esc(title) + '">';
           html += '<span class="ml-num">' + d + "</span>";
           if (t.n) {
-            html += '<span class="ml-cdur">' + fmtCellDur(t.min) + "</span>";
+            if (t.min > 0) html += '<span class="ml-cdur">' + fmtCellDur(t.min) + "</span>";
             html += '<span class="ml-mini"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></span>';
             html += '<span class="ml-cpct">' + (pct >= 100 ? "100%" : pct + "%") + "</span>";
             html += '<span class="ml-camt">' + fmtMeso(t.base) + "</span>";
@@ -8246,7 +8246,7 @@
           var key = "sess:" + s.id;
           var armed = ml.arm === key;
           html += '<div class="ml-sess-row">';
-          html += '<span class="s-main">' + fmtDur(s.min) + "</span>";
+          html += '<span class="s-main">' + (Number(s.min) > 0 ? fmtDur(s.min) : "시간 미입력") + "</span>";
           html += '<span class="s-sub">기본 ' + fmtMeso(s.base) + " · 실수령 " + fmtMeso(netOf(s)) + "</span>";
           if (s.memo) html += '<span class="s-memo">' + esc(s.memo) + "</span>";
           html += '<button type="button" class="ml-x' + (armed ? " arm" : "") + '" data-del="' + esc(s.id) + '">' + (armed ? "삭제?" : "✕") + "</button>";
@@ -8283,7 +8283,7 @@
           var armed = ml.arm === key;
           html += '<tr data-sel="' + r.ds + '"' + (r.ds === ml.sel ? ' class="sel"' : "") + ">";
           html += '<td class="d-date">' + r.d + "일 <span>(" + DOW[dd.getDay()] + ")</span></td>";
-          html += '<td>' + fmtDur(t.min) + (t.n > 1 ? ' <span style="color:var(--muted);font-size:0.72rem;">' + t.n + "회</span>" : "") + "</td>";
+          html += '<td>' + (t.min ? fmtDur(t.min) : '<span style="color:var(--muted);">—</span>') + (t.n > 1 ? ' <span style="color:var(--muted);font-size:0.72rem;">' + t.n + "회</span>" : "") + "</td>";
           html += '<td class="num">' + fmtMeso(t.base) + '<span class="ml-tpct' + (pct >= 100 ? " full" : "") + '">' + (pct >= 100 ? "100% 완료 💮" : pct + "%") + "</span></td>";
           html += '<td class="num">' + fmtMeso(netOfList(r.list)) + "</td>";
           html += '<td class="d-memo-col"><div class="d-memo" title="' + esc(memos.join(", ")) + '">' + (memos.length ? esc(memos.join(", ")) : "-") + "</div></td>";
