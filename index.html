@@ -10654,20 +10654,38 @@
         if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
-      /* 프리셋 잡재 목표: 지금 좋은 줄(방무·크뎀)은 남기고 주스탯/보공을 끌어올린다 */
+      /* 옵션 후보 중 지금 스펙에서 더 좋은 줄을 고른다 */
+      function pickBetter(it, baseLines, options) {
+        if (!S.char) return options[0];
+        const curEff = itemEff(it);
+        let best = options[0], bestIdx = -1;
+        options.forEach(function (opt) {
+          const t = copyItem(it);
+          t.pot = baseLines.concat([opt]);
+          const idx = powerIndex(swapItem(S.char, curEff, itemEff(t)));
+          if (idx > bestIdx) { bestIdx = idx; best = opt; }
+        });
+        return best;
+      }
+
+      /* 프리셋 잠재 목표: 지금 좋은 줄(방무·크뎀)은 살리고 주스탯/보공을 끌어올린다 */
       function presetPot(it, kind, mainN) {
         const cur = itemEff(it);
         const three = kind !== "18";
         const lines = [];
-        if (isWeaponSlot(it.slot)) {
-          if (/엠블렘/.test(it.slot)) {
-            (three ? [12, 9, 6] : [12, 9]).forEach(function (p) { lines.push("공격력 +" + p + "%"); });
-            if (!three) lines.push(cur.ied > 0 ? "몬스터 방어율 무시 +30%" : "공격력 +6%");
-          } else {
-            lines.push("보스 몬스터 공격 시 데미지 +30%");
-            lines.push("보스 몬스터 공격 시 데미지 +30%");
-            lines.push(cur.ied > 0 ? "몬스터 방어율 무시 +30%" : "공격력 +9%");
-          }
+        const wse = isWeaponSlot(it.slot);
+        if (wse && /엠블렘/.test(it.slot)) {
+          lines.push("공격력 +12%", "공격력 +9%");
+          if (three) lines.push("공격력 +6%");
+          else lines.push(pickBetter(it, lines, ["몬스터 방어율 무시 +30%", "공격력 +6%"]));
+        } else if (wse) {
+          lines.push("보스 몬스터 공격 시 데미지 +30%");
+          lines.push("보스 몬스터 공격 시 데미지 +30%");
+          const opts = [];
+          if (cur.ied > 0) opts.push("몬스터 방어율 무시 +30%");
+          if (cur.attPct > 0) opts.push("공격력 +9%");
+          if (!opts.length) opts.push("몬스터 방어율 무시 +30%", "공격력 +9%");
+          lines.push(pickBetter(it, lines, opts));
         } else {
           lines.push(mainN + " +12%");
           lines.push(mainN + " +9%");
