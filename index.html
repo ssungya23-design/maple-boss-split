@@ -9554,6 +9554,14 @@
         return (v >= 0 ? "+" : "") + x + "%/억";
       }
       function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+      function cpStr(n) {
+        if (!isFinite(n) || n <= 0) return "0";
+        if (n >= 1e8) {
+          const e = n / 1e8;
+          return (e >= 100 ? comma(e) : (Math.round(e * 100) / 100).toLocaleString("ko-KR")) + "억";
+        }
+        return comma(n / 1e4) + "만";
+      }
 
       /* ---------------- 스타포스 데이터 ---------------- */
       const SF_LV = [100, 110, 120, 130, 140, 150, 160, 200, 250];
@@ -9881,17 +9889,17 @@
             { slot: "무기", name: "아케인셰이드 세이버", level: 160, star: 17, stat: 250, att: 520, grade: "레전드리", addGrade: "에픽", pot: ["보스 몬스터 공격 시 데미지 +30%", "공격력 +9%", "몬스터 방어율 무시 +30%"], add: ["공격력 +10"] },
             { slot: "보조무기", name: "프라임마스터", level: 160, star: 17, stat: 100, att: 130, grade: "유니크", addGrade: "에픽", pot: ["보스 몬스터 공격 시 데미지 +20%", "공격력 +9%", "데미지 +6%"], add: ["공격력 +10"] },
             { slot: "엠블렘", name: "아케인셰이드 엠블렘", level: 160, star: 0, stat: 0, att: 60, grade: "유니크", addGrade: "레어", pot: ["공격력 +12%", "몬스터 방어율 무시 +20%", "공격력 +6%"], add: [] },
-            { slot: "모자", name: "앱솔랩스 모자", level: 160, star: 17, stat: 220, att: 90, grade: "에픽", addGrade: "에픽", pot: ["DEX +6%", "STR +6%", "최대 HP +4%"], add: ["공격력 +10"] },
-            { slot: "상의", name: "앱솔랩스 슈트", level: 160, star: 17, stat: 230, att: 92, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "하의", name: "앱솔랩스 팬츠", level: 160, star: 17, stat: 230, att: 92, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "방어력 +6%"], add: [] },
-            { slot: "망토", name: "앱솔랩스 케이프", level: 160, star: 18, stat: 240, att: 96, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "데미지 +4%"], add: [] },
+            { slot: "모자", name: "앱솔랩스 모자", level: 150, star: 17, stat: 220, att: 90, grade: "에픽", addGrade: "에픽", pot: ["DEX +6%", "STR +6%", "최대 HP +4%"], add: ["공격력 +10"] },
+            { slot: "상의", name: "앱솔랩스 슈트", level: 150, star: 17, stat: 230, att: 92, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
+            { slot: "하의", name: "앱솔랩스 팬츠", level: 150, star: 17, stat: 230, att: 92, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "방어력 +6%"], add: [] },
+            { slot: "망토", name: "앱솔랩스 케이프", level: 150, star: 18, stat: 240, att: 96, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "데미지 +4%"], add: [] },
             { slot: "장갑", name: "아케인셰이드 장갑", level: 160, star: 17, stat: 210, att: 88, grade: "레전드리", addGrade: "에픽", pot: ["크리티컬 데미지 +8%", "STR +9%", "STR +6%"], add: ["STR +4%"] },
-            { slot: "신발", name: "앱솔랩스 슈즈", level: 160, star: 17, stat: 225, att: 90, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "어깨장식", name: "앱솔랩스 숄더", level: 160, star: 17, stat: 200, att: 84, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "방어력 +6%"], add: [] },
+            { slot: "신발", name: "앱솔랩스 슈즈", level: 150, star: 17, stat: 225, att: 90, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
+            { slot: "어깨장식", name: "앱솔랩스 숄더", level: 150, star: 17, stat: 200, att: 84, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "방어력 +6%"], add: [] },
             { slot: "벨트", name: "타일런트 벨트", level: 150, star: 17, stat: 190, att: 78, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "최대 HP +4%"], add: [] },
             { slot: "얼굴장식", name: "카오스 핑크빛 성배", level: 160, star: 17, stat: 180, att: 74, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
             { slot: "눈장식", name: "파풀라투스의 마킹", level: 160, star: 15, stat: 160, att: 70, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "귀고리", name: "카오스 혼테일의 목걸이", level: 160, star: 17, stat: 185, att: 76, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
+            { slot: "귀고리", name: "카오스 혼테일의 귀걸이", level: 160, star: 17, stat: 185, att: 76, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
             { slot: "반지1", name: "카오스 혼테일의 반지", level: 160, star: 17, stat: 175, att: 72, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "방어력 +6%"], add: [] },
             { slot: "반지2", name: "실버블라썸 링", level: 160, star: 17, stat: 170, att: 70, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "최대 HP +4%"], add: [] },
             { slot: "펜던트", name: "카오스 혼테일의 목걸이", level: 160, star: 17, stat: 185, att: 76, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
@@ -10294,7 +10302,7 @@
         const el = document.getElementById("spSpec");
         el.innerHTML =
           box("", "레벨 · 직업", "Lv." + c.level, c.cls || "") +
-          box("cp", "전투력", eok(cp), c.cp ? "인게임 값" : "추정치") +
+          box("cp", "전투력", cpStr(cp), c.cp ? "인게임 값" : "추정치") +
           box("main", "주스탯 " + (c.mainName || "STR"), comma(c.stat), (c.statPct ? "잠재 " + Math.round(c.statPct) + "% 포함" : "")) +
           box("", "부스탯", comma(c.sub), "") +
           box("", "공격력", comma(c.att), (c.attPct ? "잠재 " + Math.round(c.attPct) + "% 포함" : "")) +
@@ -10450,8 +10458,8 @@
           '<div class="v">' + pctStr(gain) + '</div>' +
           '<div class="s">' + (gain > 0 ? "지금보다 세짐" : gain < 0 ? "지금보다 약해짐" : "변화 없음") + '</div></div>' +
           '<div class="sp-res-box ' + cls + '"><div class="k">예상 전투력</div>' +
-          '<div class="v">' + (gain >= 0 ? "+" : "") + eok(Math.abs(cp1 - cp0)) + '</div>' +
-          '<div class="s">' + eok(cp0) + ' → ' + eok(cp1) + '</div></div>' +
+          '<div class="v">' + (gain >= 0 ? "+" : "-") + cpStr(Math.abs(cp1 - cp0)) + '</div>' +
+          '<div class="s">' + cpStr(cp0) + ' → ' + cpStr(cp1) + '</div></div>' +
           '<div class="sp-res-box eff"><div class="k">가성비 (1억당)</div>' +
           '<div class="v">' + (price > 0 ? effStr(perEok) : "—") + '</div>' +
           '<div class="s">' + (price > 0 ? "매물 " + price + "억 기준" : "매물 가격을 넣으면 계산돼요") + '</div></div>' +
@@ -10629,18 +10637,7 @@
           nx.att = (Number(src.att) || 0) + Math.round(dAtt);
           nx.name = src.name + " ★" + r.starTo;
         } else if (r.cat === "pot" && r.kind === "main") {
-          const three = !!r.three;
-          const mainN = c.mainName || "STR";
-          if (isWeaponSlot(src.slot)) {
-            if (/엠블렘/.test(src.slot)) {
-              nx.pot = (three ? ["공격력 +12%", "공격력 +9%", "공격력 +6%"] : ["공격력 +12%", "공격력 +9%"]);
-            } else {
-              nx.pot = (three ? ["보스 몬스터 공격 시 데미지 +30%", "보스 몬스터 공격 시 데미지 +30%", "공격력 +9%"]
-                : ["보스 몬스터 공격 시 데미지 +30%", "보스 몬스터 공격 시 데미지 +30%"]);
-            }
-          } else {
-            nx.pot = (three ? [mainN + " +12%", mainN + " +9%", mainN + " +9%"] : [mainN + " +12%", mainN + " +9%"]);
-          }
+          nx.pot = presetPot(src, three ? "22" : "18", mainN);
           nx.grade = "레전드리";
           nx.name = src.name + " (레전 " + (three ? "3" : "2") + "줄)";
         } else if (r.cat === "pot" && r.kind === "add") {
@@ -10655,6 +10652,31 @@
         renderSim();
         const target = document.getElementById("spSlot").closest(".card");
         if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* 프리셋 잡재 목표: 지금 좋은 줄(방무·크뎀)은 남기고 주스탯/보공을 끌어올린다 */
+      function presetPot(it, kind, mainN) {
+        const cur = itemEff(it);
+        const three = kind !== "18";
+        const lines = [];
+        if (isWeaponSlot(it.slot)) {
+          if (/엠블렘/.test(it.slot)) {
+            (three ? [12, 9, 6] : [12, 9]).forEach(function (p) { lines.push("공격력 +" + p + "%"); });
+            if (!three) lines.push(cur.ied > 0 ? "몬스터 방어율 무시 +30%" : "공격력 +6%");
+          } else {
+            lines.push("보스 몬스터 공격 시 데미지 +30%");
+            lines.push("보스 몬스터 공격 시 데미지 +30%");
+            lines.push(cur.ied > 0 ? "몬스터 방어율 무시 +30%" : "공격력 +9%");
+          }
+        } else {
+          lines.push(mainN + " +12%");
+          lines.push(mainN + " +9%");
+          if (three) lines.push(mainN + " +9%");
+          else if (cur.crit > 0) lines.push("크리티컬 데미지 +8%");
+          else if (cur.ied > 0) lines.push("몬스터 방어율 무시 +30%");
+          else lines.push(mainN + " +6%");
+        }
+        return lines;
       }
 
       /* 새 템 프리셋 */
@@ -10675,18 +10697,15 @@
         const mainN = c.mainName || "STR";
         const wse = isWeaponSlot(src.slot);
         if (kind === "18") {
-          nx.pot = wse ? (/엠블렘/.test(src.slot) ? ["공격력 +12%", "공격력 +9%"] : ["보스 몬스터 공격 시 데미지 +30%", "보스 몬스터 공격 시 데미지 +30%"])
-            : [mainN + " +12%", mainN + " +9%"];
+          nx.pot = presetPot(src, "18", mainN);
           nx.grade = "레전드리";
         } else if (kind === "22") {
-          nx.pot = wse ? (/엠블렘/.test(src.slot) ? ["공격력 +12%", "공격력 +9%", "공격력 +6%"] : ["보스 몬스터 공격 시 데미지 +30%", "보스 몬스터 공격 시 데미지 +30%", "공격력 +9%"])
-            : [mainN + " +12%", mainN + " +9%", mainN + " +9%"];
+          nx.pot = presetPot(src, "22", mainN);
           nx.grade = "레전드리";
           nx.add = wse ? ["공격력 +10"] : [mainN + " +4%"];
           nx.addGrade = "에픽";
         } else if (kind === "22b") {
-          nx.pot = wse ? (/엠블렘/.test(src.slot) ? ["공격력 +12%", "공격력 +9%", "공격력 +6%"] : ["보스 몬스터 공격 시 데미지 +30%", "보스 몬스터 공격 시 데미지 +30%", "공격력 +9%"])
-            : [mainN + " +12%", mainN + " +9%", mainN + " +9%"];
+          nx.pot = presetPot(src, "22", mainN);
           nx.grade = "레전드리";
           nx.add = wse ? ["공격력 +20"] : [mainN + " +8%"];
           nx.addGrade = "레전드리";
