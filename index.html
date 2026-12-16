@@ -2836,6 +2836,40 @@
     .ml-upd-status { margin: -2px 0 10px; font-size: 0.7rem; line-height: 1.55; color: var(--muted); }
     .ml-upd-status b { color: var(--text); font-weight: 700; }
 
+    /* --- 달력 + 선택한 날짜: 데스크톱 양옆 배치 ---
+       (사이드바 236px를 빼면 1024~1199px에서는 달력 칸이 50~70px로 너무 좁아져서 1200px부터 양옆 배치) */
+    .ml-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    .ml-main-grid > .card { margin-bottom: 0; }
+    @media (min-width: 1200px) {
+      .ml-main-grid {
+        grid-template-columns: minmax(0, 1.45fr) minmax(340px, 410px);
+        gap: 16px;
+      }
+      .ml-day-card {
+        position: sticky;
+        top: 16px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      /* 좁은 오른쪽 칸에서는 일정 폼을 2줄(제목 전체폭 · 시간+태그 · 메모 전체폭)로 */
+      .ml-day-card .ml-evt-grid { grid-template-columns: 1fr 1fr; align-items: end; }
+      .ml-day-card .ml-evt-grid .field:first-child,
+      .ml-day-card .ml-evt-grid .field:nth-child(4) { grid-column: 1 / -1; }
+      .ml-day-card .ml-form { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 1200px) and (max-width: 1439px) {
+      /* 중간 폭에서는 오른쪽 칸을 줄여 달력을 넓게 */
+      .ml-main-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+    }
+
     /* --- 달력 칸 --- */
     .ml-dow, .ml-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
     .ml-dow { margin-bottom: 6px; }
@@ -2886,6 +2920,14 @@
     .ml-tag.evt { background: var(--accent-soft); color: var(--accent); }
     .ml-tag.more { background: transparent; color: var(--muted); padding: 0 2px; }
     .ml-tag .tg-short { display: none; }
+    /* 업데이트·이벤트 배지에 보조설명이 들어가면 두 줄까지 보여 준다 */
+    .ml-tag.upd, .ml-tag.evt {
+      white-space: normal;
+      align-items: flex-start;
+      line-height: 1.3;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
 
     /* 참 잘했어요 도장 (달력 칸) */
     .ml-stamp {
@@ -3482,7 +3524,7 @@
 
       <!-- ================= 📅 메이플 일정표 ================= -->
       <section class="view" id="view-mesolog">
-        <div class="wrap">
+        <div class="wrap wide">
           <div class="view-head">
             <h1>📅 메이플 일정표</h1>
             <p>메제 상한 · 사냥 기록 · 검마/주보 초기화 · 업데이트 일정을 한 달 달력에</p>
@@ -3544,8 +3586,10 @@
             </div>
           </div>
 
+          <!-- 달력 + 선택한 날짜 (데스크톱에서는 양옆 배치) -->
+          <div class="ml-main-grid">
           <!-- 달력 -->
-          <div class="card" style="margin-bottom: 14px;">
+          <div class="card ml-cal-card">
             <div class="ml-cal-head">
               <div class="ml-cal-nav">
                 <button type="button" class="pill" id="mlPrev">‹ 이전 달</button>
@@ -3570,12 +3614,12 @@
               <span><i class="lg lg-bm"></i>검마 초기화</span>
               <span><i class="lg lg-week"></i>주간 보스 초기화</span>
               <span><i class="lg lg-upd"></i>업데이트·이벤트</span>
-              <span>날짜를 누르면 그 날 일정 추가 · 메제 기록</span>
+              <span>날짜 클릭: 선택 · 한 번 더 클릭: 일정 바로 추가</span>
             </div>
           </div>
 
-          <!-- 달력 아래칸: 선택한 날짜 일정 + 메제 기록 -->
-          <div class="card" id="mlDayCard" style="margin-bottom: 14px;">
+          <!-- 선택한 날짜: 일정 + 메제 기록 -->
+          <div class="card ml-day-card" id="mlDayCard">
             <div class="ml-day-head">
               <div>
                 <div class="ml-day-title" id="mlDayTitle">오늘 · 12월 16일 (수)</div>
@@ -3721,6 +3765,7 @@
             </details>
 
             <div class="ml-sess" id="mlSessions"></div>
+          </div>
           </div>
 
           <!-- 이번 달 사냥 기록표 -->
@@ -7709,10 +7754,10 @@
 
       /* 넥슨 API 키가 없거나 앱 화면일 때 쓰는 기본 공식 일정 */
       var BUILTIN_UPDATES = [
-        { date: "2026-12-17", kind: "update", title: "본섭 업데이트 · HEXA 스탯 IV · 블루아카이브 Vol.2", url: OFFICIAL_UPDATE_URL },
-        { date: "2027-01-14", kind: "update", title: "테스트월드 · 어셈블 스킬", url: OFFICIAL_UPDATE_URL },
-        { date: "2027-01-20", kind: "event", title: "블루아카이브 콜라보 상자 수령 마감", url: OFFICIAL_UPDATE_URL },
-        { date: "2027-01-21", kind: "update", title: "본섭 업데이트 · 어셈블 스킬", url: OFFICIAL_UPDATE_URL }
+        { date: "2026-12-17", kind: "update", short: "헥사4·블아2", title: "본섭 업데이트 · HEXA 스탯 IV · 블루아카이브 Vol.2", url: OFFICIAL_UPDATE_URL },
+        { date: "2027-01-14", kind: "update", short: "어셈블(테섭)", title: "테스트월드 · 어셈블 스킬", url: OFFICIAL_UPDATE_URL },
+        { date: "2027-01-20", kind: "event", short: "블아수령마감", title: "블루아카이브 콜라보 상자 수령 마감", url: OFFICIAL_UPDATE_URL },
+        { date: "2027-01-21", kind: "update", short: "어셈블(본섭)", title: "본섭 업데이트 · 어셈블 스킬", url: OFFICIAL_UPDATE_URL }
       ];
 
       var EVT_TAGS = [
@@ -7741,6 +7786,7 @@
         cfg: Object.assign({}, CFG_DEFAULT),
         arm: "",
         armTimer: null,
+        scrollTimer: null,
         upd: null,
         busy: false
       };
@@ -7945,8 +7991,39 @@
       }
       function builtinItems() {
         return BUILTIN_UPDATES.map(function (u, i) {
-          return { id: "b" + i, date: u.date, kind: u.kind, title: u.title, url: u.url, src: "builtin" };
+          return { id: "b" + i, date: u.date, kind: u.kind, short: u.short || "", title: u.title, url: u.url, src: "builtin" };
         });
+      }
+
+      /* 업데이트 배지에 들어갈 짧은 보조설명
+         · 공식 기본 일정은 short를 그대로 쓴다 (예: 헥사4·블아2)
+         · 넥슨 공지는 "[업데이트]", "[점검]" 같은 앞머리 괄호를 떼고 10자 안팎으로 줄인다 */
+      function shortSummary(title, max) {
+        var raw = String(title == null ? "" : title).replace(/\s+/g, " ").trim();
+        var s = raw, prev;
+        do {
+          prev = s;
+          s = s.replace(/^(?:\[[^\]]{1,24}\]|【[^】]{1,24}】|\([^)]{1,24}\)|<[^>]{1,24}>)\s*/, "");
+        } while (s !== prev && s);
+        if (!s) s = raw;
+        s = s.replace(/\s*\([월화수목금토일]\)\s*/g, " ").replace(/\s+/g, " ").trim();
+        return trunc(s || raw, max || 10);
+      }
+      function updateLabel(u) {
+        var isEvt = !!(u && u.kind === "event");
+        var kindTxt = isEvt ? "이벤트" : "업데이트";
+        var detail = String((u && u.short) || "").trim();
+        /* 예전에 저장해 둔 기본 일정에는 short가 없을 수 있어 제목으로 다시 찾는다 */
+        if (!detail && u && u.src === "builtin") {
+          for (var i = 0; i < BUILTIN_UPDATES.length; i++) {
+            if (BUILTIN_UPDATES[i].date === u.date && BUILTIN_UPDATES[i].title === u.title) {
+              detail = String(BUILTIN_UPDATES[i].short || "").trim();
+              break;
+            }
+          }
+        }
+        if (!detail) detail = shortSummary(u && u.title, isEvt ? 11 : 10);
+        return detail ? kindTxt + " · " + detail : kindTxt;
       }
       function updItems() {
         var o = ml.upd || loadUpd();
@@ -7980,6 +8057,7 @@
             kind: "update",
             cls: u.kind === "event" ? "evt" : "upd",
             badge: u.kind === "event" ? "이벤트" : "업데이트",
+            label: updateLabel(u),
             title: u.title,
             desc: u.src === "nexon" ? "넥슨 공지" : "공식 일정",
             url: u.url || "",
@@ -8072,7 +8150,7 @@
             full = s.badge;
             short = s.cls === "bm" ? "검마" : "주보";
           } else if (s.kind === "update") {
-            full = s.badge;
+            full = s.label || s.badge;
             short = s.cls === "evt" ? "이벤" : "업뎃";
           } else {
             full = trunc(s.title, 9);
@@ -8109,7 +8187,10 @@
           if (ds === today) cls.push("today");
 
           var title = ds + " · " + (t.n ? fmtDur(t.min) + " · 기본 " + fmtMeso(t.base) + " (" + pct + "%) · 실수령 " + fmtMeso(netOfList(list)) : "기록 없음");
-          if (sched.length) title += " · " + sched.map(function (s) { return s.badge; }).join(", ");
+          if (sched.length) title += " · " + sched.map(function (s) {
+            if (s.kind === "update") return s.badge + " · " + s.title;
+            return s.title || s.badge;
+          }).join(" / ");
           if (full) title += " · 💮 참 잘했어요";
 
           html += '<button type="button" class="' + cls.join(" ") + '" data-date="' + ds + '" title="' + esc(title) + '">';
@@ -8135,7 +8216,7 @@
         if (!box) return;
         var sched = scheduleOf(ds);
         if (!sched.length) {
-          box.innerHTML = '<div class="ml-empty">이 날짜에 잡힌 일정은 없어요. <b>+ 일정 추가</b>로 검마·주보·이벤트 외 약속을 직접 넣어 둘 수 있어요.</div>';
+          box.innerHTML = '<div class="ml-empty">이 날짜에 잡힌 일정은 없어요. <b>+ 일정 추가</b>를 누르거나, 달력에서 같은 날짜를 한 번 더 누르면 바로 입력할 수 있어요.</div>';
           return;
         }
         var html = "";
@@ -8708,6 +8789,35 @@
         }
       }
 
+      /* 날짜 선택. openForm이면 그 날짜 일정 입력칸을 바로 열고 제목칸에 포커스 */
+      function selectDate(ds, openForm) {
+        ml.sel = ds;
+        ml.arm = "";
+        renderCalendar();
+        renderDay();
+        renderDaySched();
+        renderSessions();
+        renderTable();
+        renderOverwriteBtn();
+        if (openForm) openEvtForm(true);
+        window.clearTimeout(ml.scrollTimer);
+        ml.scrollTimer = setTimeout(function () {
+          var narrow = window.innerWidth < 1200;
+          if (openForm) {
+            var form = $("mlEvtForm");
+            if (form && form.scrollIntoView) {
+              try { form.scrollIntoView({ behavior: "smooth", block: narrow ? "center" : "nearest" }); } catch (err) { form.scrollIntoView(); }
+            }
+            try { $("mlEvtTitle").focus({ preventScroll: true }); } catch (err) { try { $("mlEvtTitle").focus(); } catch (e2) {} }
+          } else if (narrow) {
+            var card = $("mlDayCard");
+            if (card && card.scrollIntoView) {
+              try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { card.scrollIntoView(); }
+            }
+          }
+        }, 80);
+      }
+
       /* "2100" / "21:00" / "9:30" → "21:00" / "09:30" */
       function normTime(v) {
         var s = String(v == null ? "" : v).replace(/[^0-9:]/g, "");
@@ -8833,26 +8943,22 @@
           showToast("일정을 지웠어요", false);
         });
 
-        /* 달력 날짜 선택 */
+        /* 달력 날짜 선택: 처음 클릭은 선택, 이미 선택된 날짜를 한 번 더 클릭하면 일정 입력칸을 연다 */
         $("mlGrid").addEventListener("click", function (e) {
           var cell = e.target.closest ? e.target.closest(".ml-cell[data-date]") : null;
           if (!cell) return;
-          ml.sel = cell.getAttribute("data-date");
-          ml.arm = "";
-          renderCalendar();
-          renderDay();
-          renderDaySched();
-          renderSessions();
-          renderTable();
-          renderOverwriteBtn();
-          if (window.innerWidth < 780) {
-            setTimeout(function () {
-              var card = $("mlDayCard");
-              if (card && card.scrollIntoView) {
-                try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { card.scrollIntoView(); }
-              }
-            }, 80);
-          }
+          var ds = cell.getAttribute("data-date");
+          var again = ml.sel === ds;
+          selectDate(ds, again);
+        });
+
+        /* 더블클릭으로도 바로 일정 입력칸 */
+        $("mlGrid").addEventListener("dblclick", function (e) {
+          var cell = e.target.closest ? e.target.closest(".ml-cell[data-date]") : null;
+          if (!cell) return;
+          var ds = cell.getAttribute("data-date");
+          var form = $("mlEvtForm");
+          if (ml.sel !== ds || !form || form.hasAttribute("hidden")) selectDate(ds, true);
         });
 
         /* 사냥 시간 퀵 버튼 */
