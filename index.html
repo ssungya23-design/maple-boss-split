@@ -3372,6 +3372,26 @@
     .sp-ring-replace { border-style: solid !important; border-color: var(--accent) !important; color: var(--accent) !important; }
     .sp-ring-replace[hidden] { display: none; }
 
+    /* ---- v4: 보스 세팅 기준 배너 · 노작 시세 입력 · 프리셋 이름 저장 ---- */
+    .sp-rank-basis {
+      margin: 0 0 10px; padding: 9px 11px; border-radius: 10px;
+      background: var(--accent-soft); color: var(--text);
+      font-size: 0.76rem; line-height: 1.55;
+    }
+    .sp-rank-basis[hidden] { display: none; }
+    .sp-rank-basis.warn { background: var(--surface-2); border: 1px solid var(--border); }
+    .sp-rank-basis .sp-basis-sep { color: var(--muted); margin: 0 3px; }
+    .sp-basis-go { margin-left: 4px; font-size: 0.70rem; padding: 3px 8px; }
+    .sp-spare-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 10px; }
+    .sp-spare-row label { font-size: 0.70rem; color: var(--muted); font-weight: 600; flex: 1 1 240px; line-height: 1.5; }
+    .sp-spare-row input { width: 130px; padding: 6px 8px; font-size: 0.78rem; }
+    .sp-rank-notes { margin-top: 8px; font-size: 0.71rem; color: var(--muted); line-height: 1.55; }
+    .sp-rank-notes:empty { display: none; }
+    .sp-pbar-editbtns { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .sp-pbar-editbtns .sp-btn { padding: 7px 11px; font-size: 0.76rem; }
+    .sp-pbar-editbtns .sp-chip { padding: 6px 10px; font-size: 0.74rem; }
+    .sp-pbar-edithint { font-size: 0.66rem; color: var(--muted); }
+
   </style>
 </head>
 <body>
@@ -4168,9 +4188,14 @@
               </div>
               <div class="sp-pbar" id="spPresetBar"></div>
               <div class="sp-pbar-editrow" id="spPresetEditRow" hidden>
-                <label>프리셋 1 이름 <input data-pno="1" type="text" maxlength="12" placeholder="예: 보스 세팅" /></label>
-                <label>프리셋 2 이름 <input data-pno="2" type="text" maxlength="12" placeholder="예: 사냥 세팅" /></label>
+                <label>프리셋 1 이름 <input data-pno="1" type="text" maxlength="12" placeholder="자동 판별" /></label>
+                <label>프리셋 2 이름 <input data-pno="2" type="text" maxlength="12" placeholder="자동 판별" /></label>
                 <label>프리셋 3 이름 <input data-pno="3" type="text" maxlength="12" placeholder="이름 (선택)" /></label>
+                <div class="sp-pbar-editbtns">
+                  <button type="button" class="sp-btn primary" id="spPresetSaveBtn">저장</button>
+                  <button type="button" class="sp-chip" id="spPresetCancelBtn">취소</button>
+                  <span class="sp-pbar-edithint">저장을 눌러야 이름이 고정돼요. 비우고 저장하면 장비 기준 자동 이름(사냥·보스 세팅)으로 돌아가요.</span>
+                </div>
               </div>
               <div class="sp-pbar-delta" id="spPresetDelta"></div>
             </div>
@@ -4198,7 +4223,13 @@
                 </span>
               </span>
             </div>
+            <div class="sp-rank-basis" id="spRankBasis" hidden></div>
+            <div class="sp-spare-row">
+              <label for="spSpareInput">💡 노작(스페어) 시세 직접 입력 — 비우면 등급별 자동 (140~150제 1억 · 160제 3억 · 칠흑/여명 15억 · 에테르넬 25억) · 파괴 복구비에 포함</label>
+              <input id="spSpareInput" type="number" min="0" step="0.5" inputmode="decimal" placeholder="억 (비우면 자동)" aria-label="노작 시세 억" />
+            </div>
             <div class="sp-rank-list" id="spRankList"></div>
+            <div class="sp-rank-notes" id="spRankNotes"></div>
             <p class="sp-note" style="margin-top:10px;">
               효율 = <b>최종뎀 상승 % ÷ 기대 비용(억)</b>. 행을 누르면 아래 비교 시뮬레이터에 그 업그레이드가 채워져요.
             </p>
@@ -4258,8 +4289,13 @@
 
           <p class="sp-foot-note">
             <b>계산 방식</b> · 스탯점수(주스탯×4+부스탯) × 공격력 × (1+(데미지+보공)/100) × (1+(크뎀+35)/100) × 방어율 무시 보정
-            [1 − (보스 방어율/100) × (1−방무)] 로 최종뎀 상승률을 구합니다. 스타포스 비용은 공식 성공 확률과 강화 1회 메소로 계산한 기대값이고,
-            잠재·에디는 공식 등급업 확률(2026-11 기준)과 재설정 메소에 옵션 기대 횟수를 더한 근사값, 심볼은 지역별 강화 메소 그대로입니다.
+            [1 − (보스 방어율/100) × (1−방무)] 로 최종뎀 상승률을 구합니다.<br />
+            <b>스타포스</b>: 2026-03 개편 이후 현행 확률(스타캐치 상시 적용, 실패 시 하락 없음·확률 = 성공/유지/파괴)과 강화 1회 메소로 마르코프 기대값을 계산합니다.
+            15~17성은 파괴 방지(1회 비용 3배, 파괴 0%)와 일반 강화 중 싼 쪽을 자동 선택, 18성 이상 파괴 시 ‘같은 별 흔적 복구(복구 메소+스페어 N개)’와
+            ‘스페어 1개+12성부터 재강화’ 중 싼 쪽을 쓰고, <b>노작(스페어) 시세를 포함</b>합니다(등급별 자동값 또는 위에서 직접 입력).<br />
+            <b>잠재</b>: 넥슨 공식 확률표 기준 기대 재설정 횟수(방어구·장신구 주스탯 21%↑ 42회 · 30%↑ 830회, 무기 보보공 306회, 엠블렘 공 21%↑ 77회) × 레벨별 재설정 메소
+            + 등급업 기대값(보장 횟수 반영)입니다. 3줄(30%↑)은 기대값이 수백억대로 커서 보통은 완제품과 비교하는 게 유리해요.<br />
+            <b>심볼</b>: 아케인 최대 Lv.20 · 어센틱 최대 Lv.11, 지역별 공식 강화 메소 그대로. 그랜드 어센틱(탈라하트·기어드락)은 메획·드랍·경험치만 올려 전투력 추천에서 제외합니다.
             표시된 전투력은 스탯 지수 비율로 환산한 <b>추정치</b>로, 실제 인게임 전투력·BA는 직업·스킬·버프에 따라 조금 다를 수 있어요.
           </p>
         </div>
@@ -9664,8 +9700,29 @@
         [null, null, null, null, 5100, 6300, 7600, 15000, 29000],
         [null, null, null, null, 9200, 11000, 14000, 27000, 53000]
       ];
-      const SF_SUCCESS = [0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50,
-        0.45, 0.40, 0.35, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30];
+      /* 2026-03-19 개편: 스타캐치 폐지 → 성공률 ×1.05 상시 적용, 실패 시 별 하락 없음(성공/유지/파괴) */
+      const SF_BASE_SUCC = [0.95, 0.90, 0.85, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50, 0.45, 0.40, 0.35, 0.30,
+        0.30, 0.30, 0.15, 0.15, 0.15, 0.30, 0.15, 0.15, 0.10, 0.10, 0.10, 0.07, 0.05, 0.03, 0.01];
+      const SF_BASE_DEST = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0.021, 0.021, 0.068, 0.068, 0.085, 0.105, 0.1275, 0.17, 0.18, 0.18, 0.18, 0.186, 0.19, 0.194, 0.198];
+      /* 별 s → s+1 시도 확률 (성공 p / 유지 r / 파괴 d) — 스타캐치 상시 반영값 */
+      function sfStep(s) {
+        const p0 = SF_BASE_SUCC[s] !== undefined ? SF_BASE_SUCC[s] : 0.01;
+        const d0 = SF_BASE_DEST[s] !== undefined ? SF_BASE_DEST[s] : 0.198;
+        const p = Math.min(0.9999, p0 * 1.05);
+        const d = p0 >= 1 ? d0 : d0 * (1 - p) / (1 - p0);
+        const r = Math.max(0, 1 - p - d);
+        return { p: p, r: r, d: d };
+      }
+      /* 흔적 복구 메소(160제 기준, 강화비와 같이 레벨³ 비례) · 복구에 드는 같은 장비(스페어) 개수 */
+      const SF_RECOVER_160 = { 15: 2.22e8, 16: 5.35e8, 17: 9.04e8, 18: 20.6e8, 19: 34.1e8, 20: 60e8, 21: 75.4e8, 22: 124e8 };
+      const SF_RECOVER_SPARES = { 15: 1, 16: 1, 17: 1, 18: 1, 19: 2, 20: 2, 21: 3, 22: 4 };
+      function sfRecoverMeso(lv, star) {
+        const base = SF_RECOVER_160[star];
+        if (!base) return 0;
+        const L = Math.max(10, Math.floor((Number(lv) || 160) / 10) * 10);
+        return base * Math.pow(L / 160, 3);
+      }
 
       /* 누적 스탯/공격력 (착용 레벨 열: 130,140,150,160,200,250) */
       const SF_LV2 = [130, 140, 150, 160, 200, 250];
@@ -9732,24 +9789,61 @@
         }
         return clean[clean.length - 1][1];
       }
-      /* 기대 비용(메소): 같은 별로 복구된다고 보고 실패는 그 별에서 재시도 */
-      function sfExpected(lv, from, to) {
-        let sum = 0;
-        for (let s = from; s < to; s++) {
-          const p = SF_SUCCESS[Math.min(s, SF_SUCCESS.length - 1)] || 0.3;
-          sum += sfTryCost(lv, s) / p;
+      /* 스타포스 기대 비용(메소) — 현행 KMS(2025-03-20 / 2026-03-19 개편) 기준
+         · 15~17성: 파괴 방지(1회 비용 3배, 파괴 0%) vs 일반 강화 중 싼 쪽 자동 선택
+         · 18성 이상 파괴: '같은 별 흔적 복구(복구 메소 + 스페어 N개)' vs '스페어 1개 + 12성부터 재강화' 중 싼 쪽
+         · spare(메소/개) = 노작(스페어) 시세 — 파괴 복구비에 포함 */
+      function sfExpected(lv, from, to, spare) {
+        from = Math.max(0, Number(from) || 0);
+        to = Math.max(from, Number(to) || 0);
+        if (to <= from) return 0;
+        spare = Math.max(0, Number(spare) || 0);
+        const cap = Math.max(to, 12);
+        function solveFrom12(V12) {
+          const V = new Array(cap + 1).fill(0);
+          V[to] = 0;
+          for (let st0 = to - 1; st0 >= 12; st0--) {
+            const st = sfStep(st0);
+            const c = sfTryCost(lv, st0);
+            const sp = SF_RECOVER_SPARES[st0] || 1;
+            const sameStar = st.p > 0 ? (c + st.p * V[st0 + 1] + st.d * (sfRecoverMeso(lv, st0) + sp * spare)) / st.p : Infinity;
+            const restart = (st.p + st.d) > 0 ? (c + st.p * V[st0 + 1] + st.d * (spare + V12)) / (st.p + st.d) : Infinity;
+            let best = Math.min(sameStar, restart);
+            if (st0 >= 15 && st0 <= 17) {
+              const safe = (3 * c) / st.p + V[st0 + 1];   /* 파괴 방지: 기본 비용의 200% 추가(=3배), 파괴 0% */
+              if (safe < best) best = safe;
+            }
+            V[st0] = best;
+          }
+          return V;
         }
-        return sum;
+        /* V[12] = H(V[12]) 고정점 반복 */
+        let V12 = 0;
+        let V = null;
+        for (let i = 0; i < 200; i++) {
+          const v = solveFrom12(V12);
+          const nv = v[12];
+          if (Math.abs(nv - V12) < 1e3) { V12 = nv; V = solveFrom12(V12); break; }
+          V12 = V12 * 0.5 + nv * 0.5;
+          V = v;
+        }
+        if (!V) V = solveFrom12(V12);
+        let total = 0;
+        for (let st0 = from; st0 < Math.min(to, 12); st0++) {
+          total += sfTryCost(lv, st0) / sfStep(st0).p;
+        }
+        if (from >= 12) return V[from] || 0;
+        return total + V[12];
       }
 
       /* ---------------- 심볼 데이터 (강화 비용, 만 메소) ---------------- */
       const SYM_ARC = {
-        "소멸의 여로": [67, 86, 116, 158, 214, 282, 365, 462, 572, 699, 840, 998, 1171, 1361, 1569, 1794, 2037, 2298, 2577],
-        "츄츄 아일랜드": [84, 107, 144, 196, 264, 348, 449, 567, 701, 854, 1025, 1215, 1423, 1651, 1899, 2167, 2457, 2767, 3098],
-        "레헬른": [101, 128, 172, 233, 315, 414, 533, 672, 830, 1010, 1210, 1432, 1675, 1941, 2230, 2541, 2877, 3236, 3619],
-        "아르카나": [118, 149, 200, 271, 365, 480, 617, 777, 959, 1165, 1395, 1649, 1927, 2230, 2560, 2915, 3297, 3705, 4139],
-        "모라스": [135, 170, 228, 309, 415, 546, 701, 882, 1087, 1320, 1579, 1866, 2179, 2520, 2891, 3289, 3717, 4174, 4660],
-        "에스페라": [151, 191, 256, 347, 466, 611, 785, 987, 1216, 1476, 1764, 2083, 2431, 2810, 3221, 3663, 4137, 4643, 5181]
+        "소멸의 여로": [97, 123, 166, 226, 306, 404, 522, 660, 818, 999, 1201, 1426, 1674, 1945, 2242, 2563, 2910, 3283, 3682],
+        "츄츄 아일랜드": [118, 149, 201, 274, 371, 490, 633, 800, 992, 1211, 1456, 1729, 2029, 2358, 2718, 3107, 3528, 3980, 4463],
+        "레헬른": [138, 175, 236, 322, 436, 575, 744, 940, 1165, 1423, 1711, 2031, 2385, 2771, 3194, 3651, 4145, 4676, 5245],
+        "아르카나": [159, 201, 272, 370, 501, 661, 854, 1080, 1339, 1635, 1966, 2334, 2740, 3183, 3669, 4195, 4763, 5373, 6026],
+        "모라스": [179, 227, 307, 418, 566, 747, 965, 1220, 1512, 1847, 2221, 2637, 3095, 3596, 4145, 4739, 5380, 6070, 6808],
+        "에스페라": [200, 254, 342, 466, 631, 833, 1076, 1360, 1686, 2059, 2475, 2939, 3450, 4009, 4621, 5283, 5998, 6767, 7589]
       };
       const SYM_AUT = {
         "세르니움": [3650, 9120, 16070, 24190, 33150, 42620, 52290, 61820, 70900, 79200],
@@ -9759,10 +9853,15 @@
         "아르테리아": [5740, 14590, 26220, 40320, 56550, 74590, 94120, 114810, 136350, 158400],
         "카르시온": [6260, 15960, 28760, 44350, 62400, 82580, 104580, 128060, 152710, 178200]
       };
+      /* 그랜드 어센틱심볼(탈라하트·기어드락) — 최대 Lv.11, 전투력 스탯 없이 메획·드랍·경험치만 */
+      const SYM_GRAND = {
+        "탈라하트": [11360, 29330, 53580, 83770, 119600, 160720, 206830, 257600, 312690, 371800],
+        "기어드락": [13970, 36170, 66270, 103930, 148850, 200680, 259120, 323840, 394500, 470800]
+      };
       function symTable(name) {
         for (const k in SYM_AUT) if (String(name).indexOf(k) >= 0) return { table: SYM_AUT[k], kind: "aut" };
+        for (const k in SYM_GRAND) if (String(name).indexOf(k) >= 0) return { table: SYM_GRAND[k], kind: "grand" };
         for (const k in SYM_ARC) if (String(name).indexOf(k) >= 0) return { table: SYM_ARC[k], kind: "arc" };
-        if (/탈라하트|기어드락/.test(name)) return { table: null, kind: "grand" };
         return { table: SYM_ARC["소멸의 여로"], kind: "arc" };
       }
 
@@ -9891,12 +9990,72 @@
 
       function guessItemLevel(name, slot) {
         const n = String(name || "");
-        if (/아케인셰이드/.test(n)) return 160;
-        if (/제네시스|에테르넬|데스티니|아스트라|앱솔랩스 헤이스트/.test(n)) return 200;
-        if (/앱솔랩스|파프니르|카루타|타일런트|핑크빛|카이저리움|네크로|파멸의/.test(n)) return 150;
-        if (/칠흑|커맨더|루타비스|보스 장신구/.test(n)) return 160;
+        if (/에테르넬/.test(n)) return 250;
+        if (/아케인셰이드|제네시스|데스티니|아스트라/.test(n)) return 200;
+        if (/몽환의|거대한 공포|커맨더 포스|고통의 근원|컴플리트 언더컨트롤|창세의|미트라/.test(n)) return 200;
+        if (/루즈 컨트롤|마력이 깃든/.test(n)) return 160;
+        if (/가디언 엔젤|트와일라이트|에스텔라|오션 글로우/.test(n)) return 160;
+        if (/마이스터|파풀라투스|골든 클로버|분노한 자쿰|핑크빛 성배|카오스 혼테일/.test(n)) return 140;
+        if (/앱솔랩스|파프니르|카루타|타일런트|카이저리움|네크로|파멸의/.test(n)) return 150;
         if (/반지|펜던트|귀고리|얼굴|눈|벨트|망토|어깨/.test(String(slot || ""))) return 150;
         return 160;
+      }
+      /* 노작(스페어) 시세 기본값(메소/개) — 사용자가 직접 입력하면 그 값 우선 */
+      function spareCostOf(it) {
+        if (!it) return 0;
+        if (S && S.spareOverride > 0) return S.spareOverride * 1e8;
+        const n = String(it.name || ""), lv = Number(it.level) || 0;
+        if (/에테르넬/.test(n)) return 25e8;
+        if (/루즈 컨트롤|마력이 깃든|몽환의|거대한 공포|커맨더 포스|고통의 근원|컴플리트 언더컨트롤|창세의|미트라|트와일라이트|에스텔라|가디언 엔젤|데이브레이커|근원의 속삭임|죽음의 맹세|오만의 원죄|굶주리는 핏빛/.test(n)) return 15e8;
+        if (/아케인셰이드|제네시스|데스티니|아스트라/.test(n)) return 5e8;
+        if (lv >= 200) return 5e8;
+        if (lv >= 160) return 3e8;
+        if (lv >= 140) return 1e8;
+        return 0.5e8;
+      }
+      /* 사냥용 장비 판별 — 잠재/에디에 메획·아획이 붙은 장비는 스펙업 추천에서 제외 */
+      function isHuntingGear(it) {
+        if (!it) return false;
+        const texts = (it.pot || []).concat(it.add || []);
+        for (let i = 0; i < texts.length; i++) {
+          if (/메소\s*획득량|메소획득량|아이템\s*드롭률|아이템드롭률/.test(String(texts[i] || ""))) return true;
+        }
+        return false;
+      }
+      /* 장비 스탯으로 프리셋 역할 자동판별: 메획·아획 높은 쪽 = 사냥 세팅, 남은 쪽 중 스타포스·부위 수 최다 = 보스 세팅 */
+      function detectPresetRoles(base) {
+        const roles = {};
+        const out = { roles: roles, bossNo: null, huntNos: [] };
+        if (!base || !base.presets) return out;
+        const info = [];
+        [1, 2, 3].forEach(function (n) {
+          const items = base.presets[n] || [];
+          if (!items.length) return;
+          const agg = aggItems(items);
+          const combat = agg.statPct + agg.attPct + agg.boss + agg.crit + agg.ied * 100;
+          info.push({ n: n, agg: agg, farm: agg.meso + agg.drop, combat: combat });
+        });
+        if (!info.length) return out;
+        let maxFarm = 0;
+        info.forEach(function (x) { if (x.farm > maxFarm) maxFarm = x.farm; });
+        const hunt = {};
+        info.forEach(function (x) { if (x.farm >= 40) hunt[x.n] = true; });
+        if (!Object.keys(hunt).length && maxFarm >= 20) {
+          info.forEach(function (x) { if (x.farm === maxFarm) hunt[x.n] = true; });
+        }
+        info.forEach(function (x) { if (hunt[x.n]) roles[x.n] = "사냥 세팅"; });
+        const rest = info.filter(function (x) { return !hunt[x.n]; });
+        if (rest.length) {
+          rest.sort(function (a, b) {
+            return (b.agg.stars - a.agg.stars) || (b.agg.count - a.agg.count) || (b.combat - a.combat);
+          });
+          roles[rest[0].n] = "보스 세팅";
+          out.bossNo = rest[0].n;
+        } else if (info.length === 1) {
+          out.bossNo = info[0].n;   /* 사냥 잠재만 있어도 프리셋이 하나뿐이면 그 장비로 추천 */
+        }
+        out.huntNos = info.filter(function (x) { return hunt[x.n]; }).map(function (x) { return x.n; });
+        return out;
       }
 
       function itemEff(it) {
@@ -10095,12 +10254,16 @@
 
       /* ---------------- 상태 ---------------- */
       /* ---------------- 상태 ---------------- */
-      const DEFAULT_PRESET_LABELS = { "1": "보스 세팅", "2": "사냥 세팅", "3": "" };
+      const DEFAULT_PRESET_LABELS = { "1": "", "2": "", "3": "" };
       const S = {
         char: null,
         baseChar: null,
         viewPreset: 1,
-        labels: Object.assign({}, DEFAULT_PRESET_LABELS),
+        customLabels: {},       /* ✏️ 이름 바꾸기 → 저장으로 사용자가 직접 정한 이름만 (자동판별을 덮어씀) */
+        autoLabels: {},         /* 장비 스탯으로 자동판별한 역할 이름 */
+        bossPresetNo: null,     /* 자동판별된 보스 세팅 프리셋 번호 */
+        spareOverride: 0,       /* 0 = 장비 등급별 자동 노작값, >0 = 사용자가 입력한 억 단위 값 */
+        rankMeta: null,
         pdr: 380,
         cat: "all",
         rank: [],
@@ -10110,7 +10273,13 @@
       function normalizeItem(it, c) {
         if (!it) return it;
         it.mainName = c.mainName;
-        it.level = Number(it.level) || guessItemLevel(it.name, it.slot);
+        if (!c.isSample && it.levelExact !== true) {
+          /* API의 item_base_option.base_equipment_level이 없던 구버전 저장 데이터도 이름으로 레벨 보정 */
+          const g = guessItemLevel(it.name, it.slot);
+          if (g) it.level = g;
+        } else {
+          it.level = Number(it.level) || guessItemLevel(it.name, it.slot);
+        }
         it.star = Number(it.star) || 0;
         it.pot = Array.isArray(it.pot) ? it.pot : [];
         it.add = Array.isArray(it.add) ? it.add : [];
@@ -10164,18 +10333,31 @@
 
       /* ---------------- 인게임 장비 프리셋 1·2·3 ---------------- */
       function loadPresetLabels() {
+        /* 구버전 preset_labels(하드코딩 보스/사냥)는 무시 — 사용자가 직접 저장한 이름만 쓴다 */
         try {
-          const raw = JSON.parse(localStorage.getItem(SP_NS + "preset_labels"));
-          S.labels = Object.assign({}, DEFAULT_PRESET_LABELS, (raw && typeof raw === "object") ? raw : {});
-        } catch (e) { S.labels = Object.assign({}, DEFAULT_PRESET_LABELS); }
+          const raw = JSON.parse(localStorage.getItem(SP_NS + "preset_custom_labels"));
+          S.customLabels = (raw && typeof raw === "object") ? raw : {};
+        } catch (e) { S.customLabels = {}; }
       }
       function savePresetLabels() {
-        try { localStorage.setItem(SP_NS + "preset_labels", JSON.stringify(S.labels)); } catch (e) { }
+        try { localStorage.setItem(SP_NS + "preset_custom_labels", JSON.stringify(S.customLabels)); } catch (e) { }
+      }
+      function loadSpareOverride() {
+        try {
+          const v = Number(localStorage.getItem(SP_NS + "spare_override"));
+          S.spareOverride = isFinite(v) && v > 0 ? v : 0;
+        } catch (e) { S.spareOverride = 0; }
+      }
+      function saveSpareOverride() {
+        try { localStorage.setItem(SP_NS + "spare_override", String(S.spareOverride || 0)); } catch (e) { }
       }
       function presetLabelOf(no) {
         const k = String(no);
-        if (S.labels && Object.prototype.hasOwnProperty.call(S.labels, k)) return String(S.labels[k] || "");
-        return DEFAULT_PRESET_LABELS[k] || "";
+        if (S.customLabels && Object.prototype.hasOwnProperty.call(S.customLabels, k) && String(S.customLabels[k] || "").trim() !== "") {
+          return String(S.customLabels[k]).trim();
+        }
+        if (S.autoLabels && Object.prototype.hasOwnProperty.call(S.autoLabels, k)) return String(S.autoLabels[k] || "");
+        return "";
       }
       function aggItems(items) {
         const a = { stat: 0, sub: 0, att: 0, statPct: 0, attPct: 0, boss: 0, dmg: 0, crit: 0, iedRest: 1, meso: 0, drop: 0, count: 0, stars: 0 };
@@ -10295,7 +10477,8 @@
           out.push({
             slot: slot,
             name: String(e.item_name || ""),
-            level: Number(e.item_equipment_level) || guessItemLevel(e.item_name, slot),
+            level: (Number(e.item_base_option && e.item_base_option.base_equipment_level) || Number(e.item_equipment_level) || 0) || guessItemLevel(e.item_name, slot),
+            levelExact: !!(e.item_base_option && Number(e.item_base_option.base_equipment_level) > 0),
             star: Number(e.starforce) || 0,
             specialRing: Number(e.special_ring_level) || 0,
             stat: num(tot[key]),
@@ -10318,7 +10501,6 @@
           if (!s) return;
           const name = String(s.symbol_name || "");
           const t = symTable(name);
-          if (t.kind === "grand") return;
           out.push({
             name: name,
             level: Number(s.symbol_level) || 0,
@@ -10407,6 +10589,7 @@
 
       function sfCandidates(c, idx0, out) {
         c.items.forEach(function (it) {
+          if (isHuntingGear(it)) return;               /* 사냥용(메획·아획) 장비는 스펙업 추천에서 제외 */
           const st = Number(it.star) || 0;
           const smax = it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
           if (smax <= 0) return;                       /* 이벤트링·엠블렘·보조무기 등 스타포스 불가 */
@@ -10422,16 +10605,17 @@
           if (st >= 16 && it.sfStat > 0 && sfCumStat(lv, st) > 0) dStat *= clamp(it.sfStat / sfCumStat(lv, st), 0.4, 3);
           if (st >= 16 && it.sfAtt > 0 && sfCumAtt(lv, st) * wf > 0) dAtt *= clamp(it.sfAtt / (sfCumAtt(lv, st) * wf), 0.4, 3);
           if (dStat <= 0 && dAtt <= 0) return;
-          const cost = sfExpected(lv, st, target);
+          const spare = spareCostOf(it);
+          const cost = sfExpected(lv, st, target, spare);
           const eff = { stat: dStat, att: dAtt };
           const after = applyEffect(c, eff);
           const idx1 = powerIndex(after);
           const gain = (idx1 / idx0 - 1) * 100;
           if (!(gain > 0)) return;
           out.push({
-            cat: "sf", slot: it.slot, item: it, starFrom: st, starTo: target,
+            cat: "sf", slot: it.slot, item: it, starFrom: st, starTo: target, spare: spare,
             title: it.name + " ★" + st + " → ★" + target + (target < want ? " (최대 " + smax + "★)" : ""),
-            sub: "주스탯 +" + comma(dStat) + (dAtt > 0 ? " · 공격력 +" + comma(dAtt) : "") + " · " + lv + "제",
+            sub: "주스탯 +" + comma(dStat) + (dAtt > 0 ? " · 공격력 +" + comma(dAtt) : "") + " · " + lv + "제 · 파괴 복구비 포함(노작 " + eok(spare) + ")",
             gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
           });
         });
@@ -10441,6 +10625,7 @@
         const wse = isWeaponSlot(it.slot);
         /* 윗잠 목표는 윗잠만끼리 비교한다 (에디는 따로 계산) */
         const cur = parsePot(it.pot || [], it.mainName || "STR");
+        const lv = Number(it.level) || 0;
         const eff = {};
         if (wse) {
           if (/엠블렘/.test(it.slot)) {
@@ -10450,57 +10635,79 @@
             if (three) eff.attPct = Math.max(0, 9 - cur.attPct);
           }
         } else {
-          eff.statPct = Math.max(0, (three ? 30 : 21) - cur.statPct);
+          const twoStat = lv >= 250 ? 23 : 21;
+          const threeStat = lv >= 250 ? 33 : 30;
+          eff.statPct = Math.max(0, (three ? threeStat : twoStat) - cur.statPct);
         }
         return eff;
       }
       function potCandidates(c, idx0, out) {
         c.items.forEach(function (it) {
+          if (isHuntingGear(it)) return;               /* 사냥용(메획·아획) 장비는 스펙업 추천에서 제외 */
           const grade = String(it.grade || "");
           const addGrade = String(it.addGrade || "");
           const lv = it.level;
           if (!/엠블렘|무기|보조무기|모자|상의|하의|망토|장갑|신발|어깨|얼굴|눈|귀고리|반지|펜던트|벨트|심장/.test(it.slot)) return;
+          const wse = isWeaponSlot(it.slot);
+          const emblem = /엠블렘/.test(it.slot);
+          const cur = parsePot(it.pot || [], it.mainName || "STR");
+          const reset = potReset(lv, "레전드리") * 1e4;   /* 레전드리 1회 재설정 메소 */
 
-          /* 윗잠 */
-          if (grade && grade !== "레전드리" && grade !== "레어") {
-            const three = false;
-            const eff = potTargetEff(it, three);
-            const cost = potCostToLegend(lv, grade) + OPT2 * potReset(lv, "레전드리") * 1e4;
+          function addMain(title, eff, cost, three, note) {
             const after = applyEffect(c, eff);
             const idx1 = powerIndex(after);
             const gain = (idx1 / idx0 - 1) * 100;
-            if (gain > 0) {
-              out.push({
-                cat: "pot", slot: it.slot, item: it, three: three, kind: "main",
-                title: it.name + " " + grade + " → 레전드리 2줄",
-                sub: potSubText(it, eff, false),
-                gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
-              });
-            }
+            if (!(gain > 0)) return;
+            out.push({
+              cat: "pot", slot: it.slot, item: it, three: three, kind: "main",
+              title: title,
+              sub: potSubText(it, eff, three) + (note ? " · " + note : ""),
+              gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+            });
+          }
+
+          /* ---- 윗잠: 넥슨 공식 확률표 기준 기대 재설정 횟수 ---- */
+          if (grade && grade !== "레전드리" && grade !== "레어") {
+            const n2 = emblem ? 77 : (wse ? 55 : 42);
+            addMain(it.name + " " + grade + " → 레전드리 2줄" + (emblem ? "(공 21%↑)" : (wse ? "(보공 60%↑)" : "(21%↑)")),
+              potTargetEff(it, false), potCostToLegend(lv, grade) + n2 * reset, false,
+              "등급업 기대 + 평균 " + n2 + "회 재설정");
           } else if (grade === "레전드리") {
-            const lines = potOnlyPot(it);
-            if (lines <= 2) {
-              const three = true;
-              const eff = potTargetEff(it, three);
-              const hasAny = Object.keys(eff).some(function (k) { return eff[k] > 0; });
-              if (!hasAny) return;
-              const cost = OPT3 * potReset(lv, "레전드리") * 1e4;
-              const after = applyEffect(c, eff);
-              const idx1 = powerIndex(after);
-              const gain = (idx1 / idx0 - 1) * 100;
-              if (gain > 0) {
-                out.push({
-                  cat: "pot", slot: it.slot, item: it, three: three, kind: "main",
-                  title: it.name + " 레전드리 2줄 → 3줄",
-                  sub: potSubText(it, eff, true),
-                  gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
-                });
+            if (wse) {
+              const hasThree = emblem ? (cur.attPct >= 27) : (cur.boss >= 60 && cur.attPct >= 9);
+              const hasTwo = emblem ? (cur.attPct >= 18) : ((cur.boss >= 60) || (cur.boss >= 30 && cur.attPct >= 9));
+              if (!hasThree) {
+                if (hasTwo) {
+                  const n3 = emblem ? 600 : 306;
+                  addMain(it.name + " 레전드리 2줄 → 3줄" + (emblem ? "(공 27%↑)" : "(보보공)"),
+                    potTargetEff(it, true), n3 * reset, true, "평균 " + n3 + "회 재설정");
+                } else {
+                  const n2 = emblem ? 77 : 55;
+                  addMain(it.name + " 잠재 재설정 → 2줄" + (emblem ? "(공 21%↑)" : "(보공 60%↑)"),
+                    potTargetEff(it, false), n2 * reset, false, "평균 " + n2 + "회 재설정");
+                }
+              }
+            } else {
+              const twoStat = lv >= 250 ? 23 : 21;
+              const threeStat = lv >= 250 ? 33 : 30;
+              const hasThree = cur.statPct >= threeStat - 3;   /* 27%↑(250제 30%↑) = 3줄 완성 */
+              const hasTwo = cur.statPct >= twoStat - 3;       /* 18%↑(250제 20%↑) = 2줄 */
+              if (!hasThree) {
+                if (hasTwo) {
+                  const n3 = 830;
+                  addMain(it.name + " 레전드리 2줄 → 3줄 (" + threeStat + "%↑)",
+                    potTargetEff(it, true), n3 * reset, true,
+                    "평균 " + n3 + "회 재설정 · 3줄 직작은 완제품과 비교 권장");
+                } else {
+                  const n2 = 42;
+                  addMain(it.name + " 잠재 재설정 → 2줄(" + twoStat + "%↑)",
+                    potTargetEff(it, false), n2 * reset, false, "평균 " + n2 + "회 재설정");
+                }
               }
             }
           }
 
           /* 에디셔널 */
-          const wse = isWeaponSlot(it.slot);
           if (!addGrade || addGrade === "레어") {
             const eff = wse ? { att: 10 } : { statPct: 4 };
             const cost = addGradeUp(lv, "레어", "에픽") + ADD2 * addReset(lv, "에픽") * 1e4;
@@ -10537,13 +10744,13 @@
         if (eff.statPct) parts.push("주스탯 +" + eff.statPct + "%");
         if (eff.boss) parts.push("보공 +" + eff.boss + "%");
         if (eff.attPct) parts.push("공격력 +" + eff.attPct + "%");
-        return parts.join(" · ") + (three ? " (3줄 기준)" : "");
+        return parts.join(" · ") + (three ? " (3줄 목표)" : " (2줄 목표)");
       }
 
       function symCandidates(c, idx0, out) {
         (c.symbols || []).forEach(function (sym) {
           const t = symTable(sym.name);
-          if (!t.table) return;
+          if (!t.table || t.kind === "grand") return;   /* 그랜드 어센틱은 메획·드랍·경험치만 → 전투력 추천에서 제외 */
           const max = t.kind === "aut" ? 11 : 20;
           const lv = Number(sym.level) || 0;
           if (lv >= max) return;
@@ -10565,13 +10772,34 @@
         });
       }
 
+      function symSummary(c) {
+        const syms = c.symbols || [];
+        if (!syms.length) return "심볼 정보가 없어서 심볼 추천은 건너뛰었어요 (닉네임으로 다시 불러오면 반영돼요).";
+        let arcMax = 0, autMax = 0, grand = 0, left = 0;
+        syms.forEach(function (s) {
+          const t = symTable(s.name);
+          const lv = Number(s.level) || 0;
+          if (t.kind === "grand") { grand++; return; }
+          const max = t.kind === "arc" ? 20 : 11;
+          if (lv >= max) { if (t.kind === "arc") arcMax++; else autMax++; }
+          else if (t.table) left++;
+        });
+        const parts = [];
+        if (!left) parts.push("심볼은 모두 최대 레벨이에요 (아케인 만렙 " + arcMax + "종 · 어센틱 만렙 " + autMax + "종)");
+        if (grand) parts.push("그랜드 어센틱 " + grand + "종(탈라하트·기어드락)은 메획·드랍·경험치만 올려서 전투력 추천에서 제외");
+        return parts.join(" · ");
+      }
+
       function buildRank(c) {
         const idx0 = powerIndex(c);
         const out = [];
+        const huntNames = [];
+        (c.items || []).forEach(function (it) { if (isHuntingGear(it)) huntNames.push(it.name || it.slot); });
         sfCandidates(c, idx0, out);
         potCandidates(c, idx0, out);
         symCandidates(c, idx0, out);
         out.sort(function (a, b) { return b.eff - a.eff; });
+        S.rankMeta = { huntingExcluded: huntNames, symNote: symSummary(c) };
         return out;
       }
 
@@ -10666,16 +10894,6 @@
         } else {
           dEl.textContent = "";
         }
-        const er = document.getElementById("spPresetEditRow");
-        if (er && !er.hidden) {
-          er.querySelectorAll("input[data-pno]").forEach(function (inp) {
-            if (document.activeElement !== inp) {
-              inp.value = (S.labels && S.labels[inp.dataset.pno] !== undefined)
-                ? String(S.labels[inp.dataset.pno] || "")
-                : (DEFAULT_PRESET_LABELS[inp.dataset.pno] || "");
-            }
-          });
-        }
       }
 
       function switchPreset(no) {
@@ -10710,10 +10928,52 @@
       }
 
       /* ---------------- 렌더: 랭킹 ---------------- */
+      function renderRankBasis() {
+        const el = document.getElementById("spRankBasis");
+        if (!el) return;
+        const base = S.baseChar;
+        const viewNo = S.viewPreset || (base && base.activePresetNo) || 1;
+        const label = presetLabelOf(viewNo);
+        const bossNo = S.bossPresetNo;
+        const parts = [];
+        let cls = "sp-rank-basis";
+        if (base && base.presets && bossNo) {
+          if (viewNo === bossNo) {
+            const tag = label && label !== "보스 세팅" ? "프리셋 " + bossNo + " · " + esc(label) : "프리셋 " + bossNo;
+            parts.push('🎯 <b>보스 세팅(' + tag + ') 기준으로 스펙업 추천 중</b>');
+            if (base.activePresetNo && base.activePresetNo !== bossNo) {
+              parts.push('인게임 적용중은 프리셋 ' + base.activePresetNo + (presetLabelOf(base.activePresetNo) ? "(" + esc(presetLabelOf(base.activePresetNo)) + ")" : "") + ' — 사냥 세팅 대신 보스 세팅으로 자동 전환했어요');
+            } else {
+              parts.push('인게임 적용중 프리셋 그대로');
+            }
+          } else {
+            cls += " warn";
+            parts.push('⚠️ 지금 보는 프리셋 ' + viewNo + (label ? "(" + esc(label) + ")" : "") + '은 보스 세팅(프리셋 ' + bossNo + ')이 아니에요 — 사냥용 장비(메획·아획)는 추천에서 제외했어요.');
+            parts.push('<button type="button" class="sp-chip sp-basis-go" data-goboss="' + bossNo + '">보스 세팅(프리셋 ' + bossNo + ')으로 보기</button>');
+          }
+        } else if (label) {
+          parts.push('스펙업 추천 기준: 프리셋 ' + viewNo + ' (' + esc(label) + ')');
+        }
+        if (!parts.length) { el.hidden = true; el.innerHTML = ""; el.className = "sp-rank-basis"; return; }
+        el.hidden = false;
+        el.className = cls;
+        el.innerHTML = parts.join(' <span class="sp-basis-sep">·</span> ');
+      }
       function renderRank() {
         const list = document.getElementById("spRankList");
+        const notes = document.getElementById("spRankNotes");
         const c = S.char;
-        if (!c) { list.innerHTML = '<div class="sp-empty">캐릭터를 먼저 불러와 주세요.</div>'; return; }
+        renderRankBasis();
+        if (!c) { list.innerHTML = '<div class="sp-empty">캐릭터를 먼저 불러와 주세요.</div>'; if (notes) notes.innerHTML = ""; return; }
+        const meta = S.rankMeta || {};
+        if (notes) {
+          const nl = [];
+          if (meta.huntingExcluded && meta.huntingExcluded.length) {
+            nl.push('🧺 사냥용 장비 제외: ' + meta.huntingExcluded.map(esc).join(", ") + ' — 메획·아획 잠재라 스타포스·잠재 추천에서 뺐어요');
+          }
+          if (meta.symNote) nl.push('💠 ' + esc(meta.symNote));
+          notes.innerHTML = nl.map(function (x) { return "<div>" + x + "</div>"; }).join("");
+        }
         const rows = S.rank.filter(function (r) { return S.cat === "all" || r.cat === S.cat; });
         document.getElementById("spRankBadge").textContent =
           (S.cat === "all" ? "전체 " : "") + rows.length + "개 · 1억당 최종뎀 순";
@@ -10887,7 +11147,12 @@
         S.baseChar = base;
         S.pdr = Number(base.pdr) || 380;
         base.pdr = S.pdr;
-        S.viewPreset = base.activePresetNo || 1;
+        /* 장비 스탯으로 프리셋 역할 자동판별 (메획·아획 높은 쪽 = 사냥 / 스타포스·부위 많은 쪽 = 보스) */
+        const det = detectPresetRoles(base);
+        S.autoLabels = det.roles || {};
+        S.bossPresetNo = det.bossNo || null;
+        /* 보스 세팅이 판별되면 인게임 적용 프리셋이 사냥 세팅이어도 보스 세팅 기준으로 분석 */
+        S.viewPreset = S.bossPresetNo || base.activePresetNo || 1;
         S.char = normalizeChar(composeView(base, S.viewPreset));
         S.rank = buildRank(S.char);
         S.sim.next = null;
@@ -10923,7 +11188,7 @@
 
       function loadDemo() {
         setChar(makeDemoChar());
-        msg("기본 예시를 불러왔어요 — 프리셋 1(보스 세팅) / 프리셋 2(사냥 세팅) 버튼으로 장비를 바꿔 볼 수 있어요.", "ok");
+        msg("기본 예시를 불러왔어요 — 자동판별로 프리셋 " + (S.bossPresetNo || 1) + "(보스 세팅) 기준 추천 중이고, 프리셋 카드를 눌러 사냥 세팅도 볼 수 있어요.", "ok");
       }
 
       function fillPick() {
@@ -10967,7 +11232,8 @@
           setChar(ch, { save: true });
           const b = S.baseChar || ch;
           msg("불러왔어요 · Lv." + b.level + " " + b.name + " (" + b.cls + ") · 장비 " + b.items.length + "부위" +
-            (b.presets ? " · 장비 프리셋 1·2·3 불러옴 (인게임 적용: 프리셋 " + b.activePresetNo + ")" : " · 장비 프리셋 배열이 응답에 없어서 기본 장비만 표시"), "ok");
+            (b.presets ? " · 장비 프리셋 1·2·3 불러옴 (인게임 적용: 프리셋 " + b.activePresetNo + ")" : " · 장비 프리셋 배열이 응답에 없어서 기본 장비만 표시") +
+            (S.bossPresetNo ? " · 보스 세팅(프리셋 " + S.bossPresetNo + ") 기준으로 스펙업 추천 중" : ""), "ok");
         } catch (e) {
           msg(e && e.message ? e.message : "불러오지 못했어요.", "err");
         } finally {
@@ -11185,18 +11451,42 @@
           this.classList.toggle("on", !er.hidden);
           if (!er.hidden) {
             er.querySelectorAll("input[data-pno]").forEach(function (inp) {
-              inp.value = (S.labels && S.labels[inp.dataset.pno] !== undefined)
-                ? String(S.labels[inp.dataset.pno] || "")
-                : (DEFAULT_PRESET_LABELS[inp.dataset.pno] || "");
+              inp.value = presetLabelOf(inp.dataset.pno) || "";
             });
           }
         });
-        document.getElementById("spPresetEditRow").addEventListener("input", function (e) {
-          const inp = e.target;
-          if (!inp || !inp.dataset || !inp.dataset.pno) return;
-          S.labels[inp.dataset.pno] = inp.value.slice(0, 12);
+        document.getElementById("spPresetSaveBtn").addEventListener("click", function () {
+          const er = document.getElementById("spPresetEditRow");
+          const next = Object.assign({}, S.customLabels);
+          er.querySelectorAll("input[data-pno]").forEach(function (inp) {
+            const k = inp.dataset.pno;
+            const v = String(inp.value || "").trim().slice(0, 12);
+            if (v) next[k] = v; else delete next[k];
+          });
+          S.customLabels = next;
           savePresetLabels();
+          er.hidden = true;
+          document.getElementById("spPresetRenameBtn").classList.remove("on");
+          renderSpec();
+          renderRank();
+          msg("프리셋 이름을 저장했어요. 비운 칸은 장비 기준 자동 이름으로 돌아가요.", "ok");
+        });
+        document.getElementById("spPresetCancelBtn").addEventListener("click", function () {
+          const er = document.getElementById("spPresetEditRow");
+          er.hidden = true;
+          document.getElementById("spPresetRenameBtn").classList.remove("on");
           renderPresetBar();
+        });
+        document.getElementById("spRankBasis").addEventListener("click", function (e) {
+          const btn = e.target && e.target.closest ? e.target.closest("[data-goboss]") : null;
+          if (!btn) return;
+          switchPreset(Number(btn.getAttribute("data-goboss")) || 1);
+        });
+        document.getElementById("spSpareInput").addEventListener("input", function () {
+          const v = Number(this.value);
+          S.spareOverride = isFinite(v) && v > 0 ? v : 0;
+          saveSpareOverride();
+          if (S.char) { S.rank = buildRank(S.char); renderRank(); }
         });
         document.querySelectorAll("#spPdrSeg button").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -11281,6 +11571,9 @@
 
         /* 첫 화면: 저장된 내 캐릭터 → 없으면 기본 예시(보스/사냥 프리셋) */
         loadPresetLabels();
+        loadSpareOverride();
+        const spInp = document.getElementById("spSpareInput");
+        if (spInp && S.spareOverride > 0) spInp.value = String(S.spareOverride);
         const saved = loadSavedChar();
         if (saved && !saved.isSample) {
           msg("저장해 둔 캐릭터로 시작했어요. 장비 프리셋을 바꾸거나 닉네임으로 다시 불러올 수 있어요.");
