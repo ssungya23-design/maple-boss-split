@@ -3330,32 +3330,43 @@
     .sp-foot-note { font-size: 0.72rem; line-height: 1.65; color: var(--muted); margin-top: 14px; }
     .sp-foot-note b { color: var(--text); }
 
-    /* ---- 보스 프리셋 비교 가이드 / 이벤트링 안내 ---- */
-    .sp-guide-tip { font-size: 0.68rem; font-weight: 500; color: var(--muted); }
-    .sp-guide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 860px) { .sp-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .sp-gcard {
+    /* ---- 인게임 장비 프리셋 전환 바 / 이벤트링 안내 ---- */
+    .sp-pbar-wrap { border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; background: var(--surface-2); margin-bottom: 10px; }
+    .sp-pbar-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sp-pbar-lb { font-size: 0.78rem; font-weight: 800; color: var(--text); }
+    .sp-pbar-coord { font-size: 0.69rem; font-weight: 600; color: var(--muted); flex: 1 1 140px; min-width: 0; line-height: 1.4; }
+    .sp-pbar-edit { margin-left: auto; font-size: 0.68rem; padding: 4px 8px; }
+    .sp-pbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 720px) { .sp-pbar { grid-template-columns: 1fr; } }
+    .sp-pcard {
       display: flex; flex-direction: column; gap: 3px; text-align: left; min-width: 0;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 12px; padding: 10px 11px; font-family: inherit; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 10px; padding: 8px 9px; font-family: inherit; cursor: pointer;
     }
-    .sp-gcard:hover { border-color: var(--accent); }
-    .sp-gcard.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
-    .sp-gcard-top { display: flex; align-items: center; gap: 6px; }
-    .sp-grank {
-      display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px;
-      border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 0.62rem; font-weight: 800; flex: 0 0 auto;
-    }
-    .sp-gname { font-size: 0.86rem; font-weight: 800; }
-    .sp-gnow {
-      margin-left: auto; font-size: 0.6rem; font-weight: 800; color: var(--accent);
-      background: var(--surface); border-radius: 999px; padding: 2px 6px; white-space: nowrap;
-    }
-    .sp-gcp { font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .sp-ggear { font-size: 0.69rem; color: var(--muted); line-height: 1.45; }
-    .sp-gpot { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
-    .sp-ggap { margin-top: 3px; font-size: 0.68rem; font-weight: 700; color: var(--accent); line-height: 1.4; }
-    .sp-ggap.now { color: var(--green); }
+    .sp-pcard:hover { border-color: var(--accent); }
+    .sp-pcard.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+    .sp-pcard.active:not(.on) { border-style: dashed; }
+    .sp-pcard-top { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .sp-pno { font-size: 0.82rem; font-weight: 800; }
+    .sp-pbadge { font-size: 0.58rem; font-weight: 800; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 2px 5px; }
+    .sp-pview { font-size: 0.58rem; font-weight: 800; color: var(--accent); background: var(--surface); border-radius: 999px; padding: 2px 5px; }
+    .sp-plabel { font-size: 0.74rem; font-weight: 700; color: var(--accent); }
+    .sp-plabel.empty { color: var(--muted); font-weight: 500; }
+    .sp-pfarm { font-size: 0.7rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .sp-pfarm b { font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--green); }
+    .sp-pmeta { font-size: 0.64rem; color: var(--muted); }
+    .sp-pbar-editrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    @media (max-width: 620px) { .sp-pbar-editrow { grid-template-columns: 1fr; } }
+    .sp-pbar-editrow[hidden] { display: none; }
+    .sp-pbar-editrow label { display: block; font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+    .sp-pbar-editrow input { margin-top: 3px; padding: 6px 8px; font-size: 0.78rem; background: var(--surface); }
+    .sp-pbar-delta { margin-top: 8px; font-size: 0.71rem; line-height: 1.55; color: var(--muted); }
+    .sp-pbar-delta:empty { display: none; }
+    .sp-pbar-delta .ok { color: var(--green); font-weight: 600; }
+    .sp-pbar-delta .sp-pfsum { color: var(--text); }
+    .sp-pbar-delta b { color: var(--text); }
+    .sp-pbar-none { border: 1px dashed var(--border); border-radius: 10px; padding: 9px 11px; margin: 0 0 10px; }
+    .sp-pbar-none[hidden], .sp-pbar-wrap[hidden] { display: none; }
     .sp-item-note { font-size: 0.69rem; color: var(--muted); line-height: 1.5; margin-top: 6px; }
     .sp-item-note:empty { display: none; }
     .sp-ring-replace { border-style: solid !important; border-color: var(--accent) !important; color: var(--accent) !important; }
@@ -4114,7 +4125,7 @@
           <div class="card sp-load">
             <div class="card-title">
               <span>캐릭터 불러오기</span>
-              <span class="badge" id="spLoadedBadge">샘플 · Lv.280</span>
+              <span class="badge" id="spLoadedBadge">기본 예시 · Lv.265</span>
             </div>
             <div class="sp-load-row">
               <input id="spNick" type="search" placeholder="캐릭터 닉네임" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="캐릭터 닉네임" />
@@ -4126,16 +4137,14 @@
               </select>
             </div>
             <div class="sp-presets" id="spPresets">
-              <span class="sp-presets-lb">보스 프리셋</span>
-              <button type="button" class="sp-chip" data-preset="geom">검밑솔</button>
-              <button type="button" class="sp-chip" data-preset="hase">하세돌이</button>
-              <button type="button" class="sp-chip" data-preset="ika">이카돌이</button>
-              <button type="button" class="sp-chip" data-preset="ikh">익흉 2인</button>
+              <span class="sp-presets-lb">기본 예시</span>
+              <button type="button" class="sp-chip" data-preset="demo">기본 예시 불러오기 (보스·사냥 세팅 프리셋)</button>
             </div>
             <div class="sp-msg" id="spLoadMsg"></div>
             <p class="sp-note">
+              닉네임으로 내 캐릭터를 불러오면 <b>인게임 장비 프리셋 1·2·3</b>을 그대로 가져와요.<br />
               넥슨 API 호출은 <b>브라우저에서 열었을 때만</b> 됩니다(앱 화면은 외부 통신이 막혀 있어요).
-              키는 <b>🔑 넥슨 API 연동</b> 탭에 저장된 것을 그대로 쓰고, 샘플은 키 없이 바로 됩니다.
+              키는 <b>🔑 넥슨 API 연동</b> 탭에 저장된 것을 그대로 쓰고, 기본 예시는 키 없이 바로 됩니다.
             </p>
           </div>
 
@@ -4150,22 +4159,30 @@
                 </span>
               </span>
             </div>
+            <!-- 인게임 장비 프리셋 1·2·3 전환 바 -->
+            <div class="sp-pbar-wrap" id="spPresetBarWrap" hidden>
+              <div class="sp-pbar-head">
+                <span class="sp-pbar-lb">🎽 장비 프리셋 전환</span>
+                <span class="sp-pbar-coord" id="spPresetCoord"></span>
+                <button type="button" class="sp-chip sp-pbar-edit" id="spPresetRenameBtn">✏️ 이름 바꾸기</button>
+              </div>
+              <div class="sp-pbar" id="spPresetBar"></div>
+              <div class="sp-pbar-editrow" id="spPresetEditRow" hidden>
+                <label>프리셋 1 이름 <input data-pno="1" type="text" maxlength="12" placeholder="예: 보스 세팅" /></label>
+                <label>프리셋 2 이름 <input data-pno="2" type="text" maxlength="12" placeholder="예: 사냥 세팅" /></label>
+                <label>프리셋 3 이름 <input data-pno="3" type="text" maxlength="12" placeholder="이름 (선택)" /></label>
+              </div>
+              <div class="sp-pbar-delta" id="spPresetDelta"></div>
+            </div>
+            <p class="sp-note sp-pbar-none" id="spPresetNone" hidden>
+              이 캐릭터는 아직 장비 프리셋 정보가 없어요. <b>닉네임으로 다시 불러오기</b>를 하면 인게임 장비 프리셋 1·2·3을 가져와 바로 전환할 수 있어요.
+            </p>
             <div class="sp-spec" id="spSpec"></div>
             <details class="sp-edit" id="spEdit">
               <summary>✏️ 스탯 직접 수정 (인게임 수치와 다르면 여기서 맞춰 주세요)</summary>
               <div class="sp-edit-grid" id="spEditGrid"></div>
             </details>
             <div class="sp-msg" id="spHexaMsg"></div>
-          </div>
-
-          <!-- 보스 프리셋 비교 가이드 -->
-          <div class="card sp-guide-card" style="margin-top:14px;">
-            <div class="card-title">
-              <span>🎯 보스 프리셋 비교 가이드 <span class="sp-item-sub" id="spGuideNow"></span></span>
-              <span class="sp-title-right sp-guide-tip">주간 결정 탭과 같은 4단계 기준</span>
-            </div>
-            <div class="sp-guide" id="spGuide"></div>
-            <p class="sp-note" id="spGuideNote"></p>
           </div>
 
           <!-- 자동 가성비 랭킹 -->
@@ -9796,7 +9813,7 @@
       const MAIN_NAME = { str: "STR", dex: "DEX", int: "INT", luk: "LUK" };
 
       function parsePot(texts, mainName) {
-        const out = { statPct: 0, attPct: 0, boss: 0, dmg: 0, crit: 0, ied: 0, statFlat: 0, attFlat: 0, useful: 0, lines: [] };
+        const out = { statPct: 0, attPct: 0, boss: 0, dmg: 0, crit: 0, ied: 0, statFlat: 0, attFlat: 0, meso: 0, drop: 0, useful: 0, lines: [] };
         (texts || []).forEach(function (t) {
           if (!t) return;
           const s = String(t).trim();
@@ -9807,6 +9824,9 @@
           const v = Math.abs(parseFloat(m[1])) || 0;
           const isPct = !!m[2];
           out.lines.push(s);
+          /* 메획·아획 문구는 '스탯 공격력으로 …'처럼 공격력 단어가 들어가도 공격력%로 세면 안 됨 */
+          if (/메소획득량|메획/.test(plain)) { out.meso += v; return; }
+          if (/아이템드롭률|드롭률|아획/.test(plain)) { out.drop += v; return; }
           if (/올스탯/.test(plain)) {
             if (isPct) { out.statPct += v; out.useful++; }
             else { out.statFlat += v; out.useful++; }
@@ -9884,9 +9904,11 @@
         const p = parsePot((it.pot || []).concat(it.add || []), mainName);
         return {
           stat: (Number(it.stat) || 0) + p.statFlat,
+          sub: Number(it.sub) || 0,
           att: (Number(it.att) || 0) + p.attFlat,
           statPct: p.statPct, attPct: p.attPct,
           boss: p.boss, dmg: p.dmg, crit: p.crit, ied: p.ied,
+          meso: p.meso, drop: p.drop,
           useful: p.useful
         };
       }
@@ -9968,22 +9990,7 @@
         return s;
       }
 
-      /* ---------------- 보스 프리셋 (주간 결정 탭과 동일한 4단계) ---------------- */
-      const BOSS_PRESET_META = [
-        { key: "geom", name: "검밑솔", level: 265, cp: 35000000, cpText: "3,500만",
-          gear: "17성 앱솔·보장 + 이벤트링 1~2개", pot: "에픽~유니크",
-          hint: "하드 진힐라 포함 12개 · 전부 1인" },
-        { key: "hase", name: "하세돌이", level: 275, cp: 120000000, cpText: "1.2억",
-          gear: "17~18성 아케인/앱솔 + 이벤트링 1개", pot: "레전 2줄",
-          hint: "하드 세렌 포함 12개 · 전부 1인" },
-        { key: "ika", name: "이카돌이", level: 280, cp: 320000000, cpText: "3.2억",
-          gear: "18성 아케인/여명/칠흑", pot: "레전 2~3줄",
-          hint: "이지 카링부터 비싼 순 12개 · 전부 1인" },
-        { key: "ikh", name: "익흉 2인", level: 285, cp: 650000000, cpText: "6.5억+",
-          gear: "22성 해방 제네무기/에테르넬/칠흑", pot: "쌍레",
-          hint: "노멀 흉성·익스트림 스우 2인 + 비싼 10개 · 29억 8,990만" }
-      ];
-
+      /* ---------------- 샘플 장비 줄 (기본 예시용 · 새 템 프리셋 공용) ---------------- */
       function presetPotLines(slot, main, grade, isWse, lines) {
         const g = grade || "에픽";
         const two = lines === 2;
@@ -10032,8 +10039,9 @@
         return out;
       }
 
-      /* [slot, name, level, star, grade, addGrade, stat, att, (legend lines)] */
-      const P_GEOM = [
+      /* ---------------- 기본 예시 캐릭터 (인게임 장비 프리셋 1·2·3 구조 그대로) ---------------- */
+      /* [slot, name, level, star, grade, addGrade, stat, att] */
+      const DEMO_ROWS = [
         ["무기", "앱솔랩스 세이버", 150, 17, "유니크", "에픽", 185, 400],
         ["보조무기", "프라임마스터", 160, 0, "유니크", "에픽", 55, 105],
         ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "유니크", "레어", 0, 55],
@@ -10055,106 +10063,64 @@
         ["펜던트", "카오스 혼테일의 목걸이", 160, 17, "유니크", "레어", 165, 65],
         ["기계 심장", "오리진 하트", 160, 8, "유니크", "레어", 140, 110]
       ];
-      const P_HASE = [
-        ["무기", "아케인셰이드 세이버", 160, 17, "레전드리", "에픽", 235, 500, 2],
-        ["보조무기", "프라임마스터", 160, 0, "레전드리", "에픽", 90, 125, 2],
-        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "유니크", "에픽", 0, 60],
-        ["모자", "아케인셰이드 모자", 160, 18, "레전드리", "에픽", 215, 92, 2],
-        ["상의", "아케인셰이드 슈트", 160, 18, "레전드리", "에픽", 220, 94, 2],
-        ["하의", "아케인셰이드 팬츠", 160, 17, "유니크", "에픽", 210, 90],
-        ["망토", "아케인셰이드 케이프", 160, 17, "유니크", "에픽", 205, 88],
-        ["장갑", "아케인셰이드 장갑", 160, 17, "레전드리", "에픽", 200, 86, 2],
-        ["신발", "아케인셰이드 슈즈", 160, 17, "유니크", "에픽", 205, 88],
-        ["어깨장식", "아케인셰이드 숄더", 160, 17, "유니크", "에픽", 190, 82],
-        ["벨트", "골든 클로버 벨트", 150, 17, "유니크", "에픽", 170, 68],
-        ["얼굴장식", "카오스 핑크빛 성배", 160, 17, "유니크", "에픽", 180, 72],
-        ["눈장식", "파풀라투스의 마킹", 160, 17, "유니크", "에픽", 175, 70],
-        ["귀고리", "카오스 혼테일의 귀걸이", 160, 17, "유니크", "에픽", 180, 72],
-        ["반지1", "가디언 엔젤 링", 160, 17, "레전드리", "에픽", 175, 70, 2],
-        ["반지2", "테네브리스 원정대 반지", 160, 0, "유니크", "에픽", 130, 50],
-        ["반지3", "카오스 혼테일의 반지", 160, 17, "유니크", "에픽", 165, 66],
-        ["펜던트", "카오스 혼테일의 목걸이", 160, 17, "유니크", "에픽", 180, 72],
-        ["기계 심장", "오리진 하트", 160, 8, "유니크", "에픽", 150, 120]
-      ];
-      const P_IKA = [
-        ["무기", "아케인셰이드 세이버", 160, 18, "레전드리", "에픽", 245, 515],
-        ["보조무기", "프라임마스터", 160, 0, "레전드리", "에픽", 100, 130, 2],
-        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "레전드리", "에픽", 0, 62, 2],
-        ["모자", "아케인셰이드 모자", 160, 18, "레전드리", "에픽", 220, 94, 2],
-        ["상의", "아케인셰이드 슈트", 160, 18, "레전드리", "에픽", 228, 96],
-        ["하의", "아케인셰이드 팬츠", 160, 18, "레전드리", "에픽", 228, 96, 2],
-        ["망토", "아케인셰이드 케이프", 160, 18, "레전드리", "에픽", 215, 90, 2],
-        ["장갑", "아케인셰이드 장갑", 160, 18, "레전드리", "에픽", 210, 88],
-        ["신발", "아케인셰이드 슈즈", 160, 18, "레전드리", "에픽", 215, 90, 2],
-        ["어깨장식", "아케인셰이드 숄더", 160, 18, "레전드리", "에픽", 200, 86, 2],
-        ["벨트", "몽환의 벨트", 200, 18, "레전드리", "에픽", 200, 88, 2],
-        ["얼굴장식", "거대한 공포", 200, 18, "레전드리", "에픽", 195, 86, 2],
-        ["눈장식", "마도서", 200, 18, "레전드리", "에픽", 190, 84, 2],
-        ["귀고리", "커맨더 포스 이어링", 160, 18, "레전드리", "에픽", 200, 88, 2],
-        ["반지1", "가디언 엔젤 링", 160, 18, "레전드리", "에픽", 190, 84, 2],
-        ["반지2", "테네브리스 원정대 반지", 160, 0, "레전드리", "에픽", 145, 56, 2],
-        ["반지3", "카오스 혼테일의 반지", 160, 18, "레전드리", "에픽", 180, 80, 2],
-        ["펜던트", "고통의 근원", 160, 18, "레전드리", "에픽", 205, 90, 2],
-        ["기계 심장", "오리진 하트", 160, 8, "레전드리", "에픽", 160, 150, 2]
-      ];
-      const P_IKH = [
-        ["무기", "제네시스 투핸드소드", 200, 22, "레전드리", "레전드리", 280, 640],
-        ["보조무기", "프라임마스터", 160, 0, "레전드리", "레전드리", 120, 150],
-        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "레전드리", "레전드리", 0, 65],
-        ["모자", "에테르넬 모자", 200, 22, "레전드리", "레전드리", 260, 120, 2],
-        ["상의", "에테르넬 슈트", 200, 22, "레전드리", "레전드리", 265, 122],
-        ["하의", "에테르넬 팬츠", 200, 22, "레전드리", "레전드리", 265, 122, 2],
-        ["망토", "아케인셰이드 케이프", 160, 22, "레전드리", "레전드리", 250, 110, 2],
-        ["장갑", "아케인셰이드 장갑", 160, 22, "레전드리", "레전드리", 235, 105],
-        ["신발", "에테르넬 슈즈", 200, 22, "레전드리", "레전드리", 258, 118, 2],
-        ["어깨장식", "에테르넬 숄더", 200, 22, "레전드리", "레전드리", 240, 112, 2],
-        ["벨트", "몽환의 벨트", 200, 22, "레전드리", "레전드리", 230, 105, 2],
-        ["얼굴장식", "거대한 공포", 200, 22, "레전드리", "레전드리", 205, 98, 2],
-        ["눈장식", "마도서", 200, 22, "레전드리", "레전드리", 200, 96, 2],
-        ["귀고리", "커맨더 포스 이어링", 160, 22, "레전드리", "레전드리", 205, 98, 2],
-        ["반지1", "가디언 엔젤 링", 160, 22, "레전드리", "레전드리", 195, 94, 2],
-        ["반지2", "마이스터 링", 140, 22, "레전드리", "레전드리", 190, 92, 2],
-        ["반지3", "카오스 혼테일의 반지", 160, 22, "레전드리", "레전드리", 185, 90, 2],
-        ["펜던트", "고통의 근원", 160, 22, "레전드리", "레전드리", 215, 102, 2],
-        ["기계 심장", "오리진 하트", 160, 8, "레전드리", "레전드리", 175, 170, 2]
-      ];
-
-      const PRESETS = {};
-      (function () {
-        const rows = { geom: P_GEOM, hase: P_HASE, ika: P_IKA, ikh: P_IKH };
-        const stats = {
-          geom: { level: 265, stat: 18500, sub: 1900, att: 1180, dmg: 35, boss: 240, critDmg: 42, ied: 90.2, cp: 35000000,
-            symbols: presetSymbols([16, 15, 14, 13, 12, 10], [6, 5, 4, 3, 2, 0]), hexa: "헥사 스탯 코어 4개 · Lv.6" },
-          hase: { level: 275, stat: 30500, sub: 3000, att: 1950, dmg: 48, boss: 305, critDmg: 50, ied: 93.1, cp: 120000000,
-            symbols: presetSymbols([20, 20, 18, 18, 16, 16], [8, 7, 6, 5, 4, 0]), hexa: "헥사 스탯 코어 6개 · Lv.10" },
-          ika: { level: 280, stat: 45200, sub: 4300, att: 2860, dmg: 58, boss: 322, critDmg: 55, ied: 93.4, cp: 320000000,
-            symbols: presetSymbols([20, 20, 20, 20, 20, 20], [10, 9, 8, 7, 6, 4]), hexa: "헥사 스탯 코어 6개 · Lv.14" },
-          ikh: { level: 285, stat: 54000, sub: 4900, att: 3350, dmg: 68, boss: 405, critDmg: 62, ied: 95.6, cp: 650000000,
-            symbols: presetSymbols([20, 20, 20, 20, 20, 20], [11, 11, 10, 10, 9, 8]), hexa: "헥사 스탯 코어 6개 · Lv.20" }
+      function makeDemoChar() {
+        const bossItems = buildPresetItems(DEMO_ROWS, "STR");
+        const huntItems = JSON.parse(JSON.stringify(bossItems));
+        /* 사냥 세팅: 얼굴·눈·귀고리·반지1을 메획·아획 잠재로 교체 (메획 +100% · 아획 +120%) */
+        const farmPot = {
+          "얼굴장식": ["아이템 드롭률 +20%", "아이템 드롭률 +20%", "아이템 드롭률 +20%"],
+          "눈장식": ["아이템 드롭률 +20%", "아이템 드롭률 +20%", "아이템 드롭률 +20%"],
+          "귀고리": ["스탯 공격력으로 획득하는 메소 획득량 +20%", "스탯 공격력으로 획득하는 메소 획득량 +20%", "스탯 공격력으로 획득하는 메소 획득량 +20%"],
+          "반지1": ["스탯 공격력으로 획득하는 메소 획득량 +20%", "스탯 공격력으로 획득하는 메소 획득량 +20%", "최대 HP +4%"]
         };
-        BOSS_PRESET_META.forEach(function (m) {
-          const st = stats[m.key];
-          PRESETS[m.key] = {
-            id: m.key, label: m.name + " · " + m.gear, name: m.name, isSample: true, isBossPreset: true,
-            level: st.level, cls: "아델", mainKey: "str", mainName: "STR", subName: "DEX",
-            stat: st.stat, sub: st.sub, att: st.att, dmg: st.dmg, boss: st.boss, critDmg: st.critDmg, ied: st.ied,
-            cp: st.cp, pdr: 380,
-            items: buildPresetItems(rows[m.key], "STR"),
-            symbols: st.symbols, hexa: st.hexa
-          };
+        huntItems.forEach(function (it) {
+          if (farmPot[it.slot]) {
+            it.pot = farmPot[it.slot].slice();
+            it.grade = "레전드리";
+          }
         });
-      })();
+        const thirdItems = JSON.parse(JSON.stringify(bossItems));
+        return {
+          id: "demo", isSample: true, name: "기본 예시", level: 265, cls: "아델",
+          mainKey: "str", mainName: "STR", subName: "DEX",
+          stat: 18500, sub: 1900, att: 1180, dmg: 35, boss: 240, critDmg: 42, ied: 90.2,
+          cp: 35000000, pdr: 380,
+          items: bossItems,
+          presets: { 1: bossItems, 2: huntItems, 3: thirdItems },
+          activePresetNo: 1,
+          symbols: presetSymbols([16, 15, 14, 13, 12, 10], [6, 5, 4, 3, 2, 0]),
+          hexa: "헥사 스탯 코어 4개 · Lv.6"
+        };
+      }
 
       /* ---------------- 상태 ---------------- */
+      /* ---------------- 상태 ---------------- */
+      const DEFAULT_PRESET_LABELS = { "1": "보스 세팅", "2": "사냥 세팅", "3": "" };
       const S = {
         char: null,
+        baseChar: null,
+        viewPreset: 1,
+        labels: Object.assign({}, DEFAULT_PRESET_LABELS),
         pdr: 380,
         cat: "all",
-        presetKey: null,
         rank: [],
         sim: { slot: "무기", cur: null, next: null, price: "", warn: "" }
       };
 
+      function normalizeItem(it, c) {
+        if (!it) return it;
+        it.mainName = c.mainName;
+        it.level = Number(it.level) || guessItemLevel(it.name, it.slot);
+        it.star = Number(it.star) || 0;
+        it.pot = Array.isArray(it.pot) ? it.pot : [];
+        it.add = Array.isArray(it.add) ? it.add : [];
+        it.sub = Number(it.sub) || 0;
+        it.starMax = starMaxOf(it);
+        it.noStarforce = it.starMax <= 0;
+        if (it.starMax > 0 && it.star > it.starMax) it.star = it.starMax;
+        if (it.noStarforce) it.star = 0;
+        return it;
+      }
       function normalizeChar(ch) {
         const c = Object.assign({}, ch);
         c.stat = Number(c.stat) || 0;
@@ -10166,19 +10132,24 @@
         c.ied = Number(c.ied) || 0;
         c.pdr = Number(c.pdr) || 380;
         c.mainName = c.mainName || MAIN_NAME[c.mainKey] || "STR";
+        c.subName = c.subName || "";
         c.items = Array.isArray(c.items) ? c.items : [];
+        c.items.forEach(function (it) { normalizeItem(it, c); });
         c.symbols = Array.isArray(c.symbols) ? c.symbols : [];
-        c.items.forEach(function (it) {
-          it.mainName = c.mainName;
-          it.level = Number(it.level) || guessItemLevel(it.name, it.slot);
-          it.star = Number(it.star) || 0;
-          it.pot = it.pot || [];
-          it.add = it.add || [];
-          it.starMax = starMaxOf(it);
-          it.noStarforce = it.starMax <= 0;
-          if (it.starMax > 0 && it.star > it.starMax) it.star = it.starMax;
-          if (it.noStarforce) it.star = 0;
-        });
+        c.activePresetNo = clamp(parseInt(c.activePresetNo, 10) || 1, 1, 3);
+        if (c.presets && typeof c.presets === "object") {
+          const ps = {};
+          [1, 2, 3].forEach(function (n) {
+            const src = Array.isArray(c.presets[n]) ? c.presets[n] : (Array.isArray(c.presets[String(n)]) ? c.presets[String(n)] : []);
+            src.forEach(function (it) { normalizeItem(it, c); });
+            ps[n] = src;
+          });
+          c.presets = ps;
+          /* 기본 캐릭터(items 가 비어 있음)일 때만 프리셋 장비로 채움. 빈 프리셋을 보는 중(_viewPreset)이면 그대로 비움 */
+          if ((!Array.isArray(c.items) || (c.items.length === 0 && c._viewPreset === undefined)) && ps[c.activePresetNo]) c.items = ps[c.activePresetNo];
+        } else {
+          c.presets = null;
+        }
         const sp = itemSum(c.items, "statPct");
         const ap = itemSum(c.items, "attPct");
         c.statPct = sp;
@@ -10191,7 +10162,103 @@
         return s;
       }
 
-      /* ---------------- API 응답 → 캐릭터 ---------------- */
+      /* ---------------- 인게임 장비 프리셋 1·2·3 ---------------- */
+      function loadPresetLabels() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SP_NS + "preset_labels"));
+          S.labels = Object.assign({}, DEFAULT_PRESET_LABELS, (raw && typeof raw === "object") ? raw : {});
+        } catch (e) { S.labels = Object.assign({}, DEFAULT_PRESET_LABELS); }
+      }
+      function savePresetLabels() {
+        try { localStorage.setItem(SP_NS + "preset_labels", JSON.stringify(S.labels)); } catch (e) { }
+      }
+      function presetLabelOf(no) {
+        const k = String(no);
+        if (S.labels && Object.prototype.hasOwnProperty.call(S.labels, k)) return String(S.labels[k] || "");
+        return DEFAULT_PRESET_LABELS[k] || "";
+      }
+      function aggItems(items) {
+        const a = { stat: 0, sub: 0, att: 0, statPct: 0, attPct: 0, boss: 0, dmg: 0, crit: 0, iedRest: 1, meso: 0, drop: 0, count: 0, stars: 0 };
+        (items || []).forEach(function (it) {
+          if (!it) return;
+          const e = itemEff(it);
+          a.count++;
+          a.stars += Number(it.star) || 0;
+          a.stat += e.stat; a.sub += e.sub; a.att += e.att;
+          a.statPct += e.statPct; a.attPct += e.attPct;
+          a.boss += e.boss; a.dmg += e.dmg; a.crit += e.crit;
+          if (e.ied > 0) a.iedRest *= (1 - clamp(e.ied / 100, 0, 0.999));
+          a.meso += e.meso || 0; a.drop += e.drop || 0;
+        });
+        a.ied = 1 - a.iedRest;
+        return a;
+      }
+      function presetAgg(no) {
+        const base = S.baseChar;
+        if (!base || !base.presets) return null;
+        return aggItems(base.presets[no] || []);
+      }
+      /* 인게임 적용 프리셋(activePresetNo)의 /character/stat 값을 기준으로, 다른 프리셋 장비와의 차이를 스탯에 반영 */
+      function composeView(base, no) {
+        const c = Object.assign({}, base);
+        c.items = Array.isArray(base.items) ? base.items : [];
+        c.symbols = base.symbols || [];
+        c.presets = base.presets || null;
+        const activeNo = base.activePresetNo || 1;
+        c.activePresetNo = activeNo;
+        c._viewPreset = no;
+        c._delta = null;
+        const targetItems = (base.presets && base.presets[no]) ? base.presets[no] : null;
+        if (!base.presets || no === activeNo) {
+          if (no === activeNo && targetItems && targetItems.length) c.items = targetItems;
+          c.viewIsActive = (no === activeNo) || !base.presets;
+          c.cpApprox = false;
+          c._farm = aggItems(c.items);
+          c._baseFarm = c._farm;
+          return c;
+        }
+        if (!targetItems) {
+          c.viewIsActive = false;
+          c._farm = aggItems(c.items);
+          c._baseFarm = c._farm;
+          return c;
+        }
+        const oldA = aggItems(c.items);
+        const newA = aggItems(targetItems);
+        const oldPct = oldA.statPct, oldAttPct = oldA.attPct;
+        const baseStatNoEquip = (Number(c.stat) || 0) * 100 / (100 + oldPct);
+        const baseSubNoEquip = (Number(c.sub) || 0) * 100 / (100 + oldPct);
+        const baseAttNoEquip = (Number(c.att) || 0) * 100 / (100 + oldAttPct);
+        const next = Object.assign({}, c);
+        next.items = targetItems;
+        next.statPct = newA.statPct;
+        next.attPct = newA.attPct;
+        next.stat = Math.max(0, c.stat + (newA.stat - oldA.stat) * (1 + oldPct / 100) + baseStatNoEquip * (newA.statPct - oldA.statPct) / 100);
+        next.sub = Math.max(0, c.sub + (newA.sub - oldA.sub) * (1 + oldPct / 100) + baseSubNoEquip * (newA.statPct - oldA.statPct) / 100);
+        next.att = Math.max(0, c.att + (newA.att - oldA.att) * (1 + oldAttPct / 100) + baseAttNoEquip * (newA.attPct - oldA.attPct) / 100);
+        next.boss = Math.max(0, c.boss + (newA.boss - oldA.boss));
+        next.dmg = Math.max(0, c.dmg + (newA.dmg - oldA.dmg));
+        next.critDmg = Math.max(0, c.critDmg + (newA.crit - oldA.crit));
+        const totalIed = clamp((Number(c.ied) || 0) / 100, 0, 0.999);
+        const oldEff = clamp(oldA.ied, 0, 0.999);
+        const other = 1 - (1 - totalIed) / Math.max(1e-6, 1 - oldEff);
+        const newEff = clamp(newA.ied, 0, 0.999);
+        next.ied = Math.min(99.9, (1 - (1 - newEff) * (1 - clamp(other, 0, 0.999))) * 100);
+        const idxOld = powerIndex(c), idxNew = powerIndex(next);
+        next.cp = (c.cp && isFinite(c.cp) && c.cp > 0) ? c.cp * (idxNew / Math.max(1, idxOld)) : 0;
+        next.cpApprox = true;
+        next.viewIsActive = false;
+        next._farm = newA;
+        next._baseFarm = oldA;
+        next._delta = {
+          stat: next.stat - c.stat, sub: next.sub - c.sub, att: next.att - c.att,
+          boss: next.boss - c.boss, dmg: next.dmg - c.dmg, critDmg: next.critDmg - c.critDmg,
+          ied: next.ied - c.ied, meso: newA.meso - oldA.meso, drop: newA.drop - oldA.drop
+        };
+        return next;
+      }
+
+      /* ---------------- API 응답 → 캐릭터 ---------------- */      /* ---------------- API 응답 → 캐릭터 ---------------- */
       function statMap(finalStat) {
         const o = {};
         (finalStat || []).forEach(function (e) {
@@ -10214,10 +10281,12 @@
         });
         return o;
       }
-      function itemsFromApi(equip, mainName) {
+      function itemsFromApi(list, mainName, subName) {
         const out = [];
+        const arr = Array.isArray(list) ? list : ((list && list.item_equipment) || []);
         const key = (mainName || "STR").toLowerCase();
-        ((equip && equip.item_equipment) || []).forEach(function (e) {
+        const subKey = (subName || "").toLowerCase();
+        arr.forEach(function (e) {
           if (!e) return;
           const slot = String(e.item_equipment_slot || "").trim();
           if (!slot) return;
@@ -10230,6 +10299,7 @@
             star: Number(e.starforce) || 0,
             specialRing: Number(e.special_ring_level) || 0,
             stat: num(tot[key]),
+            sub: subKey ? num(tot[subKey]) : 0,
             att: Math.max(num(tot.attack_power), num(tot.magic_power)),
             pot: [e.potential_option_1, e.potential_option_2, e.potential_option_3],
             add: [e.additional_potential_option_1, e.additional_potential_option_2, e.additional_potential_option_3],
@@ -10271,7 +10341,25 @@
         const isDemon = /데몬어벤져/.test(cls);
         const mainKey = isDemon ? "hp" : cand[0].key;
         const mainName = isDemon ? "HP" : cand[0].name;
-        const items = itemsFromApi(equipRes, mainName);
+        const subName = isDemon ? "" : (cand[1] ? cand[1].name : "");
+        const activeNo = clamp(parseInt(equipRes && equipRes.preset_no, 10) || 1, 1, 3);
+        const fallbackItems = itemsFromApi(equipRes && equipRes.item_equipment, mainName, subName);
+        /* 장비 프리셋 1·2·3 (preset_no = 지금 인게임에서 적용 중인 프리셋) */
+        const rawArrays = { 1: null, 2: null, 3: null };
+        let hasPresetArrays = false;
+        [1, 2, 3].forEach(function (n) {
+          const arr = equipRes && equipRes["item_equipment_preset_" + n];
+          if (Array.isArray(arr) && arr.length) { rawArrays[n] = arr; hasPresetArrays = true; }
+        });
+        let presets = null;
+        if (hasPresetArrays) {
+          presets = {};
+          [1, 2, 3].forEach(function (n) {
+            const arr = rawArrays[n] || (n === activeNo ? (equipRes && equipRes.item_equipment) : null) || [];
+            presets[n] = itemsFromApi(arr, mainName, subName);
+          });
+        }
+        const items = (presets && presets[activeNo] && presets[activeNo].length) ? presets[activeNo] : fallbackItems;
         let hexa = "";
         try {
           const cores = ((hexaRes && hexaRes.character_hexamatrix_stat) || {}).stat_core || [];
@@ -10288,6 +10376,9 @@
           cls: cls,
           mainKey: mainKey,
           mainName: mainName,
+          subName: subName,
+          activePresetNo: activeNo,
+          presets: presets,
           stat: isDemon ? (st.hp || 0) : (cand[0].v || 0),
           sub: isDemon ? 0 : (cand[1] ? cand[1].v : 0),
           att: Math.max(st.att || 0, st.mag || 0),
@@ -10496,16 +10587,20 @@
         const el = document.getElementById("spSpec");
         el.innerHTML =
           box("", "레벨 · 직업", "Lv." + c.level, c.cls || "") +
-          box("sp-cp", "전투력", cpStr(cp), c.cp ? "인게임 값" : "추정치") +
+          box("sp-cp", "전투력", cpStr(cp), c.cpApprox ? "프리셋 변환 추정치" : (c.cp ? "인게임 값" : "추정치")) +
           box("sp-hl", "주스탯 " + (c.mainName || "STR"), comma(c.stat), (c.statPct ? "잠재 " + Math.round(c.statPct) + "% 포함" : "")) +
           box("", "부스탯", comma(c.sub), "") +
           box("", "공격력", comma(c.att), (c.attPct ? "잠재 " + Math.round(c.attPct) + "% 포함" : "")) +
           box("", "보스 데미지", Math.round(c.boss) + "%", "데미지 " + Math.round(c.dmg) + "%") +
           box("", "크리티컬 데미지", Math.round(c.critDmg) + "%", "기본 35% + 보너스") +
           box("", "방무", (Math.round(c.ied * 10) / 10) + "%", "보스 방어율 " + S.pdr + "%");
-        document.getElementById("spSpecWho").textContent = c.isSample ? "(샘플 데이터)" : (c.name ? "(" + c.name + ")" : "");
+        const vpno = c._viewPreset || c.activePresetNo || 1;
+        const vplabel = presetLabelOf(vpno);
+        const whoParts = [c.isSample ? "기본 예시" : (c.name || "내 캐릭터")];
+        if (c.presets) whoParts.push("프리셋 " + vpno + (vplabel ? " " + vplabel : "") + (c.viewIsActive ? " · 인게임 적용중" : " · 전환해서 보는 중"));
+        document.getElementById("spSpecWho").textContent = "(" + whoParts.join(" · ") + ")";
         document.getElementById("spLoadedBadge").textContent =
-          (c.isSample ? "샘플 · " : "") + "Lv." + c.level + (c.name ? " · " + c.name : "");
+          (c.isSample ? "기본 예시 · " : "") + "Lv." + c.level + (c.isSample ? "" : (c.name ? " · " + c.name : ""));
         const hm = document.getElementById("spHexaMsg");
         hm.textContent = c.hexa ? "⚙️ " + c.hexa : "";
         hm.className = "sp-msg ok";
@@ -10514,60 +10609,87 @@
           b.classList.toggle("active", Number(b.dataset.pdr) === S.pdr);
         });
         renderEdit();
+        renderPresetBar();
       }
 
-      function syncPresetUI() {
-        document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) {
-          b.classList.toggle("on", b.dataset.preset === S.presetKey);
-        });
-      }
-      function presetKeyForChar() {
-        if (S.presetKey && PRESETS[S.presetKey]) return S.presetKey;
-        const cp = S.char ? cpOf(S.char) : 0;
-        let best = BOSS_PRESET_META[0].key, bd = Infinity;
-        BOSS_PRESET_META.forEach(function (m) {
-          const d = Math.abs(Math.log(Math.max(1, cp) / m.cp));
-          if (d < bd) { bd = d; best = m.key; }
-        });
-        return best;
-      }
-      function renderGuide() {
-        const el = document.getElementById("spGuide");
-        if (!el || !S.char) return;
-        const cp = cpOf(S.char);
-        const activeKey = presetKeyForChar();
-        const activeMeta = BOSS_PRESET_META.filter(function (m) { return m.key === activeKey; })[0] || BOSS_PRESET_META[0];
-        document.getElementById("spGuideNow").textContent =
-          (S.presetKey && PRESETS[S.presetKey]) ? "현재 " + PRESETS[S.presetKey].name + " 프리셋"
-            : "현재 전투력 기준 가까운 단계 · " + activeMeta.name;
-        el.innerHTML = BOSS_PRESET_META.map(function (m, i) {
-          const ratio = m.cp / Math.max(1, cp);
-          let gap;
-          if (m.key === activeKey) gap = "현재 단계";
-          else if (ratio > 1) gap = "내 스펙 ×" + (Math.round(ratio * 10) / 10) + " · 최종뎀 약 +" + Math.round((ratio - 1) * 100) + "%";
-          else gap = "내 스펙 ×" + (Math.round(ratio * 100) / 100) + " (하위 단계)";
-          return '<button type="button" class="sp-gcard' + (m.key === activeKey ? " on" : "") + '" data-gpreset="' + m.key + '">' +
-            '<div class="sp-gcard-top"><span class="sp-grank">' + (i + 1) + '</span><span class="sp-gname">' + esc(m.name) + '</span>' +
-            (m.key === activeKey ? '<span class="sp-gnow">현재</span>' : '') + '</div>' +
-            '<div class="sp-gcp">Lv.' + m.level + ' · 전투력 ' + esc(m.cpText) + '</div>' +
-            '<div class="sp-ggear">' + esc(m.gear) + '</div>' +
-            '<div class="sp-gpot">' + esc(m.pot) + '</div>' +
-            '<div class="sp-ggap' + (m.key === activeKey ? " now" : "") + '">' + esc(gap) + '</div>' +
+      function renderPresetBar() {
+        const wrap = document.getElementById("spPresetBarWrap");
+        const none = document.getElementById("spPresetNone");
+        if (!wrap) return;
+        const base = S.baseChar;
+        if (!base || !base.presets) {
+          wrap.hidden = true;
+          if (none) none.hidden = false;
+          return;
+        }
+        wrap.hidden = false;
+        if (none) none.hidden = true;
+        const activeNo = base.activePresetNo || 1;
+        const viewNo = S.viewPreset || activeNo;
+        const bar = document.getElementById("spPresetBar");
+        bar.innerHTML = [1, 2, 3].map(function (n) {
+          const agg = aggItems(base.presets[n] || []);
+          const label = presetLabelOf(n);
+          const isActive = n === activeNo;
+          const isView = n === viewNo;
+          return '<button type="button" class="sp-pcard' + (isView ? " on" : "") + (isActive ? " active" : "") + '" data-pno="' + n + '" aria-pressed="' + (isView ? "true" : "false") + '">' +
+            '<div class="sp-pcard-top"><span class="sp-pno">프리셋 ' + n + '</span>' +
+            (isActive ? '<span class="sp-pbadge">인게임 적용중</span>' : '') +
+            (isView && !isActive ? '<span class="sp-pview">보는 중</span>' : '') + '</div>' +
+            '<div class="sp-plabel' + (label ? '' : ' empty') + '">' + (label ? esc(label) : '이름 없음') + '</div>' +
+            '<div class="sp-pfarm">메획 <b>+' + Math.round(agg.meso) + '%</b> · 아획 <b>+' + Math.round(agg.drop) + '%</b></div>' +
+            '<div class="sp-pmeta">장비 ' + agg.count + '부위' + (agg.count ? ' · 스타포스 합 ★' + agg.stars : ' · 비어 있음') + '</div>' +
             '</button>';
         }).join("");
-        const idx = BOSS_PRESET_META.map(function (m) { return m.key; }).indexOf(activeKey);
-        const next = BOSS_PRESET_META[idx + 1];
-        let note;
-        if (next) {
-          const r = next.cp / Math.max(1, cp);
-          note = '다음 목표 <b>' + esc(next.name) + '</b> — 전투력 ' + esc(cpStr(cp)) + ' → ' + esc(next.cpText) +
-            ' (약 ×' + (Math.round(r * 10) / 10) + ', 최종뎀 환산 시 대략 +' + Math.round((r - 1) * 100) + '% 필요)' +
-            (next.level > S.char.level ? ' · 레벨 ' + S.char.level + ' → Lv.' + next.level : '') +
-            '. 카드를 누르면 그 단계 샘플로 바로 바뀌어요. 전투력·최종뎀 배율은 대략적인 기준이에요.';
+        const activeLabel = presetLabelOf(activeNo);
+        const viewLabel = presetLabelOf(viewNo);
+        document.getElementById("spPresetCoord").textContent =
+          "📍 인게임 적용중: 프리셋 " + activeNo + (activeLabel ? " (" + activeLabel + ")" : "") +
+          (viewNo !== activeNo ? " · 지금 보는 중: 프리셋 " + viewNo + (viewLabel ? " (" + viewLabel + ")" : "") : "");
+        const c = S.char;
+        const dEl = document.getElementById("spPresetDelta");
+        if (c && viewNo === activeNo) {
+          const f = c._farm || aggItems(c.items);
+          dEl.innerHTML = '<span class="ok">인게임에서 적용 중인 프리셋 그대로예요 — 이 장비의 <b>메획 +' + Math.round(f.meso) + '% · 아획 +' + Math.round(f.drop) + '%</b></span>';
+        } else if (c && c._delta) {
+          const d = c._delta;
+          const parts = [];
+          function addP(lb, v, unit) {
+            if (Math.abs(v) >= 0.05) parts.push(lb + " " + (v > 0 ? "+" : "−") + comma(Math.abs(v)) + (unit || ""));
+          }
+          addP("주스탯", d.stat); addP("부스탯", d.sub); addP("공격력", d.att);
+          addP("보공", d.boss, "%p"); addP("데미지", d.dmg, "%p"); addP("크뎀", d.critDmg, "%p"); addP("방무", d.ied, "%p");
+          addP("메획", d.meso, "%p"); addP("아획", d.drop, "%p");
+          const f = c._farm || aggItems(c.items);
+          dEl.innerHTML = '인게임 프리셋 ' + activeNo + ' 대비: ' + (parts.length ? parts.join(" · ") : "장비 스탯 차이 없음") +
+            ' <span class="sp-pfsum">— 이 장비 <b>메획 +' + Math.round(f.meso) + '% · 아획 +' + Math.round(f.drop) + '%</b></span>';
         } else {
-          note = '<b>익흉 2인</b> 최상위 단계 — 22성 해방 제네무기·에테르넬·칠흑과 쌍레가 기준이에요.';
+          dEl.textContent = "";
         }
-        document.getElementById("spGuideNote").innerHTML = note;
+        const er = document.getElementById("spPresetEditRow");
+        if (er && !er.hidden) {
+          er.querySelectorAll("input[data-pno]").forEach(function (inp) {
+            if (document.activeElement !== inp) {
+              inp.value = (S.labels && S.labels[inp.dataset.pno] !== undefined)
+                ? String(S.labels[inp.dataset.pno] || "")
+                : (DEFAULT_PRESET_LABELS[inp.dataset.pno] || "");
+            }
+          });
+        }
+      }
+
+      function switchPreset(no) {
+        if (!S.baseChar || !S.baseChar.presets) return;
+        no = clamp(Number(no) || 1, 1, 3);
+        S.viewPreset = no;
+        S.char = normalizeChar(composeView(S.baseChar, no));
+        S.rank = buildRank(S.char);
+        S.sim.next = null;
+        S.sim.cur = null;
+        S.sim.warn = "";
+        renderSpec();
+        renderRank();
+        renderSim();
       }
 
       const EDIT_FIELDS = [
@@ -10761,16 +10883,17 @@
       }
 
       function setChar(ch, opts) {
-        S.char = normalizeChar(ch);
-        S.pdr = S.char.pdr || 380;
-        if (opts && Object.prototype.hasOwnProperty.call(opts, "presetKey")) S.presetKey = opts.presetKey;
+        const base = normalizeChar(ch);
+        S.baseChar = base;
+        S.pdr = Number(base.pdr) || 380;
+        base.pdr = S.pdr;
+        S.viewPreset = base.activePresetNo || 1;
+        S.char = normalizeChar(composeView(base, S.viewPreset));
         S.rank = buildRank(S.char);
         S.sim.next = null;
         S.sim.cur = null;
         S.sim.warn = "";
-        syncPresetUI();
         renderSpec();
-        renderGuide();
         renderRank();
         renderSim();
         if (opts && opts.save) saveChar();
@@ -10778,20 +10901,13 @@
 
       function saveChar() {
         try {
-          const c = Object.assign({}, S.char);
-          c.items = S.char.items;
-          c.symbols = S.char.symbols;
+          const src = S.baseChar || S.char;
+          if (!src) return;
+          const c = Object.assign({}, src);
+          delete c._farm; delete c._baseFarm; delete c._delta; delete c._viewPreset; delete c.viewIsActive; delete c.cpApprox;
           localStorage.setItem(SP_NS + "char", JSON.stringify(c));
           localStorage.setItem(SP_NS + "pdr", String(S.pdr));
-          if (S.presetKey) localStorage.setItem(SP_NS + "preset", S.presetKey);
-          else localStorage.removeItem(SP_NS + "preset");
         } catch (e) { }
-      }
-      function loadSavedPreset() {
-        try {
-          const k = localStorage.getItem(SP_NS + "preset");
-          return k && PRESETS[k] ? k : null;
-        } catch (e) { return null; }
       }
       function loadSavedChar() {
         try {
@@ -10805,11 +10921,9 @@
         return null;
       }
 
-      function loadPreset(key) {
-        const p = PRESETS[key];
-        if (!p) return;
-        msg("보스 프리셋을 불러왔어요 — " + p.label, "ok");
-        setChar(JSON.parse(JSON.stringify(p)), { save: true, presetKey: key });
+      function loadDemo() {
+        setChar(makeDemoChar());
+        msg("기본 예시를 불러왔어요 — 프리셋 1(보스 세팅) / 프리셋 2(사냥 세팅) 버튼으로 장비를 바꿔 볼 수 있어요.", "ok");
       }
 
       function fillPick() {
@@ -10850,8 +10964,10 @@
           try { hexaRes = await nexonGet("/character/hexamatrix-stat" + based, key); } catch (e) { }
           const ch = charFromApi(basic, statRes, equipRes, symRes, hexaRes, ocid);
           ch.pdr = S.pdr;
-          setChar(ch, { save: true, presetKey: null });
-          msg("불러왔어요 · Lv." + ch.level + " " + ch.name + " (" + ch.cls + ") · 장비 " + ch.items.length + "부위", "ok");
+          setChar(ch, { save: true });
+          const b = S.baseChar || ch;
+          msg("불러왔어요 · Lv." + b.level + " " + b.name + " (" + b.cls + ") · 장비 " + b.items.length + "부위" +
+            (b.presets ? " · 장비 프리셋 1·2·3 불러옴 (인게임 적용: 프리셋 " + b.activePresetNo + ")" : " · 장비 프리셋 배열이 응답에 없어서 기본 장비만 표시"), "ok");
         } catch (e) {
           msg(e && e.message ? e.message : "불러오지 못했어요.", "err");
         } finally {
@@ -11055,16 +11171,37 @@
           loadByOcid(this.value, this.options[this.selectedIndex].textContent);
         });
         document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) {
-          b.addEventListener("click", function () { loadPreset(b.dataset.preset); });
+          b.addEventListener("click", function () { loadDemo(); });
         });
-        document.getElementById("spGuide").addEventListener("click", function (e) {
-          const card = e.target.closest ? e.target.closest("[data-gpreset]") : null;
+        document.getElementById("spPresetBar").addEventListener("click", function (e) {
+          const card = e.target.closest ? e.target.closest("[data-pno]") : null;
           if (!card) return;
-          loadPreset(card.dataset.gpreset);
+          switchPreset(card.dataset.pno);
+        });
+        document.getElementById("spPresetRenameBtn").addEventListener("click", function () {
+          const er = document.getElementById("spPresetEditRow");
+          if (!er) return;
+          er.hidden = !er.hidden;
+          this.classList.toggle("on", !er.hidden);
+          if (!er.hidden) {
+            er.querySelectorAll("input[data-pno]").forEach(function (inp) {
+              inp.value = (S.labels && S.labels[inp.dataset.pno] !== undefined)
+                ? String(S.labels[inp.dataset.pno] || "")
+                : (DEFAULT_PRESET_LABELS[inp.dataset.pno] || "");
+            });
+          }
+        });
+        document.getElementById("spPresetEditRow").addEventListener("input", function (e) {
+          const inp = e.target;
+          if (!inp || !inp.dataset || !inp.dataset.pno) return;
+          S.labels[inp.dataset.pno] = inp.value.slice(0, 12);
+          savePresetLabels();
+          renderPresetBar();
         });
         document.querySelectorAll("#spPdrSeg button").forEach(function (b) {
           b.addEventListener("click", function () {
             S.pdr = Number(b.dataset.pdr) || 380;
+            if (S.baseChar) S.baseChar.pdr = S.pdr;
             if (S.char) { S.char.pdr = S.pdr; S.rank = buildRank(S.char); }
             renderSpec(); renderRank(); renderResult();
             saveChar();
@@ -11126,29 +11263,37 @@
           if (!inp || !inp.dataset || !inp.dataset.k) return;
           const k = inp.dataset.k;
           const v = Number(inp.value) || 0;
-          if (k === "cp") S.char.cp = v;
-          else S.char[k] = v;
+          const onActive = !S.baseChar || !S.baseChar.presets || S.viewPreset === (S.baseChar.activePresetNo || 1);
+          if (k === "cp") {
+            S.char.cp = v;
+            S.char.cpApprox = false;
+            if (onActive && S.baseChar) S.baseChar.cp = v;
+          } else {
+            S.char[k] = v;
+            if (onActive && S.baseChar) S.baseChar[k] = v;
+          }
           S.rank = buildRank(S.char);
           renderRank();
-          renderGuide();
+          renderPresetBar();
           renderResult();
           saveChar();
         });
 
-        /* 첫 화면: 저장된 캐릭터 → 없으면 검밑솔 프리셋 */
+        /* 첫 화면: 저장된 내 캐릭터 → 없으면 기본 예시(보스/사냥 프리셋) */
+        loadPresetLabels();
         const saved = loadSavedChar();
-        if (saved && !(saved.isSample && !PRESETS[saved.id])) {
-          msg("저장해 둔 캐릭터로 시작했어요. 보스 프리셋이나 API로 바꿀 수 있어요.");
-          setChar(saved, { presetKey: saved.isSample ? saved.id : null });
+        if (saved && !saved.isSample) {
+          msg("저장해 둔 캐릭터로 시작했어요. 장비 프리셋을 바꾸거나 닉네임으로 다시 불러올 수 있어요.");
+          setChar(saved);
         } else {
-          setChar(JSON.parse(JSON.stringify(PRESETS.geom)), { presetKey: "geom" });
+          setChar(makeDemoChar());
         }
       }
 
       window.renderSpecUp = function () {
         fillPick();
         if (!S.char) { init(); return; }
-        renderSpec(); renderRank(); renderSim();
+        renderSpec(); renderPresetBar(); renderRank(); renderSim();
       };
 
       if (document.readyState === "loading") {
