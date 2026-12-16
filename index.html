@@ -10936,6 +10936,7 @@
         const label = presetLabelOf(viewNo);
         const bossNo = S.bossPresetNo;
         const parts = [];
+        let goBtn = "";
         let cls = "sp-rank-basis";
         if (base && base.presets && bossNo) {
           if (viewNo === bossNo) {
@@ -10949,7 +10950,7 @@
           } else {
             cls += " warn";
             parts.push('⚠️ 지금 보는 프리셋 ' + viewNo + (label ? "(" + esc(label) + ")" : "") + '은 보스 세팅(프리셋 ' + bossNo + ')이 아니에요 — 사냥용 장비(메획·아획)는 추천에서 제외했어요.');
-            parts.push('<button type="button" class="sp-chip sp-basis-go" data-goboss="' + bossNo + '">보스 세팅(프리셋 ' + bossNo + ')으로 보기</button>');
+            goBtn = '<button type="button" class="sp-chip sp-basis-go" data-goboss="' + bossNo + '">보스 세팅(프리셋 ' + bossNo + ')으로 보기</button>';
           }
         } else if (label) {
           parts.push('스펙업 추천 기준: 프리셋 ' + viewNo + ' (' + esc(label) + ')');
@@ -10957,7 +10958,7 @@
         if (!parts.length) { el.hidden = true; el.innerHTML = ""; el.className = "sp-rank-basis"; return; }
         el.hidden = false;
         el.className = cls;
-        el.innerHTML = parts.join(' <span class="sp-basis-sep">·</span> ');
+        el.innerHTML = parts.join(' <span class="sp-basis-sep">·</span> ') + (goBtn ? " " + goBtn : "");
       }
       function renderRank() {
         const list = document.getElementById("spRankList");
