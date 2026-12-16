@@ -3330,6 +3330,37 @@
     .sp-foot-note { font-size: 0.72rem; line-height: 1.65; color: var(--muted); margin-top: 14px; }
     .sp-foot-note b { color: var(--text); }
 
+    /* ---- 보스 프리셋 비교 가이드 / 이벤트링 안내 ---- */
+    .sp-guide-tip { font-size: 0.68rem; font-weight: 500; color: var(--muted); }
+    .sp-guide { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 860px) { .sp-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sp-gcard {
+      display: flex; flex-direction: column; gap: 3px; text-align: left; min-width: 0;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 12px; padding: 10px 11px; font-family: inherit; cursor: pointer;
+    }
+    .sp-gcard:hover { border-color: var(--accent); }
+    .sp-gcard.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+    .sp-gcard-top { display: flex; align-items: center; gap: 6px; }
+    .sp-grank {
+      display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px;
+      border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 0.62rem; font-weight: 800; flex: 0 0 auto;
+    }
+    .sp-gname { font-size: 0.86rem; font-weight: 800; }
+    .sp-gnow {
+      margin-left: auto; font-size: 0.6rem; font-weight: 800; color: var(--accent);
+      background: var(--surface); border-radius: 999px; padding: 2px 6px; white-space: nowrap;
+    }
+    .sp-gcp { font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sp-ggear { font-size: 0.69rem; color: var(--muted); line-height: 1.45; }
+    .sp-gpot { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+    .sp-ggap { margin-top: 3px; font-size: 0.68rem; font-weight: 700; color: var(--accent); line-height: 1.4; }
+    .sp-ggap.now { color: var(--green); }
+    .sp-item-note { font-size: 0.69rem; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+    .sp-item-note:empty { display: none; }
+    .sp-ring-replace { border-style: solid !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+    .sp-ring-replace[hidden] { display: none; }
+
   </style>
 </head>
 <body>
@@ -4095,9 +4126,11 @@
               </select>
             </div>
             <div class="sp-presets" id="spPresets">
-              <span class="sp-presets-lb">샘플</span>
-              <button type="button" class="sp-chip" data-preset="a">Lv.280 17~18성 아케인/앱솔</button>
-              <button type="button" class="sp-chip" data-preset="b">Lv.285 22성 해방</button>
+              <span class="sp-presets-lb">보스 프리셋</span>
+              <button type="button" class="sp-chip" data-preset="geom">검밑솔</button>
+              <button type="button" class="sp-chip" data-preset="hase">하세돌이</button>
+              <button type="button" class="sp-chip" data-preset="ika">이카돌이</button>
+              <button type="button" class="sp-chip" data-preset="ikh">익흉 2인</button>
             </div>
             <div class="sp-msg" id="spLoadMsg"></div>
             <p class="sp-note">
@@ -4123,6 +4156,16 @@
               <div class="sp-edit-grid" id="spEditGrid"></div>
             </details>
             <div class="sp-msg" id="spHexaMsg"></div>
+          </div>
+
+          <!-- 보스 프리셋 비교 가이드 -->
+          <div class="card sp-guide-card" style="margin-top:14px;">
+            <div class="card-title">
+              <span>🎯 보스 프리셋 비교 가이드 <span class="sp-item-sub" id="spGuideNow"></span></span>
+              <span class="sp-title-right sp-guide-tip">주간 결정 탭과 같은 4단계 기준</span>
+            </div>
+            <div class="sp-guide" id="spGuide"></div>
+            <p class="sp-note" id="spGuideNote"></p>
           </div>
 
           <!-- 자동 가성비 랭킹 -->
@@ -4162,6 +4205,7 @@
                 <div class="sp-item-name" id="spCurName">—</div>
                 <div class="sp-item-sub" id="spCurSub"></div>
                 <div class="sp-item-grid" id="spCurGrid"></div>
+                <div class="sp-item-note" id="spCurNote"></div>
               </div>
 
               <div class="sp-item is-new" id="spNewCard">
@@ -4174,10 +4218,12 @@
                   <button type="button" class="sp-chip" data-np="22">+22성 레전30% 에디에픽</button>
                   <button type="button" class="sp-chip" data-np="22b">+22성 쌍레</button>
                   <button type="button" class="sp-chip" data-np="copy">현재 템 복사</button>
+                  <button type="button" class="sp-chip sp-ring-replace" data-np="ring22" id="spRingReplaceBtn" hidden>💍 가디언 엔젤 링 22★로 교체</button>
                 </div>
                 <div class="sp-item-name" id="spNewName">—</div>
                 <div class="sp-item-sub" id="spNewSub"></div>
                 <div class="sp-item-grid" id="spNewGrid"></div>
+                <div class="sp-item-note" id="spNewNote"></div>
               </div>
             </div>
 
@@ -9790,6 +9836,39 @@
 
       function isWeaponSlot(slot) { return /무기|보조무기|엠블렘/.test(String(slot || "")); }
 
+      /* 스타포스 최대 별 수 — 이벤트링·비강화 부위는 0, 부위별 상한 반영 */
+      function starMaxOf(it) {
+        if (!it) return 0;
+        const slot = String(it.slot || "");
+        const name = String(it.name || "");
+        if (!name || name === "— 없음 —") return 0;
+        if (Number(it.specialRing) > 0) return 0;                    /* API special_ring_level > 0 = 스페셜 링 */
+        if (/엠블렘|뱃지|포켓|훈장|칭호/.test(slot)) return 0;
+        if (/보조무기/.test(slot)) {
+          /* 방패·제로·블레이드(듀얼블레이드) 보조무기만 스타포스 가능 */
+          if (/방패|실드|쉴드|블레이드|제로/.test(name)) return 22;
+          return 0;
+        }
+        if (/기계 심장/.test(slot)) return 8;
+        if (/테네브리스|글로리온|어웨이크|카오스 링|코스모스|벤젼스|결속|쥬얼|SS급|이터널 플레임|어드벤처|실버블라썸|고귀한 이피아|머시드|트리플 메이플 월드 링|레볼루션 링/.test(name)) {
+          if (/실버블라썸/.test(name)) return 10;
+          if (/고귀한 이피아/.test(name)) return 15;
+          return 0;
+        }
+        if (/슈페리얼|타일런트/.test(name)) return 15;
+        return 22;
+      }
+      function eventRingNote(it) {
+        if (!it) return "";
+        const smax = it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
+        if (smax > 0) return "";
+        const slot = String(it.slot || ""), name = String(it.name || "");
+        if (/반지/.test(slot) || /링|반지/.test(name)) {
+          return "🚫 이벤트/스타포스 불가 링 — 잠재·에디만 강화할 수 있어요. 교체 목표: 가디언 엔젤 링(17~22★) · 마이스터 링 · 여명/칠흑 반지.";
+        }
+        return "🚫 스타포스 불가 부위 — 잠재·에디만 강화할 수 있어요.";
+      }
+
       function guessItemLevel(name, slot) {
         const n = String(name || "");
         if (/아케인셰이드/.test(n)) return 160;
@@ -9889,95 +9968,191 @@
         return s;
       }
 
-      /* ---------------- 데모 프리셋 ---------------- */
-      const PRESETS = {
-        a: {
-          id: "a", label: "Lv.280 17~18성 아케인/앱솔", name: "샘플 · 아케인 17성",
-          level: 280, cls: "아델", mainKey: "str", mainName: "STR", subName: "DEX",
-          stat: 45200, sub: 4300, att: 2860, dmg: 58, boss: 322, critDmg: 55, ied: 93.4,
-          cp: 320000000, pdr: 380, isSample: true,
-          items: [
-            { slot: "무기", name: "아케인셰이드 세이버", level: 160, star: 17, stat: 250, att: 520, grade: "레전드리", addGrade: "에픽", pot: ["보스 몬스터 공격 시 데미지 +30%", "공격력 +9%", "몬스터 방어율 무시 +30%"], add: ["공격력 +10"] },
-            { slot: "보조무기", name: "프라임마스터", level: 160, star: 17, stat: 100, att: 130, grade: "유니크", addGrade: "에픽", pot: ["보스 몬스터 공격 시 데미지 +20%", "공격력 +9%", "데미지 +6%"], add: ["공격력 +10"] },
-            { slot: "엠블렘", name: "아케인셰이드 엠블렘", level: 160, star: 0, stat: 0, att: 60, grade: "유니크", addGrade: "레어", pot: ["공격력 +12%", "몬스터 방어율 무시 +20%", "공격력 +6%"], add: [] },
-            { slot: "모자", name: "앱솔랩스 모자", level: 150, star: 17, stat: 220, att: 90, grade: "에픽", addGrade: "에픽", pot: ["DEX +6%", "STR +6%", "최대 HP +4%"], add: ["공격력 +10"] },
-            { slot: "상의", name: "앱솔랩스 슈트", level: 150, star: 17, stat: 230, att: 92, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "하의", name: "앱솔랩스 팬츠", level: 150, star: 17, stat: 230, att: 92, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "방어력 +6%"], add: [] },
-            { slot: "망토", name: "앱솔랩스 케이프", level: 150, star: 18, stat: 240, att: 96, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "데미지 +4%"], add: [] },
-            { slot: "장갑", name: "아케인셰이드 장갑", level: 160, star: 17, stat: 210, att: 88, grade: "레전드리", addGrade: "에픽", pot: ["크리티컬 데미지 +8%", "STR +9%", "STR +6%"], add: ["STR +4%"] },
-            { slot: "신발", name: "앱솔랩스 슈즈", level: 150, star: 17, stat: 225, att: 90, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "어깨장식", name: "앱솔랩스 숄더", level: 150, star: 17, stat: 200, att: 84, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "방어력 +6%"], add: [] },
-            { slot: "벨트", name: "타일런트 벨트", level: 150, star: 17, stat: 190, att: 78, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "얼굴장식", name: "카오스 핑크빛 성배", level: 160, star: 17, stat: 180, att: 74, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "눈장식", name: "파풀라투스의 마킹", level: 160, star: 15, stat: 160, att: 70, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "귀고리", name: "카오스 혼테일의 귀걸이", level: 160, star: 17, stat: 185, att: 76, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "반지1", name: "카오스 혼테일의 반지", level: 160, star: 17, stat: 175, att: 72, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "방어력 +6%"], add: [] },
-            { slot: "반지2", name: "실버블라썸 링", level: 160, star: 17, stat: 170, att: 70, grade: "에픽", addGrade: "레어", pot: ["STR +6%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "펜던트", name: "카오스 혼테일의 목걸이", level: 160, star: 17, stat: 185, att: 76, grade: "유니크", addGrade: "레어", pot: ["STR +9%", "STR +6%", "최대 HP +4%"], add: [] },
-            { slot: "기계 심장", name: "오리진 하트", level: 160, star: 17, stat: 160, att: 150, grade: "유니크", addGrade: "레어", pot: ["공격력 +9%", "STR +6%", "방어력 +6%"], add: [] }
-          ],
-          symbols: [
-            { name: "소멸의 여로 심볼", level: 18, kind: "arc" },
-            { name: "츄츄 아일랜드 심볼", level: 16, kind: "arc" },
-            { name: "레헬른 심볼", level: 14, kind: "arc" },
-            { name: "아르카나 심볼", level: 12, kind: "arc" },
-            { name: "모라스 심볼", level: 10, kind: "arc" },
-            { name: "에스페라 심볼", level: 9, kind: "arc" },
-            { name: "세르니움 심볼", level: 6, kind: "aut" },
-            { name: "아르크스 심볼", level: 4, kind: "aut" },
-            { name: "오디움 심볼", level: 2, kind: "aut" }
-          ],
-          hexa: "헥사 스탯 코어 6개 · Lv.10"
-        },
-        b: {
-          id: "b", label: "Lv.285 22성 해방", name: "샘플 · 22성 해방",
-          level: 285, cls: "아델", mainKey: "str", mainName: "STR", subName: "DEX",
-          stat: 58200, sub: 5400, att: 3620, dmg: 74, boss: 424, critDmg: 66, ied: 96.2,
-          cp: 780000000, pdr: 380, isSample: true,
-          items: [
-            { slot: "무기", name: "제네시스 투핸드소드", level: 200, star: 22, stat: 280, att: 640, grade: "레전드리", addGrade: "레전드리", pot: ["보스 몬스터 공격 시 데미지 +35%", "보스 몬스터 공격 시 데미지 +30%", "공격력 +9%"], add: ["공격력 +20"] },
-            { slot: "보조무기", name: "프라임마스터", level: 160, star: 22, stat: 120, att: 150, grade: "레전드리", addGrade: "레전드리", pot: ["보스 몬스터 공격 시 데미지 +30%", "보스 몬스터 공격 시 데미지 +30%", "공격력 +9%"], add: ["공격력 +20"] },
-            { slot: "엠블렘", name: "아케인셰이드 엠블렘", level: 160, star: 0, stat: 0, att: 65, grade: "레전드리", addGrade: "유니크", pot: ["공격력 +12%", "공격력 +9%", "몬스터 방어율 무시 +40%"], add: ["공격력 +15"] },
-            { slot: "모자", name: "에테르넬 모자", level: 200, star: 22, stat: 260, att: 120, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "몬스터 방어율 무시 +30%"], add: ["STR +4%"] },
-            { slot: "상의", name: "에테르넬 슈트", level: 200, star: 22, stat: 265, att: 122, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "크리티컬 데미지 +8%"], add: ["STR +4%"] },
-            { slot: "하의", name: "에테르넬 팬츠", level: 200, star: 22, stat: 265, att: 122, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "최대 HP +9%"], add: ["STR +4%"] },
-            { slot: "망토", name: "아케인셰이드 케이프", level: 160, star: 22, stat: 250, att: 110, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "장갑", name: "아케인셰이드 장갑", level: 160, star: 22, stat: 235, att: 105, grade: "레전드리", addGrade: "에픽", pot: ["크리티컬 데미지 +8%", "STR +12%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "신발", name: "에테르넬 슈즈", level: 200, star: 22, stat: 258, att: 118, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "어깨장식", name: "에테르넬 숄더", level: 200, star: 22, stat: 240, att: 112, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "벨트", name: "몽환의 벨트", level: 200, star: 22, stat: 230, att: 105, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "얼굴장식", name: "카오스 핑크빛 성배", level: 160, star: 22, stat: 195, att: 92, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "눈장식", name: "파풀라투스의 마킹", level: 160, star: 22, stat: 190, att: 90, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "귀고리", name: "커맨더 포스 이어링", level: 160, star: 22, stat: 200, att: 94, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "반지1", name: "가디언 엔젤 링", level: 160, star: 22, stat: 190, att: 90, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "반지2", name: "카오스 혼테일의 반지", level: 160, star: 22, stat: 180, att: 86, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "펜던트", name: "고통의 근원", level: 160, star: 22, stat: 210, att: 100, grade: "레전드리", addGrade: "에픽", pot: ["STR +12%", "STR +9%", "STR +9%"], add: ["STR +4%"] },
-            { slot: "기계 심장", name: "오리진 하트", level: 160, star: 22, stat: 175, att: 170, grade: "레전드리", addGrade: "유니크", pot: ["공격력 +12%", "공격력 +9%", "STR +9%"], add: ["공격력 +15"] }
-          ],
-          symbols: [
-            { name: "소멸의 여로 심볼", level: 20, kind: "arc" },
-            { name: "츄츄 아일랜드 심볼", level: 20, kind: "arc" },
-            { name: "레헬른 심볼", level: 20, kind: "arc" },
-            { name: "아르카나 심볼", level: 20, kind: "arc" },
-            { name: "모라스 심볼", level: 20, kind: "arc" },
-            { name: "에스페라 심볼", level: 20, kind: "arc" },
-            { name: "세르니움 심볼", level: 9, kind: "aut" },
-            { name: "아르크스 심볼", level: 8, kind: "aut" },
-            { name: "오디움 심볼", level: 6, kind: "aut" },
-            { name: "도원경 심볼", level: 5, kind: "aut" },
-            { name: "아르테리아 심볼", level: 4, kind: "aut" }
-          ],
-          hexa: "헥사 스탯 코어 6개 · Lv.20"
+      /* ---------------- 보스 프리셋 (주간 결정 탭과 동일한 4단계) ---------------- */
+      const BOSS_PRESET_META = [
+        { key: "geom", name: "검밑솔", level: 265, cp: 35000000, cpText: "3,500만",
+          gear: "17성 앱솔·보장 + 이벤트링 1~2개", pot: "에픽~유니크",
+          hint: "하드 진힐라 포함 12개 · 전부 1인" },
+        { key: "hase", name: "하세돌이", level: 275, cp: 120000000, cpText: "1.2억",
+          gear: "17~18성 아케인/앱솔 + 이벤트링 1개", pot: "레전 2줄",
+          hint: "하드 세렌 포함 12개 · 전부 1인" },
+        { key: "ika", name: "이카돌이", level: 280, cp: 320000000, cpText: "3.2억",
+          gear: "18성 아케인/여명/칠흑", pot: "레전 2~3줄",
+          hint: "이지 카링부터 비싼 순 12개 · 전부 1인" },
+        { key: "ikh", name: "익흉 2인", level: 285, cp: 650000000, cpText: "6.5억+",
+          gear: "22성 해방 제네무기/에테르넬/칠흑", pot: "쌍레",
+          hint: "노멀 흉성·익스트림 스우 2인 + 비싼 10개 · 29억 8,990만" }
+      ];
+
+      function presetPotLines(slot, main, grade, isWse, lines) {
+        const g = grade || "에픽";
+        const two = lines === 2;
+        const boss30 = "보스 몬스터 공격 시 데미지 +30%";
+        if (/엠블렘/.test(slot)) {
+          if (g === "레전드리") return two ? ["공격력 +12%", "공격력 +9%"] : ["공격력 +12%", "공격력 +9%", "몬스터 방어율 무시 +30%"];
+          if (g === "유니크") return ["공격력 +12%", "몬스터 방어율 무시 +20%", "공격력 +6%"];
+          return ["공격력 +9%", "공격력 +6%", "최대 HP +4%"];
         }
-      };
+        if (isWse) {
+          if (g === "레전드리") return two ? [boss30, boss30] : [boss30, boss30, "공격력 +9%"];
+          if (g === "유니크") return ["보스 몬스터 공격 시 데미지 +20%", "공격력 +9%", "몬스터 방어율 무시 +30%"];
+          return ["보스 몬스터 공격 시 데미지 +20%", "공격력 +6%", "데미지 +6%"];
+        }
+        if (/장갑/.test(slot) && g === "레전드리") {
+          return two ? ["크리티컬 데미지 +8%", main + " +9%"] : ["크리티컬 데미지 +8%", main + " +12%", main + " +9%"];
+        }
+        if (g === "레전드리") return two ? [main + " +12%", main + " +9%"] : [main + " +12%", main + " +9%", main + " +9%"];
+        if (g === "유니크") return [main + " +9%", main + " +6%", "최대 HP +4%"];
+        return [main + " +6%", main + " +6%", "최대 HP +4%"];
+      }
+      function presetAddLines(slot, main, addGrade, isWse) {
+        if (!addGrade || addGrade === "레어") return [];
+        if (addGrade === "레전드리") return isWse ? ["공격력 +20"] : [main + " +8%"];
+        if (addGrade === "유니크") return isWse ? ["공격력 +20"] : [main + " +8%"];
+        return isWse ? ["공격력 +10"] : [main + " +4%"];
+      }
+      function buildPresetItems(rows, main) {
+        return rows.map(function (r) {
+          const slot = r[0], name = r[1], level = r[2], star = r[3], grade = r[4], addGrade = r[5], stat = r[6], att = r[7], lines = r[8];
+          const wse = isWeaponSlot(slot);
+          return {
+            slot: slot, name: name, level: level, star: star, stat: stat, att: att,
+            grade: grade, addGrade: addGrade,
+            pot: presetPotLines(slot, main, grade, wse, lines),
+            add: presetAddLines(slot, main, addGrade, wse)
+          };
+        });
+      }
+      function presetSymbols(arc, aut) {
+        const AN = ["소멸의 여로", "츄츄 아일랜드", "레헬른", "아르카나", "모라스", "에스페라"];
+        const TN = ["세르니움", "아르크스", "오디움", "도원경", "아르테리아", "카르시온"];
+        const out = [];
+        (arc || []).forEach(function (lv, i) { if (lv > 0) out.push({ name: AN[i] + " 심볼", level: lv, kind: "arc" }); });
+        (aut || []).forEach(function (lv, i) { if (lv > 0) out.push({ name: TN[i] + " 심볼", level: lv, kind: "aut" }); });
+        return out;
+      }
+
+      /* [slot, name, level, star, grade, addGrade, stat, att, (legend lines)] */
+      const P_GEOM = [
+        ["무기", "앱솔랩스 세이버", 150, 17, "유니크", "에픽", 185, 400],
+        ["보조무기", "프라임마스터", 160, 0, "유니크", "에픽", 55, 105],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "유니크", "레어", 0, 55],
+        ["모자", "앱솔랩스 모자", 150, 17, "에픽", "에픽", 190, 75],
+        ["상의", "앱솔랩스 슈트", 150, 17, "유니크", "레어", 200, 78],
+        ["하의", "앱솔랩스 팬츠", 150, 17, "유니크", "레어", 200, 78],
+        ["망토", "앱솔랩스 케이프", 150, 17, "에픽", "레어", 190, 76],
+        ["장갑", "앱솔랩스 장갑", 150, 17, "유니크", "레어", 180, 72],
+        ["신발", "앱솔랩스 슈즈", 150, 17, "에픽", "레어", 185, 74],
+        ["어깨장식", "앱솔랩스 숄더", 150, 17, "에픽", "레어", 170, 68],
+        ["벨트", "골든 클로버 벨트", 150, 17, "에픽", "레어", 150, 60],
+        ["얼굴장식", "카오스 핑크빛 성배", 160, 17, "유니크", "레어", 160, 64],
+        ["눈장식", "파풀라투스의 마킹", 160, 17, "에픽", "레어", 150, 60],
+        ["귀고리", "카오스 혼테일의 귀걸이", 160, 17, "유니크", "레어", 160, 64],
+        ["반지1", "카오스 혼테일의 반지", 160, 17, "에픽", "레어", 150, 60],
+        ["반지2", "테네브리스 원정대 반지", 160, 0, "에픽", "레어", 100, 40],
+        ["반지3", "어웨이크 링", 160, 0, "에픽", "레어", 95, 38],
+        ["반지4", "실버블라썸 링", 160, 10, "에픽", "레어", 90, 35],
+        ["펜던트", "카오스 혼테일의 목걸이", 160, 17, "유니크", "레어", 165, 65],
+        ["기계 심장", "오리진 하트", 160, 8, "유니크", "레어", 140, 110]
+      ];
+      const P_HASE = [
+        ["무기", "아케인셰이드 세이버", 160, 17, "레전드리", "에픽", 235, 500, 2],
+        ["보조무기", "프라임마스터", 160, 0, "레전드리", "에픽", 90, 125, 2],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "유니크", "에픽", 0, 60],
+        ["모자", "아케인셰이드 모자", 160, 18, "레전드리", "에픽", 215, 92, 2],
+        ["상의", "아케인셰이드 슈트", 160, 18, "레전드리", "에픽", 220, 94, 2],
+        ["하의", "아케인셰이드 팬츠", 160, 17, "유니크", "에픽", 210, 90],
+        ["망토", "아케인셰이드 케이프", 160, 17, "유니크", "에픽", 205, 88],
+        ["장갑", "아케인셰이드 장갑", 160, 17, "레전드리", "에픽", 200, 86, 2],
+        ["신발", "아케인셰이드 슈즈", 160, 17, "유니크", "에픽", 205, 88],
+        ["어깨장식", "아케인셰이드 숄더", 160, 17, "유니크", "에픽", 190, 82],
+        ["벨트", "골든 클로버 벨트", 150, 17, "유니크", "에픽", 170, 68],
+        ["얼굴장식", "카오스 핑크빛 성배", 160, 17, "유니크", "에픽", 180, 72],
+        ["눈장식", "파풀라투스의 마킹", 160, 17, "유니크", "에픽", 175, 70],
+        ["귀고리", "카오스 혼테일의 귀걸이", 160, 17, "유니크", "에픽", 180, 72],
+        ["반지1", "가디언 엔젤 링", 160, 17, "레전드리", "에픽", 175, 70, 2],
+        ["반지2", "테네브리스 원정대 반지", 160, 0, "유니크", "에픽", 130, 50],
+        ["반지3", "카오스 혼테일의 반지", 160, 17, "유니크", "에픽", 165, 66],
+        ["펜던트", "카오스 혼테일의 목걸이", 160, 17, "유니크", "에픽", 180, 72],
+        ["기계 심장", "오리진 하트", 160, 8, "유니크", "에픽", 150, 120]
+      ];
+      const P_IKA = [
+        ["무기", "아케인셰이드 세이버", 160, 18, "레전드리", "에픽", 245, 515],
+        ["보조무기", "프라임마스터", 160, 0, "레전드리", "에픽", 100, 130, 2],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "레전드리", "에픽", 0, 62, 2],
+        ["모자", "아케인셰이드 모자", 160, 18, "레전드리", "에픽", 220, 94, 2],
+        ["상의", "아케인셰이드 슈트", 160, 18, "레전드리", "에픽", 228, 96],
+        ["하의", "아케인셰이드 팬츠", 160, 18, "레전드리", "에픽", 228, 96, 2],
+        ["망토", "아케인셰이드 케이프", 160, 18, "레전드리", "에픽", 215, 90, 2],
+        ["장갑", "아케인셰이드 장갑", 160, 18, "레전드리", "에픽", 210, 88],
+        ["신발", "아케인셰이드 슈즈", 160, 18, "레전드리", "에픽", 215, 90, 2],
+        ["어깨장식", "아케인셰이드 숄더", 160, 18, "레전드리", "에픽", 200, 86, 2],
+        ["벨트", "몽환의 벨트", 200, 18, "레전드리", "에픽", 200, 88, 2],
+        ["얼굴장식", "거대한 공포", 200, 18, "레전드리", "에픽", 195, 86, 2],
+        ["눈장식", "마도서", 200, 18, "레전드리", "에픽", 190, 84, 2],
+        ["귀고리", "커맨더 포스 이어링", 160, 18, "레전드리", "에픽", 200, 88, 2],
+        ["반지1", "가디언 엔젤 링", 160, 18, "레전드리", "에픽", 190, 84, 2],
+        ["반지2", "테네브리스 원정대 반지", 160, 0, "레전드리", "에픽", 145, 56, 2],
+        ["반지3", "카오스 혼테일의 반지", 160, 18, "레전드리", "에픽", 180, 80, 2],
+        ["펜던트", "고통의 근원", 160, 18, "레전드리", "에픽", 205, 90, 2],
+        ["기계 심장", "오리진 하트", 160, 8, "레전드리", "에픽", 160, 150, 2]
+      ];
+      const P_IKH = [
+        ["무기", "제네시스 투핸드소드", 200, 22, "레전드리", "레전드리", 280, 640],
+        ["보조무기", "프라임마스터", 160, 0, "레전드리", "레전드리", 120, 150],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "레전드리", "레전드리", 0, 65],
+        ["모자", "에테르넬 모자", 200, 22, "레전드리", "레전드리", 260, 120, 2],
+        ["상의", "에테르넬 슈트", 200, 22, "레전드리", "레전드리", 265, 122],
+        ["하의", "에테르넬 팬츠", 200, 22, "레전드리", "레전드리", 265, 122, 2],
+        ["망토", "아케인셰이드 케이프", 160, 22, "레전드리", "레전드리", 250, 110, 2],
+        ["장갑", "아케인셰이드 장갑", 160, 22, "레전드리", "레전드리", 235, 105],
+        ["신발", "에테르넬 슈즈", 200, 22, "레전드리", "레전드리", 258, 118, 2],
+        ["어깨장식", "에테르넬 숄더", 200, 22, "레전드리", "레전드리", 240, 112, 2],
+        ["벨트", "몽환의 벨트", 200, 22, "레전드리", "레전드리", 230, 105, 2],
+        ["얼굴장식", "거대한 공포", 200, 22, "레전드리", "레전드리", 205, 98, 2],
+        ["눈장식", "마도서", 200, 22, "레전드리", "레전드리", 200, 96, 2],
+        ["귀고리", "커맨더 포스 이어링", 160, 22, "레전드리", "레전드리", 205, 98, 2],
+        ["반지1", "가디언 엔젤 링", 160, 22, "레전드리", "레전드리", 195, 94, 2],
+        ["반지2", "마이스터 링", 140, 22, "레전드리", "레전드리", 190, 92, 2],
+        ["반지3", "카오스 혼테일의 반지", 160, 22, "레전드리", "레전드리", 185, 90, 2],
+        ["펜던트", "고통의 근원", 160, 22, "레전드리", "레전드리", 215, 102, 2],
+        ["기계 심장", "오리진 하트", 160, 8, "레전드리", "레전드리", 175, 170, 2]
+      ];
+
+      const PRESETS = {};
+      (function () {
+        const rows = { geom: P_GEOM, hase: P_HASE, ika: P_IKA, ikh: P_IKH };
+        const stats = {
+          geom: { level: 265, stat: 18500, sub: 1900, att: 1180, dmg: 35, boss: 240, critDmg: 42, ied: 90.2, cp: 35000000,
+            symbols: presetSymbols([16, 15, 14, 13, 12, 10], [6, 5, 4, 3, 2, 0]), hexa: "헥사 스탯 코어 4개 · Lv.6" },
+          hase: { level: 275, stat: 30500, sub: 3000, att: 1950, dmg: 48, boss: 305, critDmg: 50, ied: 93.1, cp: 120000000,
+            symbols: presetSymbols([20, 20, 18, 18, 16, 16], [8, 7, 6, 5, 4, 0]), hexa: "헥사 스탯 코어 6개 · Lv.10" },
+          ika: { level: 280, stat: 45200, sub: 4300, att: 2860, dmg: 58, boss: 322, critDmg: 55, ied: 93.4, cp: 320000000,
+            symbols: presetSymbols([20, 20, 20, 20, 20, 20], [10, 9, 8, 7, 6, 4]), hexa: "헥사 스탯 코어 6개 · Lv.14" },
+          ikh: { level: 285, stat: 54000, sub: 4900, att: 3350, dmg: 68, boss: 405, critDmg: 62, ied: 95.6, cp: 650000000,
+            symbols: presetSymbols([20, 20, 20, 20, 20, 20], [11, 11, 10, 10, 9, 8]), hexa: "헥사 스탯 코어 6개 · Lv.20" }
+        };
+        BOSS_PRESET_META.forEach(function (m) {
+          const st = stats[m.key];
+          PRESETS[m.key] = {
+            id: m.key, label: m.name + " · " + m.gear, name: m.name, isSample: true, isBossPreset: true,
+            level: st.level, cls: "아델", mainKey: "str", mainName: "STR", subName: "DEX",
+            stat: st.stat, sub: st.sub, att: st.att, dmg: st.dmg, boss: st.boss, critDmg: st.critDmg, ied: st.ied,
+            cp: st.cp, pdr: 380,
+            items: buildPresetItems(rows[m.key], "STR"),
+            symbols: st.symbols, hexa: st.hexa
+          };
+        });
+      })();
 
       /* ---------------- 상태 ---------------- */
       const S = {
         char: null,
         pdr: 380,
         cat: "all",
+        presetKey: null,
         rank: [],
-        sim: { slot: "무기", cur: null, next: null, price: "" }
+        sim: { slot: "무기", cur: null, next: null, price: "", warn: "" }
       };
 
       function normalizeChar(ch) {
@@ -9999,6 +10174,10 @@
           it.star = Number(it.star) || 0;
           it.pot = it.pot || [];
           it.add = it.add || [];
+          it.starMax = starMaxOf(it);
+          it.noStarforce = it.starMax <= 0;
+          if (it.starMax > 0 && it.star > it.starMax) it.star = it.starMax;
+          if (it.noStarforce) it.star = 0;
         });
         const sp = itemSum(c.items, "statPct");
         const ap = itemSum(c.items, "attPct");
@@ -10047,8 +10226,9 @@
           out.push({
             slot: slot,
             name: String(e.item_name || ""),
-            level: guessItemLevel(e.item_name, slot),
+            level: Number(e.item_equipment_level) || guessItemLevel(e.item_name, slot),
             star: Number(e.starforce) || 0,
+            specialRing: Number(e.special_ring_level) || 0,
             stat: num(tot[key]),
             att: Math.max(num(tot.attack_power), num(tot.magic_power)),
             pot: [e.potential_option_1, e.potential_option_2, e.potential_option_3],
@@ -10137,10 +10317,12 @@
       function sfCandidates(c, idx0, out) {
         c.items.forEach(function (it) {
           const st = Number(it.star) || 0;
-          if (st >= 22) return;
-          if (/슈페리얼/.test(it.name)) return;
-          if (/엠블렘|훈장|칭호|뱃지/.test(it.slot)) return;
-          const target = st < 17 ? 17 : (st === 17 ? 18 : 22);
+          const smax = it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
+          if (smax <= 0) return;                       /* 이벤트링·엠블렘·보조무기 등 스타포스 불가 */
+          if (st >= smax) return;                      /* 이미 최대 별 */
+          const want = st < 17 ? 17 : (st === 17 ? 18 : 22);
+          const target = Math.min(want, smax);         /* 상한(실버블라썸 10★, 이피아 15★, 하트 8★ 등) 존중 */
+          if (target <= st) return;
           const lv = it.level;
           const wf = isWeaponSlot(it.slot) ? 1.6 : 1;
           let dStat = sfCumStat(lv, target) - sfCumStat(lv, st);
@@ -10157,7 +10339,7 @@
           if (!(gain > 0)) return;
           out.push({
             cat: "sf", slot: it.slot, item: it, starFrom: st, starTo: target,
-            title: it.name + " ★" + st + " → ★" + target,
+            title: it.name + " ★" + st + " → ★" + target + (target < want ? " (최대 " + smax + "★)" : ""),
             sub: "주스탯 +" + comma(dStat) + (dAtt > 0 ? " · 공격력 +" + comma(dAtt) : "") + " · " + lv + "제",
             gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
           });
@@ -10334,6 +10516,60 @@
         renderEdit();
       }
 
+      function syncPresetUI() {
+        document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) {
+          b.classList.toggle("on", b.dataset.preset === S.presetKey);
+        });
+      }
+      function presetKeyForChar() {
+        if (S.presetKey && PRESETS[S.presetKey]) return S.presetKey;
+        const cp = S.char ? cpOf(S.char) : 0;
+        let best = BOSS_PRESET_META[0].key, bd = Infinity;
+        BOSS_PRESET_META.forEach(function (m) {
+          const d = Math.abs(Math.log(Math.max(1, cp) / m.cp));
+          if (d < bd) { bd = d; best = m.key; }
+        });
+        return best;
+      }
+      function renderGuide() {
+        const el = document.getElementById("spGuide");
+        if (!el || !S.char) return;
+        const cp = cpOf(S.char);
+        const activeKey = presetKeyForChar();
+        const activeMeta = BOSS_PRESET_META.filter(function (m) { return m.key === activeKey; })[0] || BOSS_PRESET_META[0];
+        document.getElementById("spGuideNow").textContent =
+          (S.presetKey && PRESETS[S.presetKey]) ? "현재 " + PRESETS[S.presetKey].name + " 프리셋"
+            : "현재 전투력 기준 가까운 단계 · " + activeMeta.name;
+        el.innerHTML = BOSS_PRESET_META.map(function (m, i) {
+          const ratio = m.cp / Math.max(1, cp);
+          let gap;
+          if (m.key === activeKey) gap = "현재 단계";
+          else if (ratio > 1) gap = "내 스펙 ×" + (Math.round(ratio * 10) / 10) + " · 최종뎀 약 +" + Math.round((ratio - 1) * 100) + "%";
+          else gap = "내 스펙 ×" + (Math.round(ratio * 100) / 100) + " (하위 단계)";
+          return '<button type="button" class="sp-gcard' + (m.key === activeKey ? " on" : "") + '" data-gpreset="' + m.key + '">' +
+            '<div class="sp-gcard-top"><span class="sp-grank">' + (i + 1) + '</span><span class="sp-gname">' + esc(m.name) + '</span>' +
+            (m.key === activeKey ? '<span class="sp-gnow">현재</span>' : '') + '</div>' +
+            '<div class="sp-gcp">Lv.' + m.level + ' · 전투력 ' + esc(m.cpText) + '</div>' +
+            '<div class="sp-ggear">' + esc(m.gear) + '</div>' +
+            '<div class="sp-gpot">' + esc(m.pot) + '</div>' +
+            '<div class="sp-ggap' + (m.key === activeKey ? " now" : "") + '">' + esc(gap) + '</div>' +
+            '</button>';
+        }).join("");
+        const idx = BOSS_PRESET_META.map(function (m) { return m.key; }).indexOf(activeKey);
+        const next = BOSS_PRESET_META[idx + 1];
+        let note;
+        if (next) {
+          const r = next.cp / Math.max(1, cp);
+          note = '다음 목표 <b>' + esc(next.name) + '</b> — 전투력 ' + esc(cpStr(cp)) + ' → ' + esc(next.cpText) +
+            ' (약 ×' + (Math.round(r * 10) / 10) + ', 최종뎀 환산 시 대략 +' + Math.round((r - 1) * 100) + '% 필요)' +
+            (next.level > S.char.level ? ' · 레벨 ' + S.char.level + ' → Lv.' + next.level : '') +
+            '. 카드를 누르면 그 단계 샘플로 바로 바뀌어요. 전투력·최종뎀 배율은 대략적인 기준이에요.';
+        } else {
+          note = '<b>익흉 2인</b> 최상위 단계 — 22성 해방 제네무기·에테르넬·칠흑과 쌍레가 기준이에요.';
+        }
+        document.getElementById("spGuideNote").innerHTML = note;
+      }
+
       const EDIT_FIELDS = [
         { k: "stat", label: "주스탯" }, { k: "sub", label: "부스탯" },
         { k: "att", label: "공격력" }, { k: "cp", label: "전투력" },
@@ -10421,17 +10657,27 @@
         S.sim.cur.mainName = c.mainName;
       }
 
+      function itemSmax(it) {
+        return it && it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
+      }
+      function isNoSfItem(it) {
+        return !!(it && it.name && it.name !== "— 없음 —" && itemSmax(it) <= 0);
+      }
       function itemCardHtml(side) {
         const it = side === "cur" ? S.sim.cur : S.sim.next;
         const eff = simItemEff(side);
-        const starTxt = it.star ? "★" + it.star : "★0";
-        const sub = side === "cur"
-          ? (it.slot || "") + " · " + starTxt + " · " + (it.grade || "잠재 없음") + (it.addGrade ? " / 에디 " + it.addGrade : "")
-          : (it.slot || "") + " · " + starTxt + " · " + (it.grade || "잠재 없음") + (it.addGrade ? " / 에디 " + it.addGrade : "");
+        const noSf = isNoSfItem(it);
+        const starTxt = noSf ? "스타포스 불가" : (it.star ? "★" + it.star : "★0");
+        const sub = (it.slot || "") + " · " + starTxt + " · " + (it.grade || "잠재 없음") + (it.addGrade ? " / 에디 " + it.addGrade : "");
         const nameEl = document.getElementById(side === "cur" ? "spCurName" : "spNewName");
         const subEl = document.getElementById(side === "cur" ? "spCurSub" : "spNewSub");
         nameEl.textContent = it.name || "—";
         subEl.textContent = sub;
+        const noteEl = document.getElementById(side === "cur" ? "spCurNote" : "spNewNote");
+        if (noteEl) {
+          if (side === "cur") noteEl.textContent = noSf ? eventRingNote(it) : "";
+          else noteEl.textContent = S.sim.warn || (isNoSfItem(S.sim.cur) ? eventRingNote(S.sim.cur) : "");
+        }
         const grid = document.getElementById(side === "cur" ? "spCurGrid" : "spNewGrid");
         const pre = side === "cur" ? "sc" : "sn";
         grid.innerHTML = ITEM_FIELDS.map(function (f) {
@@ -10448,6 +10694,8 @@
         itemCardHtml("new");
         document.getElementById("spCurTag").textContent = S.sim.cur && S.sim.cur.name !== "— 없음 —" ? "" : "비어 있음";
         document.getElementById("spNewTag").textContent = "";
+        const rr = document.getElementById("spRingReplaceBtn");
+        if (rr) rr.hidden = !(isNoSfItem(S.sim.cur) && /반지/.test(String(S.sim.cur.slot || "")));
         renderResult();
       }
 
@@ -10514,10 +10762,14 @@
       function setChar(ch, opts) {
         S.char = normalizeChar(ch);
         S.pdr = S.char.pdr || 380;
+        if (opts && Object.prototype.hasOwnProperty.call(opts, "presetKey")) S.presetKey = opts.presetKey;
         S.rank = buildRank(S.char);
         S.sim.next = null;
         S.sim.cur = null;
+        S.sim.warn = "";
+        syncPresetUI();
         renderSpec();
+        renderGuide();
         renderRank();
         renderSim();
         if (opts && opts.save) saveChar();
@@ -10530,7 +10782,15 @@
           c.symbols = S.char.symbols;
           localStorage.setItem(SP_NS + "char", JSON.stringify(c));
           localStorage.setItem(SP_NS + "pdr", String(S.pdr));
+          if (S.presetKey) localStorage.setItem(SP_NS + "preset", S.presetKey);
+          else localStorage.removeItem(SP_NS + "preset");
         } catch (e) { }
+      }
+      function loadSavedPreset() {
+        try {
+          const k = localStorage.getItem(SP_NS + "preset");
+          return k && PRESETS[k] ? k : null;
+        } catch (e) { return null; }
       }
       function loadSavedChar() {
         try {
@@ -10547,11 +10807,8 @@
       function loadPreset(key) {
         const p = PRESETS[key];
         if (!p) return;
-        msg("샘플 캐릭터를 불러왔어요 — " + p.label, "ok");
-        document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) {
-          b.classList.toggle("on", b.dataset.preset === key);
-        });
-        setChar(JSON.parse(JSON.stringify(p)), { save: true });
+        msg("보스 프리셋을 불러왔어요 — " + p.label, "ok");
+        setChar(JSON.parse(JSON.stringify(p)), { save: true, presetKey: key });
       }
 
       function fillPick() {
@@ -10592,8 +10849,7 @@
           try { hexaRes = await nexonGet("/character/hexamatrix-stat" + based, key); } catch (e) { }
           const ch = charFromApi(basic, statRes, equipRes, symRes, hexaRes, ocid);
           ch.pdr = S.pdr;
-          document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) { b.classList.remove("on"); });
-          setChar(ch, { save: true });
+          setChar(ch, { save: true, presetKey: null });
           msg("불러왔어요 · Lv." + ch.level + " " + ch.name + " (" + ch.cls + ") · 장비 " + ch.items.length + "부위", "ok");
         } catch (e) {
           msg(e && e.message ? e.message : "불러오지 못했어요.", "err");
@@ -10633,6 +10889,7 @@
         const c = S.char;
         const src = itemBySlot(c.items, r.slot);
         if (!src) return;
+        S.sim.warn = "";
         S.sim.slot = src.slot;
         document.getElementById("spSlot").value = src.slot;
         S.sim.cur = copyItem(src);
@@ -10649,6 +10906,1776 @@
           nx.att = (Number(src.att) || 0) + Math.round(dAtt);
           nx.name = src.name + " ★" + r.starTo;
         } else if (r.cat === "pot" && r.kind === "main") {
+          const three = !!r.three;
+          const mainN = c.mainName || "STR";
+          nx.pot = presetPot(src, three ? "22" : "18", mainN);
+          nx.grade = "레전드리";
+          nx.name = src.name + " (레전 " + (three ? "3" : "2") + "줄)";
+        } else if (r.cat === "pot" && r.kind === "add") {
+          const wse = isWeaponSlot(src.slot);
+          nx.add = wse ? ["공격력 +20"] : [(c.mainName || "STR") + " +8%"];
+          nx.addGrade = "유니크";
+          nx.name = src.name + " (에디 유니크)";
+        }
+        S.sim.next = nx;
+        S.sim.price = Math.round(r.cost / 1e8 * 10) / 10;
+        document.getElementById("spPrice").value = String(S.sim.price);
+        renderSim();
+        const target = document.getElementById("spSlot").closest(".card");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* 옵션 후보 중 지금 스펙에서 더 좋은 줄을 고른다 */
+      function pickBetter(it, baseLines, options) {
+        if (!S.char) return options[0];
+        const curEff = itemEff(it);
+        let best = options[0], bestIdx = -1;
+        options.forEach(function (opt) {
+          const t = copyItem(it);
+          t.pot = baseLines.concat([opt]);
+          const idx = powerIndex(swapItem(S.char, curEff, itemEff(t)));
+          if (idx > bestIdx) { bestIdx = idx; best = opt; }
+        });
+        return best;
+      }
+
+      /* 프리셋 잠재 목표: 지금 좋은 줄(방무·크뎀)은 살리고 주스탯/보공을 끌어올린다 */
+      function presetPot(it, kind, mainN) {
+        const cur = itemEff(it);
+        const three = kind !== "18";
+        const lines = [];
+        const wse = isWeaponSlot(it.slot);
+        if (wse && /엠블렘/.test(it.slot)) {
+          lines.push("공격력 +12%", "공격력 +9%");
+          if (three) lines.push("공격력 +6%");
+          else lines.push(pickBetter(it, lines, ["몬스터 방어율 무시 +30%", "공격력 +6%"]));
+        } else if (wse) {
+          lines.push("보스 몬스터 공격 시 데미지 +30%");
+          lines.push("보스 몬스터 공격 시 데미지 +30%");
+          const opts = [];
+          if (cur.ied > 0) opts.push("몬스터 방어율 무시 +30%");
+          if (cur.attPct > 0) opts.push("공격력 +9%");
+          if (!opts.length) opts.push("몬스터 방어율 무시 +30%", "공격력 +9%");
+          lines.push(pickBetter(it, lines, opts));
+        } else {
+          lines.push(mainN + " +12%");
+          lines.push(mainN + " +9%");
+          if (three) lines.push(mainN + " +9%");
+          else if (cur.crit > 0) lines.push("크리티컬 데미지 +8%");
+          else if (cur.ied > 0) lines.push("몬스터 방어율 무시 +30%");
+          else lines.push(mainN + " +6%");
+        }
+        return lines;
+      }
+
+      /* 새 템 프리셋 */
+      function applyNewPreset(kind) {
+        const c = S.char;
+        if (!c) return;
+        S.sim.warn = "";
+        const src = S.sim.cur ? copyItem(S.sim.cur) : emptyItem(S.sim.slot);
+        src.mainName = c.mainName;
+        const mainN = c.mainName || "STR";
+        const wse = isWeaponSlot(src.slot);
+        if (kind === "copy") {
+          S.sim.next = copyItem(src);
+          renderSim();
+          return;
+        }
+        /* 이벤트 링 → 가디언 엔젤 링 22★ 교체 비교 */
+        if (kind === "ring22") {
+          S.sim.next = {
+            slot: src.slot, name: "가디언 엔젤 링", level: 160, star: 22,
+            stat: Math.max(190, (Number(src.stat) || 0) + 55),
+            att: Math.max(84, (Number(src.att) || 0) + 30),
+            grade: "레전드리", addGrade: "레전드리",
+            pot: presetPotLines(src.slot, mainN, "레전드리", false, 3),
+            add: presetAddLines(src.slot, mainN, "레전드리", false),
+            mainName: c.mainName
+          };
+          renderSim();
+          return;
+        }
+        const nx = copyItem(src);
+        const lv = src.level;
+        const smax = itemSmax(src);
+        const noSf = isNoSfItem(src);
+        const want = kind === "18" ? 18 : 22;
+        const starTarget = noSf ? 0 : Math.min(want, smax);
+        if (!noSf) {
+          const wf = wse ? 1.6 : 1;
+          const dStat = sfCumStat(lv, starTarget) - sfCumStat(lv, src.star || 0);
+          const dAtt = (sfCumAtt(lv, starTarget) - sfCumAtt(lv, src.star || 0)) * wf;
+          nx.star = starTarget;
+          nx.stat = (Number(src.stat) || 0) + Math.max(0, Math.round(dStat));
+          nx.att = (Number(src.att) || 0) + Math.max(0, Math.round(dAtt));
+        } else {
+          nx.star = 0;
+          S.sim.warn = eventRingNote(src) + " 스타포스는 빠지고 잠재 목표만 적용했어요.";
+        }
+        if (kind === "18") {
+          nx.pot = presetPotLines(src.slot, mainN, "레전드리", wse, 2);
+          nx.grade = "레전드리";
+        } else if (kind === "22") {
+          nx.pot = presetPotLines(src.slot, mainN, "레전드리", wse, 2);
+          nx.grade = "레전드리";
+          nx.add = presetAddLines(src.slot, mainN, "에픽", wse);
+          nx.addGrade = "에픽";
+        } else if (kind === "22b") {
+          nx.pot = presetPotLines(src.slot, mainN, "레전드리", wse, 3);
+          nx.grade = "레전드리";
+          nx.add = presetAddLines(src.slot, mainN, "레전드리", wse);
+          nx.addGrade = "레전드리";
+        }
+        nx.name = (src.name && src.name !== "— 없음 —" ? src.name : S.sim.slot) + (noSf ? " (잠재 목표)" : " ★" + starTarget);
+        S.sim.next = nx;
+        renderSim();
+      }
+
+      /* ---------------- 초기화 ---------------- */
+      function init() {
+        loadCfg();
+        /* 대표 캐릭터가 잡혀 있으면 처음 기본값으로 */
+        try {
+          if (!ml.cfg.charName) {
+            var info = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "main_char"));
+            if (info && info.name && Number(info.level)) {
+              ml.cfg.charName = String(info.name);
+              ml.cfg.level = Math.round(Number(info.level));
+              saveCfg();
+            }
+          }
+        } catch (e) {}
+        ml.upd = loadUpd();
+
+        var now = new Date();
+        ml.year = now.getFullYear();
+        ml.month = now.getMonth();
+        ml.sel = todayStr();
+
+        $("mlLevel").value = String(ml.cfg.level);
+        $("mlMeheuk").value = String(Math.floor(Number(ml.cfg.meheuk) || 0));
+        $("mlAheuk").value = String(Math.floor(Number(ml.cfg.aheuk) || 0));
+        if (ml.cfg.mobLv) $("mlMobLv").value = String(ml.cfg.mobLv);
+        if (ml.cfg.kills6) $("mlKills6").value = String(ml.cfg.kills6);
+        fillTagOptions();
+        renderChars();
+        renderAll();
+
+        /* 달 이동 */
+        $("mlPrev").addEventListener("click", function () {
+          if (--ml.month < 0) { ml.month = 11; ml.year--; }
+          pickMonthDay();
+        });
+        $("mlNext").addEventListener("click", function () {
+          if (++ml.month > 11) { ml.month = 0; ml.year++; }
+          pickMonthDay();
+        });
+        $("mlTodayBtn").addEventListener("click", function () {
+          var d = new Date();
+          ml.year = d.getFullYear();
+          ml.month = d.getMonth();
+          ml.sel = todayStr();
+          ml.arm = "";
+          renderAll();
+        });
+
+        /* 업데이트 일정 새로고침 */
+        $("mlUpdBtn").addEventListener("click", refreshUpdates);
+
+        /* 상한까지 채우기 (위 · 아래 버튼) */
+        $("mlFillTopBtn").addEventListener("click", fillToLimit);
+        $("mlFillBtn").addEventListener("click", fillToLimit);
+
+        /* 일정 추가 폼 */
+        $("mlEvtToggle").addEventListener("click", function () { openEvtForm(); });
+        $("mlEvtCancel").addEventListener("click", function () { openEvtForm(false); });
+        $("mlEvtAdd").addEventListener("click", addEvent);
+        $("mlEvtTitle").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); addEvent(); }
+        });
+
+        /* 일정 삭제 (두 번 눌러 확인) */
+        $("mlDaySched").addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("[data-evt-del]") : null;
+          if (!b) return;
+          var id = b.getAttribute("data-evt-del");
+          if (!arm("evt:" + id)) { renderDaySched(); return; }
+          var list = dayEvents(ml.sel || todayStr()).filter(function (ev) { return ev.id !== id; });
+          saveEvtDay(ml.sel || todayStr(), list);
+          ml.arm = "";
+          renderCalendar();
+          renderDaySched();
+          showToast("일정을 지웠어요", false);
+        });
+
+        /* 달력 날짜 선택: 처음 클릭은 선택, 이미 선택된 날짜를 한 번 더 클릭하면 일정 입력칸을 연다 */
+        $("mlGrid").addEventListener("click", function (e) {
+          var cell = e.target.closest ? e.target.closest(".ml-cell[data-date]") : null;
+          if (!cell) return;
+          var ds = cell.getAttribute("data-date");
+          var again = ml.sel === ds;
+          selectDate(ds, again);
+        });
+
+        /* 더블클릭으로도 바로 일정 입력칸 */
+        $("mlGrid").addEventListener("dblclick", function (e) {
+          var cell = e.target.closest ? e.target.closest(".ml-cell[data-date]") : null;
+          if (!cell) return;
+          var ds = cell.getAttribute("data-date");
+          var form = $("mlEvtForm");
+          if (ml.sel !== ds || !form || form.hasAttribute("hidden")) selectDate(ds, true);
+        });
+
+        /* 사냥 시간 퀵 버튼 */
+        $("mlDurPills").addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("button[data-min]") : null;
+          if (!b) return;
+          setDraftMin(draft().min + (Number(b.getAttribute("data-min")) || 0));
+        });
+        $("mlDurReset").addEventListener("click", function () { setDraftMin(0); });
+
+        /* 기본 메소 퀵 버튼 */
+        var quickBase = document.querySelectorAll("[data-addm]");
+        Array.prototype.forEach.call(quickBase, function (b) {
+          b.addEventListener("click", function () {
+            setBase(draft().base + (Number(b.getAttribute("data-addm")) || 0));
+          });
+        });
+        $("mlBaseReset").addEventListener("click", function () { setBase(0); });
+
+        /* 추정 도우미 */
+        $("mlEstToggle").addEventListener("click", function () {
+          var box = $("mlEstBox");
+          var open = box.hasAttribute("hidden");
+          if (open) box.removeAttribute("hidden");
+          else box.setAttribute("hidden", "");
+          $("mlEstToggle").classList.toggle("open", open);
+          $("mlEstToggle").setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        $("mlEstBtn").addEventListener("click", function () {
+          var v = draft();
+          var mob = v.mob;
+          var kills = Math.max(0, Math.round(numVal($("mlKills6"))));
+          if (!mob) { showToast("몬스터 레벨을 먼저 넣어 주세요", false); return; }
+          if (!kills) { showToast("6분 마릿수를 넣어 주세요", false); return; }
+          var min = v.min || 120;
+          if (!v.min) setDraftMin(min);
+          var est = Math.round(mob * 7.5 * kills * (min / 6));
+          setBase(est);
+          ml.cfg.mobLv = mob;
+          ml.cfg.kills6 = kills;
+          saveCfg();
+          showToast("기본 메소 " + fmtMeso(est) + "으로 추정했어요 · " + fmtDur(min), false);
+        });
+
+        /* 미리보기 갱신 */
+        ["mlHours", "mlMins", "mlBaseMeso", "mlMobLv"].forEach(function (id) {
+          $(id).addEventListener("input", updatePreview);
+          $(id).addEventListener("change", updatePreview);
+        });
+
+        /* 레벨 · 메획 · 아획 */
+        $("mlLevel").addEventListener("change", function () {
+          var lv = Math.max(1, Math.min(300, Math.round(numVal($("mlLevel")) || 1)));
+          $("mlLevel").value = String(lv);
+          ml.cfg.level = lv;
+          saveCfg();
+          renderAll();
+        });
+        $("mlMeheuk").addEventListener("change", function () {
+          var v = Math.max(0, Math.min(500, Math.round(numVal($("mlMeheuk")))));
+          $("mlMeheuk").value = String(v);
+          ml.cfg.meheuk = v;
+          saveCfg();
+          renderSummary();
+          renderSessions();
+          renderTable();
+          updatePreview();
+        });
+        $("mlAheuk").addEventListener("change", function () {
+          var v = Math.max(0, Math.min(500, Math.round(numVal($("mlAheuk")))));
+          $("mlAheuk").value = String(v);
+          ml.cfg.aheuk = v;
+          saveCfg();
+        });
+        $("mlMobLv").addEventListener("change", function () {
+          ml.cfg.mobLv = Math.max(0, Math.round(numVal($("mlMobLv"))));
+          saveCfg();
+        });
+        $("mlKills6").addEventListener("change", function () {
+          ml.cfg.kills6 = Math.max(0, Math.round(numVal($("mlKills6"))));
+          saveCfg();
+        });
+
+        /* 캐릭터 선택 */
+        $("mlChar").addEventListener("change", function () {
+          var idx = this.value;
+          if (idx === "") { ml.cfg.charName = ""; saveCfg(); renderChars(); return; }
+          var list = [];
+          try {
+            if (typeof apiState !== "undefined" && apiState && Array.isArray(apiState.chars) && apiState.chars.length) list = apiState.chars.slice();
+            else {
+              var raw = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "nexon_char_cache"));
+              if (Array.isArray(raw)) list = raw.filter(function (c) { return c && c.ocid; });
+            }
+          } catch (e) {}
+          list.sort(function (a, b) { return (Number(b.level) || 0) - (Number(a.level) || 0); });
+          list = list.slice(0, 30);
+          var c = list[Number(idx)];
+          if (!c) return;
+          ml.cfg.charName = String(c.name || "");
+          if (Number(c.level)) ml.cfg.level = Math.round(Number(c.level));
+          $("mlLevel").value = String(ml.cfg.level);
+          saveCfg();
+          renderChars();
+          renderAll();
+          showToast(markName() + " Lv " + ml.cfg.level + " 기준으로 상한을 다시 계산했어요", false);
+        });
+
+        /* 추가 / 덮어쓰기 */
+        $("mlAddBtn").addEventListener("click", function () { addSession(false); });
+        $("mlOverwriteBtn").addEventListener("click", function () {
+          if (!arm("overwrite")) { renderOverwriteBtn(); return; }
+          addSession(true);
+          renderOverwriteBtn();
+        });
+
+        /* 기록 삭제 (두 번 눌러 확인) */
+        $("mlSessions").addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("[data-del]") : null;
+          if (!b) return;
+          var id = b.getAttribute("data-del");
+          if (!arm("sess:" + id)) { renderSessions(); return; }
+          var ds = ml.sel || todayStr();
+          var list = daySessions(ds).filter(function (s) { return s.id !== id; });
+          saveDay(ds, list);
+          ml.arm = "";
+          renderAll();
+          showToast("기록 한 건을 지웠어요", false);
+        });
+
+        /* 기록표: 행 선택 / 날짜 삭제 */
+        $("mlTable").addEventListener("click", function (e) {
+          var del = e.target.closest ? e.target.closest("[data-deld]") : null;
+          if (del) {
+            e.stopPropagation();
+            var ds = del.getAttribute("data-deld");
+            if (!arm("day:" + ds)) { renderTable(); return; }
+            saveDay(ds, []);
+            ml.arm = "";
+            renderAll();
+            showToast("그 날짜 기록을 모두 지웠어요", false);
+            return;
+          }
+          var tr = e.target.closest ? e.target.closest("tr[data-sel]") : null;
+          if (!tr) return;
+          ml.sel = tr.getAttribute("data-sel");
+          ml.arm = "";
+          renderCalendar();
+          renderDay();
+          renderDaySched();
+          renderSessions();
+          renderTable();
+          renderOverwriteBtn();
+        });
+      }
+
+      function markName() {
+        return ml.cfg.charName ? "\"" + ml.cfg.charName + "\"" : "";
+      }
+
+      /* 뷰 전환 시 다시 그리기 + 넥슨 캐릭터 목록 갱신 */
+      window.renderMesoLog = function () {
+        loadCfg();
+        renderChars();
+        renderAll();
+      };
+
+      /* 백업/복원 연결 */
+      window.mesoLogBackup = function () {
+        return { cfg: ml.cfg, days: allDays(), events: allEvents(), updates: (ml.upd || loadUpd()) };
+      };
+      window.mesoLogRestore = function (data) {
+        if (!data || typeof data !== "object") return;
+        if (data.cfg && typeof data.cfg === "object") {
+          Object.keys(CFG_DEFAULT).forEach(function (k) {
+            if (data.cfg[k] !== undefined && data.cfg[k] !== null && data.cfg[k] !== "") ml.cfg[k] = data.cfg[k];
+          });
+          saveCfg();
+          if ($("mlLevel")) $("mlLevel").value = String(ml.cfg.level);
+          if ($("mlMeheuk")) $("mlMeheuk").value = String(Math.floor(Number(ml.cfg.meheuk) || 0));
+          if ($("mlAheuk")) $("mlAheuk").value = String(Math.floor(Number(ml.cfg.aheuk) || 0));
+          renderChars();
+        }
+        if (data.days && typeof data.days === "object") {
+          Object.keys(data.days).forEach(function (ds) {
+            var list = Array.isArray(data.days[ds]) ? data.days[ds] : [];
+            if (list.length) saveDay(ds, list);
+          });
+        }
+        if (data.events && typeof data.events === "object") {
+          Object.keys(data.events).forEach(function (ds) {
+            var list = Array.isArray(data.events[ds]) ? data.events[ds] : [];
+            if (list.length) saveEvtDay(ds, list);
+          });
+        }
+        if (data.updates && Array.isArray(data.updates.items)) {
+          ml.upd = data.updates;
+          saveUpd(data.updates);
+        }
+        renderAll();
+      };
+
+      init();
+    })();
+  </script>
+  <script>
+    /* ============================================================
+       ⚔️ 스펙업 효율 추천
+       - 스탯 지수 기반 최종뎀 상승률 + 가성비(1억당 %) 랭킹
+       - 스타포스 / 잠재·에디 / 심볼 후보 자동 생성
+       - 부위별 현재 템 vs 사려는 매물 비교
+       ============================================================ */
+    (function () {
+      "use strict";
+
+      const SP_NS = "maple_boss_split_v1:spec:";
+      const CP_SCALE = 1.1e10;          /* 스탯지수 → 전투력 추정 계수 */
+      const OPT2 = 55;                  /* 레전 2줄 옵션 기대 재설정 횟수(근사) */
+      const OPT3 = 240;                 /* 레전 3줄 옵션 기대 재설정 횟수(근사) */
+      const ADD2 = 12;                  /* 에디 에픽 2줄 기대 횟수(근사) */
+      const ADD3 = 40;                  /* 에디 유니크 2줄 기대 횟수(근사) */
+
+      /* ---------------- 숫자·문자 도우미 ---------------- */
+      function num(v) {
+        if (v === null || v === undefined) return 0;
+        const n = Number(String(v).replace(/[^0-9.\-]/g, ""));
+        return isFinite(n) ? n : 0;
+      }
+      function esc(s) {
+        return String(s === null || s === undefined ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function comma(n) { return Math.round(n).toLocaleString("ko-KR"); }
+      function eok(meso) {
+        if (!isFinite(meso) || meso <= 0) return "0";
+        const e = meso / 1e8;
+        if (e >= 100) return comma(e) + "억";
+        if (e >= 10) return (Math.round(e * 10) / 10).toLocaleString("ko-KR") + "억";
+        if (e >= 1) return (Math.round(e * 10) / 10).toLocaleString("ko-KR") + "억";
+        const m = meso / 1e4;
+        if (m >= 1) return comma(m) + "만";
+        return (Math.round(m * 10) / 10) + "만";
+      }
+      function pctStr(v, d) {
+        const x = Number(v) || 0;
+        return (x >= 0 ? "+" : "") + x.toFixed(d === undefined ? 2 : d) + "%";
+      }
+      function effStr(v) {
+        if (!isFinite(v)) return "—";
+        const x = Math.abs(v) >= 0.1 ? v.toFixed(2) : v.toFixed(3);
+        return (v >= 0 ? "+" : "") + x + "%/억";
+      }
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+      function cpStr(n) {
+        if (!isFinite(n) || n <= 0) return "0";
+        if (n >= 1e8) {
+          const e = n / 1e8;
+          return (e >= 100 ? comma(e) : (Math.round(e * 100) / 100).toLocaleString("ko-KR")) + "억";
+        }
+        return comma(n / 1e4) + "만";
+      }
+
+      /* ---------------- 스타포스 데이터 ---------------- */
+      const SF_LV = [100, 110, 120, 130, 140, 150, 160, 200, 250];
+      /* 강화 1회 메소(만). 인덱스 = 현재 별, 값 = LV 열별 비용 */
+      const SF_COST = [
+        [5, 6, 8, 10, 13, 16, 20, 38, 74],
+        [6, 7, 10, 12, 15, 19, 23, 45, 87],
+        [8, 11, 15, 18, 23, 28, 34, 67, 130],
+        [11, 15, 19, 25, 31, 38, 46, 89, 174],
+        [14, 19, 24, 31, 38, 47, 57, 111, 217],
+        [17, 22, 29, 37, 46, 56, 68, 133, 261],
+        [20, 26, 34, 43, 53, 66, 80, 156, 304],
+        [22, 30, 39, 49, 61, 75, 91, 178, 347],
+        [null, 33, 43, 55, 69, 84, 103, 200, 391],
+        [null, 37, 48, 61, 76, 94, 114, 222, 434],
+        [null, null, 196, 250, 312, 383, 465, 908, 1800],
+        [null, null, 451, 574, 717, 881, 1100, 2100, 4100],
+        [null, null, 822, 1000, 1300, 1600, 1900, 3800, 7400],
+        [null, null, 1400, 1700, 2200, 2700, 3200, 6300, 12000],
+        [null, null, 2400, 3100, 3800, 4700, 5700, 11000, 22000],
+        [null, null, null, 2000, 2400, 3000, 3700, 7100, 14000],
+        [null, null, null, 2300, 2900, 3500, 4300, 8400, 16000],
+        [null, null, null, 3600, 4500, 5500, 6700, 13000, 26000],
+        [null, null, null, 8900, 11000, 14000, 17000, 32000, 63000],
+        [null, null, null, 16000, 20000, 24000, 30000, 58000, 113000],
+        [null, null, null, null, 5100, 6300, 7600, 15000, 29000],
+        [null, null, null, null, 9200, 11000, 14000, 27000, 53000]
+      ];
+      const SF_SUCCESS = [0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50,
+        0.45, 0.40, 0.35, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30];
+
+      /* 누적 스탯/공격력 (착용 레벨 열: 130,140,150,160,200,250) */
+      const SF_LV2 = [130, 140, 150, 160, 200, 250];
+      const SF_STAT = {
+        5: [10, 10, 10, 10, 10, 10],
+        10: [25, 25, 25, 25, 25, 25],
+        15: [40, 40, 40, 40, 40, 40],
+        16: [47, 49, 51, 53, 55, 57],
+        17: [54, 58, 62, 66, 70, 74],
+        18: [61, 67, 73, 79, 85, 91],
+        19: [68, 76, 84, 92, 100, 108],
+        20: [75, 85, 95, 105, 115, 125],
+        21: [94, 94, 106, 118, 130, 142],
+        22: [103, 103, 117, 131, 145, 159]
+      };
+      const SF_ATT = {
+        16: [7, 8, 9, 10, 12, 14],
+        17: [15, 17, 19, 21, 25, 29],
+        18: [24, 27, 30, 33, 39, 45],
+        19: [34, 38, 42, 46, 54, 62],
+        20: [45, 50, 55, 60, 70, 80],
+        21: [63, 63, 69, 75, 87, 99],
+        22: [78, 78, 85, 92, 106, 120]
+      };
+
+      function lerpLevel(arr, lv) {
+        if (lv <= SF_LV2[0]) return arr[0];
+        if (lv >= SF_LV2[SF_LV2.length - 1]) return arr[arr.length - 1];
+        for (let i = 0; i < SF_LV2.length - 1; i++) {
+          if (lv >= SF_LV2[i] && lv <= SF_LV2[i + 1]) {
+            const t = (lv - SF_LV2[i]) / (SF_LV2[i + 1] - SF_LV2[i]);
+            return arr[i] + t * (arr[i + 1] - arr[i]);
+          }
+        }
+        return arr[arr.length - 1];
+      }
+      function sfCumStat(lv, star) {
+        if (!star || star <= 0) return 0;
+        if (star <= 5) return 2 * star;
+        if (star <= 15) return 10 + 3 * (star - 5);
+        const s = Math.min(22, star);
+        return lerpLevel(SF_STAT[s], lv);
+      }
+      function sfCumAtt(lv, star) {
+        if (!star || star <= 15) return 0;
+        const s = Math.min(22, star);
+        return lerpLevel(SF_ATT[s], lv);
+      }
+      function sfTryCost(lv, star) {
+        const row = SF_COST[Math.min(star, SF_COST.length - 1)];
+        if (!row) return 0;
+        const vals = [];
+        for (let i = 0; i < SF_LV.length; i++) if (row[i] !== null) vals.push([SF_LV[i], row[i] * 1e4]);
+        if (!vals.length) return 0;
+        const clean = [];
+        for (let i = 0; i < vals.length; i++) clean.push(vals[i]);
+        if (lv <= clean[0][0]) return clean[0][1];
+        if (lv >= clean[clean.length - 1][0]) return clean[clean.length - 1][1];
+        for (let i = 0; i < clean.length - 1; i++) {
+          if (lv >= clean[i][0] && lv <= clean[i + 1][0]) {
+            const t = (lv - clean[i][0]) / (clean[i + 1][0] - clean[i][0]);
+            return clean[i][1] + t * (clean[i + 1][1] - clean[i][1]);
+          }
+        }
+        return clean[clean.length - 1][1];
+      }
+      /* 기대 비용(메소): 같은 별로 복구된다고 보고 실패는 그 별에서 재시도 */
+      function sfExpected(lv, from, to) {
+        let sum = 0;
+        for (let s = from; s < to; s++) {
+          const p = SF_SUCCESS[Math.min(s, SF_SUCCESS.length - 1)] || 0.3;
+          sum += sfTryCost(lv, s) / p;
+        }
+        return sum;
+      }
+
+      /* ---------------- 심볼 데이터 (강화 비용, 만 메소) ---------------- */
+      const SYM_ARC = {
+        "소멸의 여로": [67, 86, 116, 158, 214, 282, 365, 462, 572, 699, 840, 998, 1171, 1361, 1569, 1794, 2037, 2298, 2577],
+        "츄츄 아일랜드": [84, 107, 144, 196, 264, 348, 449, 567, 701, 854, 1025, 1215, 1423, 1651, 1899, 2167, 2457, 2767, 3098],
+        "레헬른": [101, 128, 172, 233, 315, 414, 533, 672, 830, 1010, 1210, 1432, 1675, 1941, 2230, 2541, 2877, 3236, 3619],
+        "아르카나": [118, 149, 200, 271, 365, 480, 617, 777, 959, 1165, 1395, 1649, 1927, 2230, 2560, 2915, 3297, 3705, 4139],
+        "모라스": [135, 170, 228, 309, 415, 546, 701, 882, 1087, 1320, 1579, 1866, 2179, 2520, 2891, 3289, 3717, 4174, 4660],
+        "에스페라": [151, 191, 256, 347, 466, 611, 785, 987, 1216, 1476, 1764, 2083, 2431, 2810, 3221, 3663, 4137, 4643, 5181]
+      };
+      const SYM_AUT = {
+        "세르니움": [3650, 9120, 16070, 24190, 33150, 42620, 52290, 61820, 70900, 79200],
+        "아르크스": [4170, 10480, 18610, 28220, 39000, 50610, 62740, 75070, 87260, 99000],
+        "오디움": [4690, 11850, 21150, 32250, 44850, 58600, 73200, 88320, 103620, 118800],
+        "도원경": [5220, 13220, 23680, 36280, 50700, 66600, 83660, 101560, 119980, 138600],
+        "아르테리아": [5740, 14590, 26220, 40320, 56550, 74590, 94120, 114810, 136350, 158400],
+        "카르시온": [6260, 15960, 28760, 44350, 62400, 82580, 104580, 128060, 152710, 178200]
+      };
+      function symTable(name) {
+        for (const k in SYM_AUT) if (String(name).indexOf(k) >= 0) return { table: SYM_AUT[k], kind: "aut" };
+        for (const k in SYM_ARC) if (String(name).indexOf(k) >= 0) return { table: SYM_ARC[k], kind: "arc" };
+        if (/탈라하트|기어드락/.test(name)) return { table: null, kind: "grand" };
+        return { table: SYM_ARC["소멸의 여로"], kind: "arc" };
+      }
+
+      /* ---------------- 잠재·에디 재설정 비용 ---------------- */
+      function potReset(lv, grade) {
+        const br = lv >= 250 ? 3 : lv >= 200 ? 2 : lv >= 160 ? 1 : 0;
+        const T = [
+          { "레어": 400, "에픽": 1600, "유니크": 3400, "레전드리": 4000 },
+          { "레어": 425, "에픽": 1700, "유니크": 3612.5, "레전드리": 4250 },
+          { "레어": 450, "에픽": 1800, "유니크": 3825, "레전드리": 4500 },
+          { "레어": 500, "에픽": 2000, "유니크": 4250, "레전드리": 5000 }
+        ];
+        return T[br][grade] || 0;
+      }
+      function addReset(lv, grade) {
+        const br = lv >= 250 ? 3 : lv >= 200 ? 2 : lv >= 160 ? 1 : 0;
+        const T = [
+          { "레어": 975, "에픽": 2730, "유니크": 6630, "레전드리": 7800 },
+          { "레어": 1037.5, "에픽": 2905, "유니크": 7055, "레전드리": 8300 },
+          { "레어": 1100, "에픽": 3080, "유니크": 7480, "레전드리": 8800 },
+          { "레어": 1225, "에픽": 3430, "유니크": 8330, "레전드리": 9800 }
+        ];
+        return T[br][grade] || 0;
+      }
+      /* 등급업 기대 횟수 (보장 횟수 포함) */
+      function gradeTries(p, n) {
+        let tot = 0, alive = 1;
+        for (let k = 1; k <= n; k++) { tot += k * p * alive; alive *= (1 - p); }
+        tot += n * alive;
+        return tot;
+      }
+      function potCostToLegend(lv, grade) {  /* 만 메소 */
+        let cost = 0, g = grade;
+        if (!g || g === "레어") { cost += gradeTries(0.15, 10) * potReset(lv, "레어"); g = "에픽"; }
+        if (g === "에픽") { cost += gradeTries(0.035, 42) * potReset(lv, "에픽"); g = "유니크"; }
+        if (g === "유니크") { cost += gradeTries(0.014, 107) * potReset(lv, "유니크"); }
+        return cost * 1e4;
+      }
+      function addGradeUp(lv, from, to) {  /* 만 메소 */
+        let cost = 0;
+        if (from === "유니크" && to === "레전드리") return gradeTries(0.007, 214) * addReset(lv, "유니크") * 1e4;
+        if (!from || from === "레어") { cost += gradeTries(0.02381, 62) * addReset(lv, "레어"); from = "에픽"; }
+        if (from === "에픽" && to === "유니크") cost += gradeTries(0.009804, 152) * addReset(lv, "에픽");
+        return cost * 1e4;
+      }
+
+      /* ---------------- 잠재 옵션 텍스트 파싱 ---------------- */
+      const MAIN_NAME = { str: "STR", dex: "DEX", int: "INT", luk: "LUK" };
+
+      function parsePot(texts, mainName) {
+        const out = { statPct: 0, attPct: 0, boss: 0, dmg: 0, crit: 0, ied: 0, statFlat: 0, attFlat: 0, useful: 0, lines: [] };
+        (texts || []).forEach(function (t) {
+          if (!t) return;
+          const s = String(t).trim();
+          if (!s || (s.indexOf("+") < 0 && s.indexOf("-") < 0)) return;
+          const plain = s.replace(/\s/g, "");
+          const m = plain.match(/([+\-]?\d+(?:\.\d+)?)(%)?/);
+          if (!m) return;
+          const v = Math.abs(parseFloat(m[1])) || 0;
+          const isPct = !!m[2];
+          out.lines.push(s);
+          if (/올스탯/.test(plain)) {
+            if (isPct) { out.statPct += v; out.useful++; }
+            else { out.statFlat += v; out.useful++; }
+            return;
+          }
+          const st = plain.match(/(STR|DEX|INT|LUK)/);
+          if (st) {
+            if (!mainName || st[1] === mainName) {
+              if (isPct) { out.statPct += v; out.useful++; } else { out.statFlat += v; out.useful++; }
+            }
+            return;
+          }
+          if (/보스/.test(plain)) { out.boss += v; out.useful++; return; }
+          if (/방어율/.test(plain)) { out.ied += v; out.useful++; return; }
+          if (/크리티컬/.test(plain)) { out.crit += v; out.useful++; return; }
+          if (/공격력|마력/.test(plain)) { if (isPct) out.attPct += v; else out.attFlat += v; out.useful++; return; }
+          if (/데미지/.test(plain)) { out.dmg += v; out.useful++; return; }
+        });
+        return out;
+      }
+
+      /* ---------------- 장비 모델 ---------------- */
+      const SLOTS = ["무기", "보조무기", "엠블렘", "모자", "상의", "하의", "망토", "장갑", "신발",
+        "어깨장식", "얼굴장식", "눈장식", "귀고리", "반지1", "반지2", "반지3", "반지4",
+        "펜던트", "펜던트2", "벨트", "기계 심장"];
+      const SLOT_LABEL = { "기계 심장": "하트(기계 심장)", "어깨장식": "어깨장식" };
+
+      function isWeaponSlot(slot) { return /무기|보조무기|엠블렘/.test(String(slot || "")); }
+
+      /* 스타포스 최대 별 수 — 이벤트링·비강화 부위는 0, 부위별 상한 반영 */
+      function starMaxOf(it) {
+        if (!it) return 0;
+        const slot = String(it.slot || "");
+        const name = String(it.name || "");
+        if (!name || name === "— 없음 —") return 0;
+        if (Number(it.specialRing) > 0) return 0;                    /* API special_ring_level > 0 = 스페셜 링 */
+        if (/엠블렘|뱃지|포켓|훈장|칭호/.test(slot)) return 0;
+        if (/보조무기/.test(slot)) {
+          /* 방패·제로·블레이드(듀얼블레이드) 보조무기만 스타포스 가능 */
+          if (/방패|실드|쉴드|블레이드|제로/.test(name)) return 22;
+          return 0;
+        }
+        if (/기계 심장/.test(slot)) return 8;
+        if (/테네브리스|글로리온|어웨이크|카오스 링|코스모스|벤젼스|결속|쥬얼|SS급|이터널 플레임|어드벤처|실버블라썸|고귀한 이피아|머시드|트리플 메이플 월드 링|레볼루션 링/.test(name)) {
+          if (/실버블라썸/.test(name)) return 10;
+          if (/고귀한 이피아/.test(name)) return 15;
+          return 0;
+        }
+        if (/슈페리얼|타일런트/.test(name)) return 15;
+        return 22;
+      }
+      function eventRingNote(it) {
+        if (!it) return "";
+        const smax = it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
+        if (smax > 0) return "";
+        const slot = String(it.slot || ""), name = String(it.name || "");
+        if (/반지/.test(slot) || /링|반지/.test(name)) {
+          return "🚫 이벤트/스타포스 불가 링 — 잠재·에디만 강화할 수 있어요. 교체 목표: 가디언 엔젤 링(17~22★) · 마이스터 링 · 여명/칠흑 반지.";
+        }
+        return "🚫 스타포스 불가 부위 — 잠재·에디만 강화할 수 있어요.";
+      }
+
+      function guessItemLevel(name, slot) {
+        const n = String(name || "");
+        if (/아케인셰이드/.test(n)) return 160;
+        if (/제네시스|에테르넬|데스티니|아스트라|앱솔랩스 헤이스트/.test(n)) return 200;
+        if (/앱솔랩스|파프니르|카루타|타일런트|핑크빛|카이저리움|네크로|파멸의/.test(n)) return 150;
+        if (/칠흑|커맨더|루타비스|보스 장신구/.test(n)) return 160;
+        if (/반지|펜던트|귀고리|얼굴|눈|벨트|망토|어깨/.test(String(slot || ""))) return 150;
+        return 160;
+      }
+
+      function itemEff(it) {
+        const mainName = it.mainName || "STR";
+        const p = parsePot((it.pot || []).concat(it.add || []), mainName);
+        return {
+          stat: (Number(it.stat) || 0) + p.statFlat,
+          att: (Number(it.att) || 0) + p.attFlat,
+          statPct: p.statPct, attPct: p.attPct,
+          boss: p.boss, dmg: p.dmg, crit: p.crit, ied: p.ied,
+          useful: p.useful
+        };
+      }
+      function potOnlyPot(it) {
+        return parsePot(it.pot || [], it.mainName || "STR").useful;
+      }
+      function emptyItem(slot) {
+        return { slot: slot, name: "— 없음 —", level: 160, star: 0, stat: 0, att: 0, pot: [], add: [], grade: "", addGrade: "" };
+      }
+      function copyItem(it) {
+        const o = JSON.parse(JSON.stringify(it || {}));
+        Object.keys(o).forEach(function (k) { if (k.charAt(0) === "_") delete o[k]; });
+        return o;
+      }
+
+      /* ---------------- 스탯 지수 ---------------- */
+      function powerIndex(c) {
+        const statScore = (Number(c.stat) || 0) * 4 + (Number(c.sub) || 0);
+        const att = Math.max(1, Number(c.att) || 0);
+        const dmgMult = 1 + ((Number(c.dmg) || 0) + (Number(c.boss) || 0)) / 100;
+        const critMult = 1 + ((Number(c.critDmg) || 0) + 35) / 100;
+        const pdr = (Number(c.pdr) || 380) / 100;
+        const ied = clamp((Number(c.ied) || 0) / 100, 0, 0.999);
+        const iedMult = Math.max(0.01, 1 - pdr * (1 - ied));
+        return Math.max(1, statScore) * att * dmgMult * critMult * iedMult;
+      }
+      function cpOf(c) {
+        if (c.cp && isFinite(c.cp) && c.cp > 0) return c.cp;
+        return powerIndex(c) / CP_SCALE;
+      }
+      function baseStatOf(c) {
+        const sp = Number(c.statPct) || 0;
+        return (Number(c.stat) || 0) * 100 / (100 + sp);
+      }
+      function baseAttOf(c) {
+        const ap = Number(c.attPct) || 0;
+        return (Number(c.att) || 0) * 100 / (100 + ap);
+      }
+      /* 업그레이드 효과(추가분)를 적용한 새 스펙 */
+      function applyEffect(c, eff) {
+        const sp = Number(c.statPct) || 0;
+        const ap = Number(c.attPct) || 0;
+        const s = Object.assign({}, c);
+        s.stat = (Number(c.stat) || 0)
+          + (Number(eff.stat) || 0) * (1 + sp / 100)
+          + (Number(eff.rawStat) || 0)
+          + baseStatOf(c) * (Number(eff.statPct) || 0) / 100;
+        s.att = (Number(c.att) || 0)
+          + (Number(eff.att) || 0) * (1 + ap / 100)
+          + baseAttOf(c) * (Number(eff.attPct) || 0) / 100;
+        s.boss = (Number(c.boss) || 0) + (Number(eff.boss) || 0);
+        s.dmg = (Number(c.dmg) || 0) + (Number(eff.dmg) || 0);
+        s.critDmg = (Number(c.critDmg) || 0) + (Number(eff.crit) || 0);
+        if (eff.ied) {
+          const have = clamp((Number(c.ied) || 0) / 100, 0, 0.999);
+          const merged = 1 - (1 - have) * (1 - clamp((Number(eff.ied) || 0) / 100, 0, 0.999));
+          s.ied = Math.min(99.9, merged * 100);
+        }
+        return s;
+      }
+      /* 부위 교체: 지금 템 기여분을 빼고 새 템 기여분을 더한다 */
+      function swapItem(c, oldEff, newEff) {
+        const s = Object.assign({}, c);
+        const sp = Number(c.statPct) || 0, ap = Number(c.attPct) || 0;
+        s.stat = (Number(c.stat) || 0)
+          + ((Number(newEff.stat) || 0) - (Number(oldEff.stat) || 0)) * (1 + sp / 100)
+          + baseStatOf(c) * ((Number(newEff.statPct) || 0) - (Number(oldEff.statPct) || 0)) / 100;
+        s.att = (Number(c.att) || 0)
+          + ((Number(newEff.att) || 0) - (Number(oldEff.att) || 0)) * (1 + ap / 100)
+          + baseAttOf(c) * ((Number(newEff.attPct) || 0) - (Number(oldEff.attPct) || 0)) / 100;
+        s.boss = (Number(c.boss) || 0) + ((Number(newEff.boss) || 0) - (Number(oldEff.boss) || 0));
+        s.dmg = (Number(c.dmg) || 0) + ((Number(newEff.dmg) || 0) - (Number(oldEff.dmg) || 0));
+        s.critDmg = (Number(c.critDmg) || 0) + ((Number(newEff.crit) || 0) - (Number(oldEff.crit) || 0));
+        const total = clamp((Number(c.ied) || 0) / 100, 0, 0.999);
+        const oldIed = clamp((Number(oldEff.ied) || 0) / 100, 0, 0.999);
+        const rest = 1 - (1 - total) / Math.max(1e-6, 1 - oldIed);
+        const newIed = 1 - (1 - rest) * (1 - clamp((Number(newEff.ied) || 0) / 100, 0, 0.999));
+        s.ied = Math.min(99.9, newIed * 100);
+        return s;
+      }
+
+      /* ---------------- 보스 프리셋 (주간 결정 탭과 동일한 4단계) ---------------- */
+      const BOSS_PRESET_META = [
+        { key: "geom", name: "검밑솔", level: 265, cp: 35000000, cpText: "3,500만",
+          gear: "17성 앱솔·보장 + 이벤트링 1~2개", pot: "에픽~유니크",
+          hint: "하드 진힐라 포함 12개 · 전부 1인" },
+        { key: "hase", name: "하세돌이", level: 275, cp: 120000000, cpText: "1.2억",
+          gear: "17~18성 아케인/앱솔 + 이벤트링 1개", pot: "레전 2줄",
+          hint: "하드 세렌 포함 12개 · 전부 1인" },
+        { key: "ika", name: "이카돌이", level: 280, cp: 320000000, cpText: "3.2억",
+          gear: "18성 아케인/여명/칠흑", pot: "레전 2~3줄",
+          hint: "이지 카링부터 비싼 순 12개 · 전부 1인" },
+        { key: "ikh", name: "익흉 2인", level: 285, cp: 650000000, cpText: "6.5억+",
+          gear: "22성 해방 제네무기/에테르넬/칠흑", pot: "쌍레",
+          hint: "노멀 흉성·익스트림 스우 2인 + 비싼 10개 · 29억 8,990만" }
+      ];
+
+      function presetPotLines(slot, main, grade, isWse, lines) {
+        const g = grade || "에픽";
+        const two = lines === 2;
+        const boss30 = "보스 몬스터 공격 시 데미지 +30%";
+        if (/엠블렘/.test(slot)) {
+          if (g === "레전드리") return two ? ["공격력 +12%", "공격력 +9%"] : ["공격력 +12%", "공격력 +9%", "몬스터 방어율 무시 +30%"];
+          if (g === "유니크") return ["공격력 +12%", "몬스터 방어율 무시 +20%", "공격력 +6%"];
+          return ["공격력 +9%", "공격력 +6%", "최대 HP +4%"];
+        }
+        if (isWse) {
+          if (g === "레전드리") return two ? [boss30, boss30] : [boss30, boss30, "공격력 +9%"];
+          if (g === "유니크") return ["보스 몬스터 공격 시 데미지 +20%", "공격력 +9%", "몬스터 방어율 무시 +30%"];
+          return ["보스 몬스터 공격 시 데미지 +20%", "공격력 +6%", "데미지 +6%"];
+        }
+        if (/장갑/.test(slot) && g === "레전드리") {
+          return two ? ["크리티컬 데미지 +8%", main + " +9%"] : ["크리티컬 데미지 +8%", main + " +12%", main + " +9%"];
+        }
+        if (g === "레전드리") return two ? [main + " +12%", main + " +9%"] : [main + " +12%", main + " +9%", main + " +9%"];
+        if (g === "유니크") return [main + " +9%", main + " +6%", "최대 HP +4%"];
+        return [main + " +6%", main + " +6%", "최대 HP +4%"];
+      }
+      function presetAddLines(slot, main, addGrade, isWse) {
+        if (!addGrade || addGrade === "레어") return [];
+        if (addGrade === "레전드리") return isWse ? ["공격력 +20"] : [main + " +8%"];
+        if (addGrade === "유니크") return isWse ? ["공격력 +20"] : [main + " +8%"];
+        return isWse ? ["공격력 +10"] : [main + " +4%"];
+      }
+      function buildPresetItems(rows, main) {
+        return rows.map(function (r) {
+          const slot = r[0], name = r[1], level = r[2], star = r[3], grade = r[4], addGrade = r[5], stat = r[6], att = r[7], lines = r[8];
+          const wse = isWeaponSlot(slot);
+          return {
+            slot: slot, name: name, level: level, star: star, stat: stat, att: att,
+            grade: grade, addGrade: addGrade,
+            pot: presetPotLines(slot, main, grade, wse, lines),
+            add: presetAddLines(slot, main, addGrade, wse)
+          };
+        });
+      }
+      function presetSymbols(arc, aut) {
+        const AN = ["소멸의 여로", "츄츄 아일랜드", "레헬른", "아르카나", "모라스", "에스페라"];
+        const TN = ["세르니움", "아르크스", "오디움", "도원경", "아르테리아", "카르시온"];
+        const out = [];
+        (arc || []).forEach(function (lv, i) { if (lv > 0) out.push({ name: AN[i] + " 심볼", level: lv, kind: "arc" }); });
+        (aut || []).forEach(function (lv, i) { if (lv > 0) out.push({ name: TN[i] + " 심볼", level: lv, kind: "aut" }); });
+        return out;
+      }
+
+      /* [slot, name, level, star, grade, addGrade, stat, att, (legend lines)] */
+      const P_GEOM = [
+        ["무기", "앱솔랩스 세이버", 150, 17, "유니크", "에픽", 185, 400],
+        ["보조무기", "프라임마스터", 160, 0, "유니크", "에픽", 55, 105],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "유니크", "레어", 0, 55],
+        ["모자", "앱솔랩스 모자", 150, 17, "에픽", "에픽", 190, 75],
+        ["상의", "앱솔랩스 슈트", 150, 17, "유니크", "레어", 200, 78],
+        ["하의", "앱솔랩스 팬츠", 150, 17, "유니크", "레어", 200, 78],
+        ["망토", "앱솔랩스 케이프", 150, 17, "에픽", "레어", 190, 76],
+        ["장갑", "앱솔랩스 장갑", 150, 17, "유니크", "레어", 180, 72],
+        ["신발", "앱솔랩스 슈즈", 150, 17, "에픽", "레어", 185, 74],
+        ["어깨장식", "앱솔랩스 숄더", 150, 17, "에픽", "레어", 170, 68],
+        ["벨트", "골든 클로버 벨트", 150, 17, "에픽", "레어", 150, 60],
+        ["얼굴장식", "카오스 핑크빛 성배", 160, 17, "유니크", "레어", 160, 64],
+        ["눈장식", "파풀라투스의 마킹", 160, 17, "에픽", "레어", 150, 60],
+        ["귀고리", "카오스 혼테일의 귀걸이", 160, 17, "유니크", "레어", 160, 64],
+        ["반지1", "카오스 혼테일의 반지", 160, 17, "에픽", "레어", 150, 60],
+        ["반지2", "테네브리스 원정대 반지", 160, 0, "에픽", "레어", 100, 40],
+        ["반지3", "어웨이크 링", 160, 0, "에픽", "레어", 95, 38],
+        ["반지4", "실버블라썸 링", 160, 10, "에픽", "레어", 90, 35],
+        ["펜던트", "카오스 혼테일의 목걸이", 160, 17, "유니크", "레어", 165, 65],
+        ["기계 심장", "오리진 하트", 160, 8, "유니크", "레어", 140, 110]
+      ];
+      const P_HASE = [
+        ["무기", "아케인셰이드 세이버", 160, 17, "레전드리", "에픽", 235, 500, 2],
+        ["보조무기", "프라임마스터", 160, 0, "레전드리", "에픽", 90, 125, 2],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "유니크", "에픽", 0, 60],
+        ["모자", "아케인셰이드 모자", 160, 18, "레전드리", "에픽", 215, 92, 2],
+        ["상의", "아케인셰이드 슈트", 160, 18, "레전드리", "에픽", 220, 94, 2],
+        ["하의", "아케인셰이드 팬츠", 160, 17, "유니크", "에픽", 210, 90],
+        ["망토", "아케인셰이드 케이프", 160, 17, "유니크", "에픽", 205, 88],
+        ["장갑", "아케인셰이드 장갑", 160, 17, "레전드리", "에픽", 200, 86, 2],
+        ["신발", "아케인셰이드 슈즈", 160, 17, "유니크", "에픽", 205, 88],
+        ["어깨장식", "아케인셰이드 숄더", 160, 17, "유니크", "에픽", 190, 82],
+        ["벨트", "골든 클로버 벨트", 150, 17, "유니크", "에픽", 170, 68],
+        ["얼굴장식", "카오스 핑크빛 성배", 160, 17, "유니크", "에픽", 180, 72],
+        ["눈장식", "파풀라투스의 마킹", 160, 17, "유니크", "에픽", 175, 70],
+        ["귀고리", "카오스 혼테일의 귀걸이", 160, 17, "유니크", "에픽", 180, 72],
+        ["반지1", "가디언 엔젤 링", 160, 17, "레전드리", "에픽", 175, 70, 2],
+        ["반지2", "테네브리스 원정대 반지", 160, 0, "유니크", "에픽", 130, 50],
+        ["반지3", "카오스 혼테일의 반지", 160, 17, "유니크", "에픽", 165, 66],
+        ["펜던트", "카오스 혼테일의 목걸이", 160, 17, "유니크", "에픽", 180, 72],
+        ["기계 심장", "오리진 하트", 160, 8, "유니크", "에픽", 150, 120]
+      ];
+      const P_IKA = [
+        ["무기", "아케인셰이드 세이버", 160, 18, "레전드리", "에픽", 245, 515],
+        ["보조무기", "프라임마스터", 160, 0, "레전드리", "에픽", 100, 130, 2],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "레전드리", "에픽", 0, 62, 2],
+        ["모자", "아케인셰이드 모자", 160, 18, "레전드리", "에픽", 220, 94, 2],
+        ["상의", "아케인셰이드 슈트", 160, 18, "레전드리", "에픽", 228, 96],
+        ["하의", "아케인셰이드 팬츠", 160, 18, "레전드리", "에픽", 228, 96, 2],
+        ["망토", "아케인셰이드 케이프", 160, 18, "레전드리", "에픽", 215, 90, 2],
+        ["장갑", "아케인셰이드 장갑", 160, 18, "레전드리", "에픽", 210, 88],
+        ["신발", "아케인셰이드 슈즈", 160, 18, "레전드리", "에픽", 215, 90, 2],
+        ["어깨장식", "아케인셰이드 숄더", 160, 18, "레전드리", "에픽", 200, 86, 2],
+        ["벨트", "몽환의 벨트", 200, 18, "레전드리", "에픽", 200, 88, 2],
+        ["얼굴장식", "거대한 공포", 200, 18, "레전드리", "에픽", 195, 86, 2],
+        ["눈장식", "마도서", 200, 18, "레전드리", "에픽", 190, 84, 2],
+        ["귀고리", "커맨더 포스 이어링", 160, 18, "레전드리", "에픽", 200, 88, 2],
+        ["반지1", "가디언 엔젤 링", 160, 18, "레전드리", "에픽", 190, 84, 2],
+        ["반지2", "테네브리스 원정대 반지", 160, 0, "레전드리", "에픽", 145, 56, 2],
+        ["반지3", "카오스 혼테일의 반지", 160, 18, "레전드리", "에픽", 180, 80, 2],
+        ["펜던트", "고통의 근원", 160, 18, "레전드리", "에픽", 205, 90, 2],
+        ["기계 심장", "오리진 하트", 160, 8, "레전드리", "에픽", 160, 150, 2]
+      ];
+      const P_IKH = [
+        ["무기", "제네시스 투핸드소드", 200, 22, "레전드리", "레전드리", 280, 640],
+        ["보조무기", "프라임마스터", 160, 0, "레전드리", "레전드리", 120, 150],
+        ["엠블렘", "아케인셰이드 엠블렘", 160, 0, "레전드리", "레전드리", 0, 65],
+        ["모자", "에테르넬 모자", 200, 22, "레전드리", "레전드리", 260, 120, 2],
+        ["상의", "에테르넬 슈트", 200, 22, "레전드리", "레전드리", 265, 122],
+        ["하의", "에테르넬 팬츠", 200, 22, "레전드리", "레전드리", 265, 122, 2],
+        ["망토", "아케인셰이드 케이프", 160, 22, "레전드리", "레전드리", 250, 110, 2],
+        ["장갑", "아케인셰이드 장갑", 160, 22, "레전드리", "레전드리", 235, 105],
+        ["신발", "에테르넬 슈즈", 200, 22, "레전드리", "레전드리", 258, 118, 2],
+        ["어깨장식", "에테르넬 숄더", 200, 22, "레전드리", "레전드리", 240, 112, 2],
+        ["벨트", "몽환의 벨트", 200, 22, "레전드리", "레전드리", 230, 105, 2],
+        ["얼굴장식", "거대한 공포", 200, 22, "레전드리", "레전드리", 205, 98, 2],
+        ["눈장식", "마도서", 200, 22, "레전드리", "레전드리", 200, 96, 2],
+        ["귀고리", "커맨더 포스 이어링", 160, 22, "레전드리", "레전드리", 205, 98, 2],
+        ["반지1", "가디언 엔젤 링", 160, 22, "레전드리", "레전드리", 195, 94, 2],
+        ["반지2", "마이스터 링", 140, 22, "레전드리", "레전드리", 190, 92, 2],
+        ["반지3", "카오스 혼테일의 반지", 160, 22, "레전드리", "레전드리", 185, 90, 2],
+        ["펜던트", "고통의 근원", 160, 22, "레전드리", "레전드리", 215, 102, 2],
+        ["기계 심장", "오리진 하트", 160, 8, "레전드리", "레전드리", 175, 170, 2]
+      ];
+
+      const PRESETS = {};
+      (function () {
+        const rows = { geom: P_GEOM, hase: P_HASE, ika: P_IKA, ikh: P_IKH };
+        const stats = {
+          geom: { level: 265, stat: 18500, sub: 1900, att: 1180, dmg: 35, boss: 240, critDmg: 42, ied: 90.2, cp: 35000000,
+            symbols: presetSymbols([16, 15, 14, 13, 12, 10], [6, 5, 4, 3, 2, 0]), hexa: "헥사 스탯 코어 4개 · Lv.6" },
+          hase: { level: 275, stat: 30500, sub: 3000, att: 1950, dmg: 48, boss: 305, critDmg: 50, ied: 93.1, cp: 120000000,
+            symbols: presetSymbols([20, 20, 18, 18, 16, 16], [8, 7, 6, 5, 4, 0]), hexa: "헥사 스탯 코어 6개 · Lv.10" },
+          ika: { level: 280, stat: 45200, sub: 4300, att: 2860, dmg: 58, boss: 322, critDmg: 55, ied: 93.4, cp: 320000000,
+            symbols: presetSymbols([20, 20, 20, 20, 20, 20], [10, 9, 8, 7, 6, 4]), hexa: "헥사 스탯 코어 6개 · Lv.14" },
+          ikh: { level: 285, stat: 54000, sub: 4900, att: 3350, dmg: 68, boss: 405, critDmg: 62, ied: 95.6, cp: 650000000,
+            symbols: presetSymbols([20, 20, 20, 20, 20, 20], [11, 11, 10, 10, 9, 8]), hexa: "헥사 스탯 코어 6개 · Lv.20" }
+        };
+        BOSS_PRESET_META.forEach(function (m) {
+          const st = stats[m.key];
+          PRESETS[m.key] = {
+            id: m.key, label: m.name + " · " + m.gear, name: m.name, isSample: true, isBossPreset: true,
+            level: st.level, cls: "아델", mainKey: "str", mainName: "STR", subName: "DEX",
+            stat: st.stat, sub: st.sub, att: st.att, dmg: st.dmg, boss: st.boss, critDmg: st.critDmg, ied: st.ied,
+            cp: st.cp, pdr: 380,
+            items: buildPresetItems(rows[m.key], "STR"),
+            symbols: st.symbols, hexa: st.hexa
+          };
+        });
+      })();
+
+      /* ---------------- 상태 ---------------- */
+      const S = {
+        char: null,
+        pdr: 380,
+        cat: "all",
+        presetKey: null,
+        rank: [],
+        sim: { slot: "무기", cur: null, next: null, price: "", warn: "" }
+      };
+
+      function normalizeChar(ch) {
+        const c = Object.assign({}, ch);
+        c.stat = Number(c.stat) || 0;
+        c.sub = Number(c.sub) || 0;
+        c.att = Number(c.att) || 0;
+        c.boss = Number(c.boss) || 0;
+        c.dmg = Number(c.dmg) || 0;
+        c.critDmg = Number(c.critDmg) || 0;
+        c.ied = Number(c.ied) || 0;
+        c.pdr = Number(c.pdr) || 380;
+        c.mainName = c.mainName || MAIN_NAME[c.mainKey] || "STR";
+        c.items = Array.isArray(c.items) ? c.items : [];
+        c.symbols = Array.isArray(c.symbols) ? c.symbols : [];
+        c.items.forEach(function (it) {
+          it.mainName = c.mainName;
+          it.level = Number(it.level) || guessItemLevel(it.name, it.slot);
+          it.star = Number(it.star) || 0;
+          it.pot = it.pot || [];
+          it.add = it.add || [];
+          it.starMax = starMaxOf(it);
+          it.noStarforce = it.starMax <= 0;
+          if (it.starMax > 0 && it.star > it.starMax) it.star = it.starMax;
+          if (it.noStarforce) it.star = 0;
+        });
+        const sp = itemSum(c.items, "statPct");
+        const ap = itemSum(c.items, "attPct");
+        c.statPct = sp;
+        c.attPct = ap;
+        return c;
+      }
+      function itemSum(items, key) {
+        let s = 0;
+        items.forEach(function (it) { s += (itemEff(it)[key] || 0); });
+        return s;
+      }
+
+      /* ---------------- API 응답 → 캐릭터 ---------------- */
+      function statMap(finalStat) {
+        const o = {};
+        (finalStat || []).forEach(function (e) {
+          if (!e) return;
+          const n = String(e.stat_name || "").trim();
+          const v = num(e.stat_value);
+          if (n === "전투력") o.cp = v;
+          else if (n === "STR") o.str = v;
+          else if (n === "DEX") o.dex = v;
+          else if (n === "INT") o.int = v;
+          else if (n === "LUK") o.luk = v;
+          else if (n === "최대 HP") o.hp = v;
+          else if (n === "공격력") o.att = v;
+          else if (n === "마력") o.mag = v;
+          else if (n.indexOf("보스") >= 0 && n.indexOf("데미지") >= 0) o.boss = v;
+          else if (n === "데미지") o.dmg = v;
+          else if (n.indexOf("크리티컬") >= 0 && n.indexOf("데미지") >= 0) o.crit = v;
+          else if (n.indexOf("방어율") >= 0 && n.indexOf("무시") >= 0) o.ied = v;
+          else if (n.indexOf("최종") >= 0 && n.indexOf("데미지") >= 0) o.finalDmg = v;
+        });
+        return o;
+      }
+      function itemsFromApi(equip, mainName) {
+        const out = [];
+        const key = (mainName || "STR").toLowerCase();
+        ((equip && equip.item_equipment) || []).forEach(function (e) {
+          if (!e) return;
+          const slot = String(e.item_equipment_slot || "").trim();
+          if (!slot) return;
+          const tot = e.item_total_option || {};
+          const sf = e.item_starforce_option || {};
+          out.push({
+            slot: slot,
+            name: String(e.item_name || ""),
+            level: Number(e.item_equipment_level) || guessItemLevel(e.item_name, slot),
+            star: Number(e.starforce) || 0,
+            specialRing: Number(e.special_ring_level) || 0,
+            stat: num(tot[key]),
+            att: Math.max(num(tot.attack_power), num(tot.magic_power)),
+            pot: [e.potential_option_1, e.potential_option_2, e.potential_option_3],
+            add: [e.additional_potential_option_1, e.additional_potential_option_2, e.additional_potential_option_3],
+            grade: String(e.potential_option_grade || ""),
+            addGrade: String(e.additional_potential_option_grade || ""),
+            sfStat: num(sf[key]),
+            sfAtt: Math.max(num(sf.attack_power), num(sf.magic_power)),
+            mainName: mainName
+          });
+        });
+        return out;
+      }
+      function symbolsFromApi(symRes) {
+        const out = [];
+        ((symRes && symRes.symbol) || []).forEach(function (s) {
+          if (!s) return;
+          const name = String(s.symbol_name || "");
+          const t = symTable(name);
+          if (t.kind === "grand") return;
+          out.push({
+            name: name,
+            level: Number(s.symbol_level) || 0,
+            kind: t.kind,
+            stat: Math.max(num(s.symbol_str), num(s.symbol_dex), num(s.symbol_int), num(s.symbol_luk)),
+            force: num(s.symbol_force)
+          });
+        });
+        return out;
+      }
+      function charFromApi(basic, statRes, equipRes, symRes, hexaRes, ocid) {
+        const st = statMap(statRes && statRes.final_stat);
+        const cls = String((basic && basic.character_class) || (statRes && statRes.character_class) || "");
+        const cand = [
+          { key: "str", name: "STR", v: st.str || 0 },
+          { key: "dex", name: "DEX", v: st.dex || 0 },
+          { key: "int", name: "INT", v: st.int || 0 },
+          { key: "luk", name: "LUK", v: st.luk || 0 }
+        ].sort(function (a, b) { return b.v - a.v; });
+        const isDemon = /데몬어벤져/.test(cls);
+        const mainKey = isDemon ? "hp" : cand[0].key;
+        const mainName = isDemon ? "HP" : cand[0].name;
+        const items = itemsFromApi(equipRes, mainName);
+        let hexa = "";
+        try {
+          const cores = ((hexaRes && hexaRes.character_hexamatrix_stat) || {}).stat_core || [];
+          if (cores.length) {
+            let sum = 0;
+            cores.forEach(function (c) { sum += Number(c.core_level) || 0; });
+            hexa = "헥사 스탯 코어 " + cores.length + "개 · 레벨 합 " + sum;
+          }
+        } catch (e) { /* 무시 */ }
+        return normalizeChar({
+          name: String((basic && basic.character_name) || ""),
+          ocid: ocid || "",
+          level: Number((basic && basic.character_level) || 0),
+          cls: cls,
+          mainKey: mainKey,
+          mainName: mainName,
+          stat: isDemon ? (st.hp || 0) : (cand[0].v || 0),
+          sub: isDemon ? 0 : (cand[1] ? cand[1].v : 0),
+          att: Math.max(st.att || 0, st.mag || 0),
+          dmg: st.dmg || 0,
+          boss: st.boss || 0,
+          critDmg: st.crit || 0,
+          ied: st.ied || 0,
+          cp: st.cp || 0,
+          pdr: S.pdr,
+          items: items,
+          symbols: symbolsFromApi(symRes),
+          hexa: hexa,
+          isSample: false
+        });
+      }
+
+      /* ---------------- 랭킹 후보 생성 ---------------- */
+      function itemBySlot(items, slot) {
+        for (let i = 0; i < items.length; i++) if (items[i].slot === slot) return items[i];
+        const base = String(slot).replace(/\d+$/, "");
+        for (let i = 0; i < items.length; i++) {
+          if (String(items[i].slot).replace(/\d+$/, "") === base) return items[i];
+        }
+        return null;
+      }
+
+      function sfCandidates(c, idx0, out) {
+        c.items.forEach(function (it) {
+          const st = Number(it.star) || 0;
+          const smax = it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
+          if (smax <= 0) return;                       /* 이벤트링·엠블렘·보조무기 등 스타포스 불가 */
+          if (st >= smax) return;                      /* 이미 최대 별 */
+          const want = st < 17 ? 17 : (st === 17 ? 18 : 22);
+          const target = Math.min(want, smax);         /* 상한(실버블라썸 10★, 이피아 15★, 하트 8★ 등) 존중 */
+          if (target <= st) return;
+          const lv = it.level;
+          const wf = isWeaponSlot(it.slot) ? 1.6 : 1;
+          let dStat = sfCumStat(lv, target) - sfCumStat(lv, st);
+          let dAtt = (sfCumAtt(lv, target) - sfCumAtt(lv, st)) * wf;
+          /* API 실측 스타포스 옵션이 있으면 그 비율로 보정 */
+          if (st >= 16 && it.sfStat > 0 && sfCumStat(lv, st) > 0) dStat *= clamp(it.sfStat / sfCumStat(lv, st), 0.4, 3);
+          if (st >= 16 && it.sfAtt > 0 && sfCumAtt(lv, st) * wf > 0) dAtt *= clamp(it.sfAtt / (sfCumAtt(lv, st) * wf), 0.4, 3);
+          if (dStat <= 0 && dAtt <= 0) return;
+          const cost = sfExpected(lv, st, target);
+          const eff = { stat: dStat, att: dAtt };
+          const after = applyEffect(c, eff);
+          const idx1 = powerIndex(after);
+          const gain = (idx1 / idx0 - 1) * 100;
+          if (!(gain > 0)) return;
+          out.push({
+            cat: "sf", slot: it.slot, item: it, starFrom: st, starTo: target,
+            title: it.name + " ★" + st + " → ★" + target + (target < want ? " (최대 " + smax + "★)" : ""),
+            sub: "주스탯 +" + comma(dStat) + (dAtt > 0 ? " · 공격력 +" + comma(dAtt) : "") + " · " + lv + "제",
+            gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+          });
+        });
+      }
+
+      function potTargetEff(it, three) {
+        const wse = isWeaponSlot(it.slot);
+        /* 윗잠 목표는 윗잠만끼리 비교한다 (에디는 따로 계산) */
+        const cur = parsePot(it.pot || [], it.mainName || "STR");
+        const eff = {};
+        if (wse) {
+          if (/엠블렘/.test(it.slot)) {
+            eff.attPct = Math.max(0, (three ? 27 : 21) - cur.attPct);
+          } else {
+            eff.boss = Math.max(0, 60 - cur.boss);
+            if (three) eff.attPct = Math.max(0, 9 - cur.attPct);
+          }
+        } else {
+          eff.statPct = Math.max(0, (three ? 30 : 21) - cur.statPct);
+        }
+        return eff;
+      }
+      function potCandidates(c, idx0, out) {
+        c.items.forEach(function (it) {
+          const grade = String(it.grade || "");
+          const addGrade = String(it.addGrade || "");
+          const lv = it.level;
+          if (!/엠블렘|무기|보조무기|모자|상의|하의|망토|장갑|신발|어깨|얼굴|눈|귀고리|반지|펜던트|벨트|심장/.test(it.slot)) return;
+
+          /* 윗잠 */
+          if (grade && grade !== "레전드리" && grade !== "레어") {
+            const three = false;
+            const eff = potTargetEff(it, three);
+            const cost = potCostToLegend(lv, grade) + OPT2 * potReset(lv, "레전드리") * 1e4;
+            const after = applyEffect(c, eff);
+            const idx1 = powerIndex(after);
+            const gain = (idx1 / idx0 - 1) * 100;
+            if (gain > 0) {
+              out.push({
+                cat: "pot", slot: it.slot, item: it, three: three, kind: "main",
+                title: it.name + " " + grade + " → 레전드리 2줄",
+                sub: potSubText(it, eff, false),
+                gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+              });
+            }
+          } else if (grade === "레전드리") {
+            const lines = potOnlyPot(it);
+            if (lines <= 2) {
+              const three = true;
+              const eff = potTargetEff(it, three);
+              const hasAny = Object.keys(eff).some(function (k) { return eff[k] > 0; });
+              if (!hasAny) return;
+              const cost = OPT3 * potReset(lv, "레전드리") * 1e4;
+              const after = applyEffect(c, eff);
+              const idx1 = powerIndex(after);
+              const gain = (idx1 / idx0 - 1) * 100;
+              if (gain > 0) {
+                out.push({
+                  cat: "pot", slot: it.slot, item: it, three: three, kind: "main",
+                  title: it.name + " 레전드리 2줄 → 3줄",
+                  sub: potSubText(it, eff, true),
+                  gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+                });
+              }
+            }
+          }
+
+          /* 에디셔널 */
+          const wse = isWeaponSlot(it.slot);
+          if (!addGrade || addGrade === "레어") {
+            const eff = wse ? { att: 10 } : { statPct: 4 };
+            const cost = addGradeUp(lv, "레어", "에픽") + ADD2 * addReset(lv, "에픽") * 1e4;
+            const after = applyEffect(c, eff);
+            const idx1 = powerIndex(after);
+            const gain = (idx1 / idx0 - 1) * 100;
+            if (gain > 0) {
+              out.push({
+                cat: "pot", slot: it.slot, item: it, kind: "add",
+                title: it.name + " 에디 → 에픽",
+                sub: wse ? "에디 에픽 공격력 +10" : "에디 에픽 주스탯 +4%",
+                gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+              });
+            }
+          } else if (addGrade === "에픽") {
+            const eff = wse ? { att: 20 } : { statPct: 8 };
+            const cost = addGradeUp(lv, "에픽", "유니크") + ADD3 * addReset(lv, "유니크") * 1e4;
+            const after = applyEffect(c, eff);
+            const idx1 = powerIndex(after);
+            const gain = (idx1 / idx0 - 1) * 100;
+            if (gain > 0) {
+              out.push({
+                cat: "pot", slot: it.slot, item: it, kind: "add",
+                title: it.name + " 에디 에픽 → 유니크",
+                sub: wse ? "에디 유니크 공격력 +20" : "에디 유니크 주스탯 +8%",
+                gain: gain, cost: cost, eff: gain / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+              });
+            }
+          }
+        });
+      }
+      function potSubText(it, eff, three) {
+        const parts = [];
+        if (eff.statPct) parts.push("주스탯 +" + eff.statPct + "%");
+        if (eff.boss) parts.push("보공 +" + eff.boss + "%");
+        if (eff.attPct) parts.push("공격력 +" + eff.attPct + "%");
+        return parts.join(" · ") + (three ? " (3줄 기준)" : "");
+      }
+
+      function symCandidates(c, idx0, out) {
+        (c.symbols || []).forEach(function (sym) {
+          const t = symTable(sym.name);
+          if (!t.table) return;
+          const max = t.kind === "aut" ? 11 : 20;
+          const lv = Number(sym.level) || 0;
+          if (lv >= max) return;
+          const cIdx = Math.max(0, Math.min(t.table.length - 1, lv - 1));
+          const cost = (t.table[cIdx] || 0) * 1e4;
+          if (cost <= 0) return;
+          const gain = t.kind === "aut" ? 200 : 100;
+          const eff = { rawStat: gain };
+          const after = applyEffect(c, eff);
+          const idx1 = powerIndex(after);
+          const g = (idx1 / idx0 - 1) * 100;
+          if (!(g > 0)) return;
+          out.push({
+            cat: "sym", slot: null, item: null, sym: sym, kind: t.kind,
+            title: sym.name + " Lv." + lv + " → Lv." + (lv + 1),
+            sub: "주스탯 +" + gain + " (스탯% 미적용)" + (t.kind === "aut" ? " · 어센틱" : " · 아케인"),
+            gain: g, cost: cost, eff: g / (cost / 1e8), after: after, idx1: idx1, effObj: eff
+          });
+        });
+      }
+
+      function buildRank(c) {
+        const idx0 = powerIndex(c);
+        const out = [];
+        sfCandidates(c, idx0, out);
+        potCandidates(c, idx0, out);
+        symCandidates(c, idx0, out);
+        out.sort(function (a, b) { return b.eff - a.eff; });
+        return out;
+      }
+
+      /* ---------------- 렌더: 스펙 요약 ---------------- */
+      function box(cls, k, v, s) {
+        return '<div class="stat-box ' + (cls || "") + '"><div class="k">' + k + '</div><div class="v">' + v + '</div>' +
+          (s ? '<div class="sub">' + s + '</div>' : "") + '</div>';
+      }
+      function renderSpec() {
+        const c = S.char;
+        if (!c) return;
+        const cp = cpOf(c);
+        const el = document.getElementById("spSpec");
+        el.innerHTML =
+          box("", "레벨 · 직업", "Lv." + c.level, c.cls || "") +
+          box("sp-cp", "전투력", cpStr(cp), c.cp ? "인게임 값" : "추정치") +
+          box("sp-hl", "주스탯 " + (c.mainName || "STR"), comma(c.stat), (c.statPct ? "잠재 " + Math.round(c.statPct) + "% 포함" : "")) +
+          box("", "부스탯", comma(c.sub), "") +
+          box("", "공격력", comma(c.att), (c.attPct ? "잠재 " + Math.round(c.attPct) + "% 포함" : "")) +
+          box("", "보스 데미지", Math.round(c.boss) + "%", "데미지 " + Math.round(c.dmg) + "%") +
+          box("", "크리티컬 데미지", Math.round(c.critDmg) + "%", "기본 35% + 보너스") +
+          box("", "방무", (Math.round(c.ied * 10) / 10) + "%", "보스 방어율 " + S.pdr + "%");
+        document.getElementById("spSpecWho").textContent = c.isSample ? "(샘플 데이터)" : (c.name ? "(" + c.name + ")" : "");
+        document.getElementById("spLoadedBadge").textContent =
+          (c.isSample ? "샘플 · " : "") + "Lv." + c.level + (c.name ? " · " + c.name : "");
+        const hm = document.getElementById("spHexaMsg");
+        hm.textContent = c.hexa ? "⚙️ " + c.hexa : "";
+        hm.className = "sp-msg ok";
+        /* 보스 방어율 세그 */
+        document.querySelectorAll("#spPdrSeg button").forEach(function (b) {
+          b.classList.toggle("active", Number(b.dataset.pdr) === S.pdr);
+        });
+        renderEdit();
+      }
+
+      function syncPresetUI() {
+        document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) {
+          b.classList.toggle("on", b.dataset.preset === S.presetKey);
+        });
+      }
+      function presetKeyForChar() {
+        if (S.presetKey && PRESETS[S.presetKey]) return S.presetKey;
+        const cp = S.char ? cpOf(S.char) : 0;
+        let best = BOSS_PRESET_META[0].key, bd = Infinity;
+        BOSS_PRESET_META.forEach(function (m) {
+          const d = Math.abs(Math.log(Math.max(1, cp) / m.cp));
+          if (d < bd) { bd = d; best = m.key; }
+        });
+        return best;
+      }
+      function renderGuide() {
+        const el = document.getElementById("spGuide");
+        if (!el || !S.char) return;
+        const cp = cpOf(S.char);
+        const activeKey = presetKeyForChar();
+        const activeMeta = BOSS_PRESET_META.filter(function (m) { return m.key === activeKey; })[0] || BOSS_PRESET_META[0];
+        document.getElementById("spGuideNow").textContent =
+          (S.presetKey && PRESETS[S.presetKey]) ? "현재 " + PRESETS[S.presetKey].name + " 프리셋"
+            : "현재 전투력 기준 가까운 단계 · " + activeMeta.name;
+        el.innerHTML = BOSS_PRESET_META.map(function (m, i) {
+          const ratio = m.cp / Math.max(1, cp);
+          let gap;
+          if (m.key === activeKey) gap = "현재 단계";
+          else if (ratio > 1) gap = "내 스펙 ×" + (Math.round(ratio * 10) / 10) + " · 최종뎀 약 +" + Math.round((ratio - 1) * 100) + "%";
+          else gap = "내 스펙 ×" + (Math.round(ratio * 100) / 100) + " (하위 단계)";
+          return '<button type="button" class="sp-gcard' + (m.key === activeKey ? " on" : "") + '" data-gpreset="' + m.key + '">' +
+            '<div class="sp-gcard-top"><span class="sp-grank">' + (i + 1) + '</span><span class="sp-gname">' + esc(m.name) + '</span>' +
+            (m.key === activeKey ? '<span class="sp-gnow">현재</span>' : '') + '</div>' +
+            '<div class="sp-gcp">Lv.' + m.level + ' · 전투력 ' + esc(m.cpText) + '</div>' +
+            '<div class="sp-ggear">' + esc(m.gear) + '</div>' +
+            '<div class="sp-gpot">' + esc(m.pot) + '</div>' +
+            '<div class="sp-ggap' + (m.key === activeKey ? " now" : "") + '">' + esc(gap) + '</div>' +
+            '</button>';
+        }).join("");
+        const idx = BOSS_PRESET_META.map(function (m) { return m.key; }).indexOf(activeKey);
+        const next = BOSS_PRESET_META[idx + 1];
+        let note;
+        if (next) {
+          const r = next.cp / Math.max(1, cp);
+          note = '다음 목표 <b>' + esc(next.name) + '</b> — 전투력 ' + esc(cpStr(cp)) + ' → ' + esc(next.cpText) +
+            ' (약 ×' + (Math.round(r * 10) / 10) + ', 최종뎀 환산 시 대략 +' + Math.round((r - 1) * 100) + '% 필요)' +
+            (next.level > S.char.level ? ' · 레벨 ' + S.char.level + ' → Lv.' + next.level : '') +
+            '. 카드를 누르면 그 단계 샘플로 바로 바뀌어요. 전투력·최종뎀 배율은 대략적인 기준이에요.';
+        } else {
+          note = '<b>익흉 2인</b> 최상위 단계 — 22성 해방 제네무기·에테르넬·칠흑과 쌍레가 기준이에요.';
+        }
+        document.getElementById("spGuideNote").innerHTML = note;
+      }
+
+      const EDIT_FIELDS = [
+        { k: "stat", label: "주스탯" }, { k: "sub", label: "부스탯" },
+        { k: "att", label: "공격력" }, { k: "cp", label: "전투력" },
+        { k: "boss", label: "보공 %" }, { k: "dmg", label: "데미지 %" },
+        { k: "critDmg", label: "크뎀 %" }, { k: "ied", label: "방무 %" },
+        { k: "statPct", label: "주스탯 % 합" }, { k: "attPct", label: "공격력 % 합" }
+      ];
+      function renderEdit() {
+        const c = S.char;
+        const g = document.getElementById("spEditGrid");
+        g.innerHTML = EDIT_FIELDS.map(function (f) {
+          const v = f.k === "cp" ? Math.round(cpOf(c)) : Math.round((c[f.k] || 0) * 10) / 10;
+          return '<span><label for="spE_' + f.k + '">' + f.label + '</label>' +
+            '<input id="spE_' + f.k + '" data-k="' + f.k + '" type="number" step="0.1" inputmode="decimal" value="' + v + '" /></span>';
+        }).join("");
+      }
+
+      /* ---------------- 렌더: 랭킹 ---------------- */
+      function renderRank() {
+        const list = document.getElementById("spRankList");
+        const c = S.char;
+        if (!c) { list.innerHTML = '<div class="sp-empty">캐릭터를 먼저 불러와 주세요.</div>'; return; }
+        const rows = S.rank.filter(function (r) { return S.cat === "all" || r.cat === S.cat; });
+        document.getElementById("spRankBadge").textContent =
+          (S.cat === "all" ? "전체 " : "") + rows.length + "개 · 1억당 최종뎀 순";
+        if (!rows.length) {
+          list.innerHTML = '<div class="sp-empty">이 필터에 해당하는 추천이 없어요. 스탯을 직접 수정하거나 다른 필터를 눌러 보세요.</div>';
+          return;
+        }
+        const maxEff = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.eff) || 0; })) || 1;
+        const tag = { sf: ["sf", "스타포스"], pot: ["pot", "잠재"], sym: ["sym", "심볼"] };
+        list.innerHTML = rows.map(function (r, i) {
+          const t = tag[r.cat] || ["sf", ""];
+          const barW = Math.max(4, Math.round((Math.abs(r.eff) / maxEff) * 100));
+          return '<button type="button" class="sp-row' + (i === 0 ? " top" : "") + '" data-rank="' + S.rank.indexOf(r) + '">' +
+            '<div class="sp-rk">' + (i + 1) + '</div>' +
+            '<div class="sp-cell-name">' +
+            '<div class="sp-up-name"><span class="sp-tag ' + t[0] + '">' + t[1] + '</span>' + esc(r.title) + '</div>' +
+            '<div class="sp-up-sub">' + esc(r.sub) + '</div>' +
+            '</div>' +
+            '<div class="sp-cell-gain"><span class="sp-col-lb">최종뎀 </span><span class="sp-gain">' + pctStr(r.gain) + '</span></div>' +
+            '<div class="sp-cell-cost"><span class="sp-col-lb">비용 </span><span class="sp-cost">' + eok(r.cost) + '</span></div>' +
+            '<div class="sp-cell-eff"><span class="sp-col-lb">효율 </span><span class="sp-eff-v">' + effStr(r.eff) + '</span>' +
+            '<span class="sp-eff-bar"><i style="width:' + barW + '%"></i></span></div>' +
+            '</button>';
+        }).join("");
+      }
+
+      /* ---------------- 렌더: 비교 시뮬레이터 ---------------- */
+      const ITEM_FIELDS = [
+        { k: "stat", label: "주스탯" }, { k: "att", label: "공격력" },
+        { k: "statPct", label: "주스탯 %" }, { k: "attPct", label: "공격력 %" },
+        { k: "boss", label: "보공 %" }, { k: "dmg", label: "데미지 %" },
+        { k: "crit", label: "크뎀 %" }, { k: "ied", label: "방무 %" }
+      ];
+
+      function simItemEff(side) {
+        const it = side === "cur" ? S.sim.cur : S.sim.next;
+        if (!it) return { stat: 0, att: 0, statPct: 0, attPct: 0, boss: 0, dmg: 0, crit: 0, ied: 0 };
+        const e = itemEff(it);
+        return {
+          stat: Number(it._stat !== undefined ? it._stat : e.stat) || 0,
+          att: Number(it._att !== undefined ? it._att : e.att) || 0,
+          statPct: Number(it._statPct !== undefined ? it._statPct : e.statPct) || 0,
+          attPct: Number(it._attPct !== undefined ? it._attPct : e.attPct) || 0,
+          boss: Number(it._boss !== undefined ? it._boss : e.boss) || 0,
+          dmg: Number(it._dmg !== undefined ? it._dmg : e.dmg) || 0,
+          crit: Number(it._crit !== undefined ? it._crit : e.crit) || 0,
+          ied: Number(it._ied !== undefined ? it._ied : e.ied) || 0
+        };
+      }
+      function ensureSim(force) {
+        const c = S.char;
+        if (!c) return;
+        if (force || !S.sim.cur || S.sim.cur.slot !== S.sim.slot) {
+          const found = itemBySlot(c.items, S.sim.slot);
+          S.sim.cur = found ? copyItem(found) : emptyItem(S.sim.slot);
+          S.sim.cur.mainName = c.mainName;
+        }
+        if (!S.sim.next) {
+          S.sim.next = copyItem(S.sim.cur);
+          S.sim.next.name = S.sim.cur.name;
+        }
+        S.sim.next.mainName = c.mainName;
+        S.sim.cur.mainName = c.mainName;
+      }
+
+      function itemSmax(it) {
+        return it && it.starMax !== undefined ? Number(it.starMax) : starMaxOf(it);
+      }
+      function isNoSfItem(it) {
+        return !!(it && it.name && it.name !== "— 없음 —" && itemSmax(it) <= 0);
+      }
+      function itemCardHtml(side) {
+        const it = side === "cur" ? S.sim.cur : S.sim.next;
+        const eff = simItemEff(side);
+        const noSf = isNoSfItem(it);
+        const starTxt = noSf ? "스타포스 불가" : (it.star ? "★" + it.star : "★0");
+        const sub = (it.slot || "") + " · " + starTxt + " · " + (it.grade || "잠재 없음") + (it.addGrade ? " / 에디 " + it.addGrade : "");
+        const nameEl = document.getElementById(side === "cur" ? "spCurName" : "spNewName");
+        const subEl = document.getElementById(side === "cur" ? "spCurSub" : "spNewSub");
+        nameEl.textContent = it.name || "—";
+        subEl.textContent = sub;
+        const noteEl = document.getElementById(side === "cur" ? "spCurNote" : "spNewNote");
+        if (noteEl) {
+          if (side === "cur") noteEl.textContent = noSf ? eventRingNote(it) : "";
+          else noteEl.textContent = S.sim.warn || (isNoSfItem(S.sim.cur) ? eventRingNote(S.sim.cur) : "");
+        }
+        const grid = document.getElementById(side === "cur" ? "spCurGrid" : "spNewGrid");
+        const pre = side === "cur" ? "sc" : "sn";
+        grid.innerHTML = ITEM_FIELDS.map(function (f) {
+          const v = Math.round((eff[f.k] || 0) * 10) / 10;
+          return '<span><label for="' + pre + '_' + f.k + '">' + f.label + '</label>' +
+            '<input id="' + pre + '_' + f.k + '" data-side="' + side + '" data-k="' + f.k + '" type="number" step="0.1" inputmode="decimal" value="' + v + '" /></span>';
+        }).join("");
+      }
+
+      function renderSim() {
+        if (!S.char) return;
+        ensureSim();
+        itemCardHtml("cur");
+        itemCardHtml("new");
+        document.getElementById("spCurTag").textContent = S.sim.cur && S.sim.cur.name !== "— 없음 —" ? "" : "비어 있음";
+        document.getElementById("spNewTag").textContent = "";
+        const rr = document.getElementById("spRingReplaceBtn");
+        if (rr) rr.hidden = !(isNoSfItem(S.sim.cur) && /반지/.test(String(S.sim.cur.slot || "")));
+        renderResult();
+      }
+
+      function renderResult() {
+        const c = S.char;
+        const box = document.getElementById("spResult");
+        const note = document.getElementById("spResultNote");
+        if (!c) { box.innerHTML = ""; note.textContent = ""; return; }
+        const oldEff = simItemEff("cur");
+        const newEff = simItemEff("new");
+        const after = swapItem(c, oldEff, newEff);
+        const idx0 = powerIndex(c), idx1 = powerIndex(after);
+        const gain = (idx1 / idx0 - 1) * 100;
+        const cp0 = cpOf(c), cp1 = cp0 * (idx1 / idx0);
+        const price = Number(S.sim.price);
+        const perEok = price > 0 ? gain / price : NaN;
+        const cls = gain > 0.0001 ? "up" : gain < -0.0001 ? "down" : "";
+        box.innerHTML = '<div class="sp-result-grid">' +
+          '<div class="sp-res-box ' + cls + '"><div class="k">최종뎀 변화</div>' +
+          '<div class="v">' + pctStr(gain) + '</div>' +
+          '<div class="s">' + (gain > 0 ? "지금보다 세짐" : gain < 0 ? "지금보다 약해짐" : "변화 없음") + '</div></div>' +
+          '<div class="sp-res-box ' + cls + '"><div class="k">예상 전투력</div>' +
+          '<div class="v">' + (gain >= 0 ? "+" : "-") + cpStr(Math.abs(cp1 - cp0)) + '</div>' +
+          '<div class="s">' + cpStr(cp0) + ' → ' + cpStr(cp1) + '</div></div>' +
+          '<div class="sp-res-box eff"><div class="k">가성비 (1억당)</div>' +
+          '<div class="v">' + (price > 0 ? effStr(perEok) : "—") + '</div>' +
+          '<div class="s">' + (price > 0 ? "매물 " + price + "억 기준" : "매물 가격을 넣으면 계산돼요") + '</div></div>' +
+          '</div>';
+        const lines = [];
+        lines.push("주스탯 " + comma(c.stat) + " → " + comma(after.stat) +
+          " · 공격력 " + comma(c.att) + " → " + comma(after.att));
+        lines.push("보공 " + Math.round(c.boss) + "% → " + Math.round(after.boss) +
+          "% · 방무 " + (Math.round(c.ied * 10) / 10) + "% → " + (Math.round(after.ied * 10) / 10) + "%");
+        box.innerHTML += '<div class="sp-res-box" style="margin-top:8px;background:transparent;padding:0;">' +
+          '<div class="s" style="line-height:1.7;">' + lines.map(esc).join("<br />") + '</div></div>';
+        /* 위 랭킹과 비교 */
+        if (price > 0 && isFinite(perEok)) {
+          const top = S.rank[0];
+          let cmp = "";
+          if (top && top.eff > 0) {
+            const ratio = perEok / top.eff * 100;
+            cmp = '이 매물의 효율은 <b>' + effStr(perEok) + '</b> — 랭킹 1위(' + esc(top.title) + ', ' + effStr(top.eff) + ')의 <b>' + Math.round(ratio) + '%</b>. ';
+            if (perEok >= top.eff) cmp += "지금 조건에선 <b>랭킹 1위보다 이득</b>이에요.";
+            else {
+              const better = S.rank.filter(function (r) { return r.eff > perEok; }).slice(0, 3);
+              if (better.length) {
+                cmp += "위쪽 <b>" + better.map(function (r) { return esc(r.title) + "(" + effStr(r.eff) + ")"; }).join(", ") + "</b> 쪽이 더 효율적이에요.";
+              }
+            }
+          }
+          note.innerHTML = cmp;
+        } else {
+          note.innerHTML = "매물 가격(억)을 넣으면 <b>1억당 최종뎀 %</b>와 위 랭킹 대비 효율이 함께 계산돼요.";
+        }
+      }
+
+      /* ---------------- 이벤트 ---------------- */
+      function msg(text, kind) {
+        const el = document.getElementById("spLoadMsg");
+        el.textContent = text || "";
+        el.className = "sp-msg" + (kind ? " " + kind : "");
+      }
+
+      function setChar(ch, opts) {
+        S.char = normalizeChar(ch);
+        S.pdr = S.char.pdr || 380;
+        if (opts && Object.prototype.hasOwnProperty.call(opts, "presetKey")) S.presetKey = opts.presetKey;
+        S.rank = buildRank(S.char);
+        S.sim.next = null;
+        S.sim.cur = null;
+        S.sim.warn = "";
+        syncPresetUI();
+        renderSpec();
+        renderGuide();
+        renderRank();
+        renderSim();
+        if (opts && opts.save) saveChar();
+      }
+
+      function saveChar() {
+        try {
+          const c = Object.assign({}, S.char);
+          c.items = S.char.items;
+          c.symbols = S.char.symbols;
+          localStorage.setItem(SP_NS + "char", JSON.stringify(c));
+          localStorage.setItem(SP_NS + "pdr", String(S.pdr));
+          if (S.presetKey) localStorage.setItem(SP_NS + "preset", S.presetKey);
+          else localStorage.removeItem(SP_NS + "preset");
+        } catch (e) { }
+      }
+      function loadSavedPreset() {
+        try {
+          const k = localStorage.getItem(SP_NS + "preset");
+          return k && PRESETS[k] ? k : null;
+        } catch (e) { return null; }
+      }
+      function loadSavedChar() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SP_NS + "char"));
+          if (raw && Array.isArray(raw.items)) {
+            const pdr = Number(localStorage.getItem(SP_NS + "pdr"));
+            if (pdr) raw.pdr = pdr;
+            return raw;
+          }
+        } catch (e) { }
+        return null;
+      }
+
+      function loadPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        msg("보스 프리셋을 불러왔어요 — " + p.label, "ok");
+        setChar(JSON.parse(JSON.stringify(p)), { save: true, presetKey: key });
+      }
+
+      function fillPick() {
+        const sel = document.getElementById("spPick");
+        let list = [];
+        try {
+          let raw = null;
+          if (typeof apiState !== "undefined" && apiState && Array.isArray(apiState.chars) && apiState.chars.length) {
+            raw = apiState.chars;
+          } else {
+            raw = JSON.parse(localStorage.getItem("maple_boss_split_v1:nexon_char_cache"));
+          }
+          if (Array.isArray(raw)) list = raw.filter(function (c) { return c && c.ocid; });
+        } catch (e) { }
+        list.sort(function (a, b) { return (Number(b.level) || 0) - (Number(a.level) || 0); });
+        sel.innerHTML = '<option value="">API로 불러온 캐릭터 선택 (1클릭)</option>' +
+          list.slice(0, 40).map(function (c) {
+            return '<option value="' + esc(c.ocid) + '">Lv.' + (Number(c.level) || 0) + ' ' + esc(c.name) + ' · ' + esc(c.cls || "") + '</option>';
+          }).join("");
+      }
+
+      async function loadByOcid(ocid, label) {
+        msg("넥슨 API에서 " + (label || "캐릭터") + " 정보를 불러오는 중…");
+        const btn = document.getElementById("spLoadBtn");
+        btn.disabled = true;
+        try {
+          const key = getApiKey();
+          if (!key) {
+            msg("넥슨 API 키가 없어요. 🔑 넥슨 API 연동 탭에서 키를 먼저 저장해 주세요.", "err");
+            return;
+          }
+          const based = "?ocid=" + encodeURIComponent(ocid);
+          const basic = await nexonGet("/character/basic" + based, key);
+          const statRes = await nexonGet("/character/stat" + based, key);
+          const equipRes = await nexonGet("/character/item-equipment" + based, key);
+          let symRes = null, hexaRes = null;
+          try { symRes = await nexonGet("/character/symbol-equipment" + based, key); } catch (e) { }
+          try { hexaRes = await nexonGet("/character/hexamatrix-stat" + based, key); } catch (e) { }
+          const ch = charFromApi(basic, statRes, equipRes, symRes, hexaRes, ocid);
+          ch.pdr = S.pdr;
+          setChar(ch, { save: true, presetKey: null });
+          msg("불러왔어요 · Lv." + ch.level + " " + ch.name + " (" + ch.cls + ") · 장비 " + ch.items.length + "부위", "ok");
+        } catch (e) {
+          msg(e && e.message ? e.message : "불러오지 못했어요.", "err");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function loadByName(name) {
+        const n = String(name || "").trim();
+        if (!n) { msg("캐릭터 닉네임을 입력해 주세요.", "err"); return; }
+        const key = getApiKey();
+        if (!key) { msg("넥슨 API 키가 없어요. 🔑 넥슨 API 연동 탭에서 키를 먼저 저장해 주세요.", "err"); return; }
+        msg("닉네임으로 캐릭터를 찾는 중…");
+        const btn = document.getElementById("spLoadBtn");
+        btn.disabled = true;
+        try {
+          const idRes = await nexonGet("/id?character_name=" + encodeURIComponent(n), key);
+          const ocid = idRes && idRes.ocid;
+          if (!ocid) throw new Error("캐릭터를 찾지 못했어요. 닉네임을 확인해 주세요.");
+          btn.disabled = false;
+          await loadByOcid(ocid, n);
+        } catch (e) {
+          msg(e && e.message ? e.message : "불러오지 못했어요.", "err");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* 랭킹 행 클릭 → 시뮬레이터 채우기 */
+      function applyRankToSim(r) {
+        if (!r) return;
+        if (r.cat === "sym") {
+          msg("심볼은 부위 비교 대신 위 표의 효율(1억당 %)을 그대로 보면 돼요.", "ok");
+          return;
+        }
+        const c = S.char;
+        const src = itemBySlot(c.items, r.slot);
+        if (!src) return;
+        S.sim.warn = "";
+        S.sim.slot = src.slot;
+        document.getElementById("spSlot").value = src.slot;
+        S.sim.cur = copyItem(src);
+        S.sim.cur.mainName = c.mainName;
+        const nx = copyItem(src);
+        nx.mainName = c.mainName;
+        if (r.cat === "sf") {
+          const lv = src.level;
+          const wf = isWeaponSlot(src.slot) ? 1.6 : 1;
+          const dStat = sfCumStat(lv, r.starTo) - sfCumStat(lv, r.starFrom);
+          const dAtt = (sfCumAtt(lv, r.starTo) - sfCumAtt(lv, r.starFrom)) * wf;
+          nx.star = r.starTo;
+          nx.stat = (Number(src.stat) || 0) + Math.round(dStat);
+          nx.att = (Number(src.att) || 0) + Math.round(dAtt);
+          nx.name = src.name + " ★" + r.starTo;
+        } else if (r.cat === "pot" && r.kind === "main") {
+          const three = !!r.three;
+          const mainN = c.mainName || "STR";
           nx.pot = presetPot(src, three ? "22" : "18", mainN);
           nx.grade = "레전드리";
           nx.name = src.name + " (레전 " + (three ? "3" : "2") + "줄)";
@@ -10773,6 +12800,11 @@
         document.querySelectorAll("#spPresets .sp-chip").forEach(function (b) {
           b.addEventListener("click", function () { loadPreset(b.dataset.preset); });
         });
+        document.getElementById("spGuide").addEventListener("click", function (e) {
+          const card = e.target.closest ? e.target.closest("[data-gpreset]") : null;
+          if (!card) return;
+          loadPreset(card.dataset.gpreset);
+        });
         document.querySelectorAll("#spPdrSeg button").forEach(function (b) {
           b.addEventListener("click", function () {
             S.pdr = Number(b.dataset.pdr) || 380;
@@ -10800,6 +12832,7 @@
           S.sim.slot = this.value;
           S.sim.cur = null;
           S.sim.next = null;
+          S.sim.warn = "";
           S.sim.price = "";
           document.getElementById("spPrice").value = "";
           renderSim();
@@ -10810,6 +12843,7 @@
         });
         document.getElementById("spResetBtn").addEventListener("click", function () {
           S.sim.next = null;
+          S.sim.warn = "";
           S.sim.price = "";
           document.getElementById("spPrice").value = "";
           renderSim();
@@ -10839,17 +12873,18 @@
           else S.char[k] = v;
           S.rank = buildRank(S.char);
           renderRank();
+          renderGuide();
           renderResult();
           saveChar();
         });
 
-        /* 첫 화면: 저장된 캐릭터 → 없으면 샘플 A */
+        /* 첫 화면: 저장된 캐릭터 → 없으면 검밑솔 프리셋 */
         const saved = loadSavedChar();
-        if (saved) {
-          msg("저장해 둔 캐릭터로 시작했어요. 샘플이나 API로 바꿀 수 있어요.");
-          setChar(saved);
+        if (saved && !(saved.isSample && !PRESETS[saved.id])) {
+          msg("저장해 둔 캐릭터로 시작했어요. 보스 프리셋이나 API로 바꿀 수 있어요.");
+          setChar(saved, { presetKey: saved.isSample ? saved.id : null });
         } else {
-          setChar(JSON.parse(JSON.stringify(PRESETS.a)));
+          setChar(JSON.parse(JSON.stringify(PRESETS.geom)), { presetKey: "geom" });
         }
       }
 
