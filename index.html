@@ -2936,6 +2936,12 @@
     .ml-table .ml-tpct { display: block; font-size: 0.68rem; font-weight: 700; color: var(--accent); }
     .ml-table .ml-tpct.full { color: var(--green); }
     .ml-table .d-memo { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 0.76rem; }
+    @media (max-width: 560px) {
+      .ml-table { min-width: 0; }
+      .ml-table .d-memo-col { display: none; }
+      .ml-table th, .ml-table td { padding: 8px 4px; }
+      .ml-table { font-size: 0.76rem; }
+    }
     @media (max-width: 520px) {
       .ml-cell { min-height: 68px; padding: 4px 3px 5px; }
       .ml-cdur, .ml-camt { font-size: 0.54rem; }
@@ -3329,7 +3335,7 @@
             </div>
             <div class="ml-setup-grid">
               <div class="field">
-                <label for="mlChar">캐릭터 (넥슨 API 연동 시 자동)</label>
+                <label for="mlChar">캐릭터 (API 연동 시 자동)</label>
                 <select id="mlChar">
                   <option value="">직접 입력</option>
                 </select>
@@ -7782,7 +7788,7 @@
           tbl.innerHTML = '<tbody><tr><td class="ml-empty" style="border:0; cursor:default;">이번 달 기록이 아직 없어요. 날짜를 골라 사냥 기록을 넣으면 여기에 날짜별로 모여요.</td></tr></tbody>';
           return;
         }
-        var html = '<thead><tr><th>날짜</th><th>사냥 시간</th><th class="num">기본 메소 (메제)</th><th class="num">실수령 메소</th><th>메모</th><th></th></tr></thead><tbody>';
+        var html = '<thead><tr><th>날짜</th><th>사냥 시간</th><th class="num">기본 메소 (메제)</th><th class="num">실수령 메소</th><th class="d-memo-col">메모</th><th></th></tr></thead><tbody>';
         rows.forEach(function (r) {
           var t = sumOf(r.list);
           var pct = lim ? Math.round(t.base / lim * 1000) / 10 : 0;
@@ -7798,7 +7804,7 @@
           html += '<td>' + fmtDur(t.min) + (t.n > 1 ? ' <span style="color:var(--muted);font-size:0.72rem;">' + t.n + "회</span>" : "") + "</td>";
           html += '<td class="num">' + fmtMeso(t.base) + '<span class="ml-tpct' + (pct >= 100 ? " full" : "") + '">' + (pct >= 100 ? "100% 완료" : pct + "%") + "</span></td>";
           html += '<td class="num">' + fmtMeso(netOfList(r.list)) + "</td>";
-          html += '<td><div class="d-memo" title="' + esc(memos.join(", ")) + '">' + (memos.length ? esc(memos.join(", ")) : "-") + "</div></td>";
+          html += '<td class="d-memo-col"><div class="d-memo" title="' + esc(memos.join(", ")) + '">' + (memos.length ? esc(memos.join(", ")) : "-") + "</div></td>";
           html += '<td><button type="button" class="ml-x' + (armed ? " arm" : "") + '" data-deld="' + r.ds + '">' + (armed ? "삭제?" : "✕") + "</button></td>";
           html += "</tr>";
         });
