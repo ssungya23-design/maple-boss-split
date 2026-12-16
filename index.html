@@ -10676,7 +10676,8 @@
         const noteEl = document.getElementById(side === "cur" ? "spCurNote" : "spNewNote");
         if (noteEl) {
           if (side === "cur") noteEl.textContent = noSf ? eventRingNote(it) : "";
-          else noteEl.textContent = S.sim.warn || (isNoSfItem(S.sim.cur) ? eventRingNote(S.sim.cur) : "");
+          else if (S.sim.warn) noteEl.textContent = S.sim.warn;
+          else noteEl.textContent = noSf ? eventRingNote(it) : "";
         }
         const grid = document.getElementById(side === "cur" ? "spCurGrid" : "spNewGrid");
         const pre = side === "cur" ? "sc" : "sn";
