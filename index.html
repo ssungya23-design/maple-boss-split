@@ -5847,7 +5847,7 @@
 
     const BOSS_ALIAS = {
       "검은마법사": "blackMage", "검마": "blackMage", "블랙메이지": "blackMage",
-      "힐라": "verusHilla", "진힐라": "verusHilla", "세렌": "seren", "선택받은세렌": "seren",
+      "진힐라": "verusHilla", "세렌": "seren", "선택받은세렌": "seren",
       "칼로스": "kalos", "감시자칼로스": "kalos", "대적자": "adversary", "최초의대적자": "adversary",
       "슬라임": "slime", "가디언엔젤슬라임": "slime", "흉성": "hyungseong", "찬란한흉성": "hyungseong",
       "카링": "kaling", "벨로나": "bellona", "림보": "limbo", "유피테르": "jupiter", "발드릭스": "baldrix",
@@ -5892,12 +5892,12 @@
     }
 
     /* ---- 스케줄러 응답 → 캐릭터 완료 표시 ---- */
-    /* 보스 주기: bossDaily / bossWeekly / bossMonthly, 한글(일일·주간·월간)도 받는다 */
+    /* 보스 주기: bossDaily / bossWeekly / bossMonthly, 한글(일일·일간·매일·주간·월간)도 받는다 */
     function cycleKind(item) {
       const raw = String((item && (item.cycle || item.cycle_type || item.content_cycle)) || "").trim();
       if (!raw) return "";
       const low = raw.toLowerCase();
-      if (low.indexOf("daily") >= 0 || raw.indexOf("일일") >= 0) return "daily";
+      if (low.indexOf("daily") >= 0 || raw.indexOf("일일") >= 0 || raw.indexOf("일간") >= 0 || raw.indexOf("매일") >= 0) return "daily";
       if (low.indexOf("monthly") >= 0 || raw.indexOf("월간") >= 0) return "monthly";
       if (low.indexOf("weekly") >= 0 || raw.indexOf("주간") >= 0) return "weekly";
       return "";
@@ -5915,12 +5915,17 @@
       });
       if (ch.monthly) ch.monthly.cleared = false;
 
+      /* 같은 보스가 난이도별로 여러 줄 들어올 수 있다 (등록한 난이도와 실제로 잡은 난이도가 다르면 둘 다 옴).
+         보스 단위로 묶어서 '한 줄이라도 완료'면 완료로 본다 — 뒤따르는 미완료 줄이 완료를 덮어쓰지 않게. */
+      const groups = new Map();
+      const order = [];
+
       list.forEach(function (item) {
         const bk = matchBossKey(item && item.content_name);
         const complete = String(item && item.complete_flag) === "true";
         const kind = cycleKind(item);
 
-        /* 일일 보스(자쿰·매그너스·파풀라투스 등)는 주간 12개 집계와 무관 — 통째로 건너뛴다 */
+        /* 일일 보스(자쿰·매그너스·힐라 등)는 주간 12개 집계와 무관 — 통째로 건너뛴다 */
         if (kind === "daily") {
           if (bk && complete) res.daily += 1;
           return;
@@ -5930,75 +5935,94 @@
           return;
         }
         res.matched += 1;
-        const dk = normDiff(item.difficulty);
+
+        /* 검은 마법사는 월간 — 주간/일일로 찍혀 오면 무시 */
+        if (bk === "blackMage" && kind && kind !== "monthly") return;
+        /* 일반 보스는 주간(또는 주기 미표기)만 — 월간으로 찍혀 오면 무시 */
+        if (bk !== "blackMage" && kind === "monthly") return;
+
+        let g = groups.get(bk);
+        if (!g) { g = { bk: bk, complete: [] }; groups.set(bk, g); order.push(bk); }
+        if (complete) g.complete.push(item);
+      });
+
+      order.forEach(function (bk) {
+        const g = groups.get(bk);
+        const anyComplete = g.complete.length > 0;
 
         if (bk === "blackMage") {
-          /* 검은 마법사는 월간 — 주간/일일로 찍혀 오면 무시 */
-          if (kind && kind !== "monthly") return;
-          if (!complete) return;
+          if (!anyComplete) return;
           const m = ch.monthly || (ch.monthly = newMonthly());
-          const validBm = !!(dk && BLACK_MAGE.diffs.some(function (x) { return x[0] === dk; }));
+          /* 완료된 줄이 여러 난이도면 더 비싼 난이도로 */
+          let bmDk = "";
+          g.complete.forEach(function (it) {
+            const d = normDiff(it && it.difficulty);
+            if (!d || !BLACK_MAGE.diffs.some(function (x) { return x[0] === d; })) return;
+            if (!bmDk || monthlyValue({ d: d, p: 1 }) > monthlyValue({ d: bmDk, p: 1 })) bmDk = d;
+          });
+          const validBm = !!bmDk;
           if (m.on === true) {
             m.cleared = true;
             m.pending = null;
-            if (validBm) m.d = dk;
+            if (validBm) m.d = bmDk;
             res.cleared += 1;
             return;
           }
           if (m.decided === "skip") { res.bmSkipped = true; return; }
           /* 정하지 않았으면 조용히 켜지 않고 선택창으로 넘긴다 (90개 한도에 몰래 넣지 않는다) */
-          m.pending = { d: validBm ? dk : (m.d || "hard"), at: new Date().toISOString() };
+          m.pending = { d: validBm ? bmDk : (m.d || "hard"), at: new Date().toISOString() };
           res.bmPending = true;
           return;
         }
 
-        /* 일반 보스는 주간(또는 주기 미표기)만 — 월간으로 찍혀 오면 무시 */
-        if (kind === "monthly") return;
         const boss = BOSS_MAP[bk];
         if (!boss) return;
         let cfg = ch.bosses[bk];
-        if (!complete) {
+        if (!anyComplete) {
           if (cfg) cfg.cleared = false;
           return;
         }
         res.cleared += 1;
-        const validD = !!(dk && boss.diffs.some(function (x) { return x[0] === dk; }));
+
+        /* 실제로 잡은 난이도 — 완료된 줄들 중 가장 비싼 난이도 (노멀로 잡았으면 노멀, 하드로 잡았으면 하드) */
+        let dk = "";
+        g.complete.forEach(function (it) {
+          const d = normDiff(it && it.difficulty);
+          if (!d || !boss.diffs.some(function (x) { return x[0] === d; })) return;
+          if (!dk || diffOf(boss, d)[2] > diffOf(boss, dk)[2]) dk = d;
+        });
+        const validD = !!dk;
         /* 새로 추가되는 보스만 1인으로 시작 — 이미 맞춰 둔 인원(cfg.p)은 그대로 둔다 */
         const keepP = cfg ? Math.min(Math.max(Number(cfg.p) || 1, 1), boss.max) : 1;
         if (!cfg) cfg = ch.bosses[bk] = { d: boss.diffs[0][0], p: 1, on: false, cleared: false };
         cfg.cleared = true;
         cfg.p = keepP;
-        /* 실제로 잡은 난이도를 그대로 반영 (노멀로 잡았으면 노멀, 하드로 잡았으면 하드) */
         if (validD) cfg.d = dk;
         if (!boss.diffs.some(function (x) { return x[0] === cfg.d; })) cfg.d = boss.diffs[0][0];
         if (cfg.on === true) return;
 
         const onKeys = onBossKeys(ch);
         if (onKeys.length >= CHAR_WEEKLY_LIMIT) {
-          /* 12개가 차 있으면: 아직 안 잡은(cleared 아님) 보스 중 가장 싼 것과 교체 */
+          const newVal = bossValueOf(bk, cfg);
+          /* 12개가 차 있으면: 아직 안 잡은(cleared 아님) 보스 중 새 보스보다 싼 가장 싼 것을 교체 */
           let victim = null, victimVal = Infinity;
           onKeys.forEach(function (k) {
             const c = ch.bosses[k];
             if (!c || c.cleared === true) return;
             const v = bossValueOf(k, c);
-            if (v < victimVal) { victimVal = v; victim = k; }
+            if (v < newVal && v < victimVal) { victimVal = v; victim = k; }
           });
+          /* 없으면 12개 전체에서 가장 싼 것보다 새 보스가 비쌀 때만 교체 */
+          if (!victim) {
+            onKeys.forEach(function (k) {
+              const v = bossValueOf(k, ch.bosses[k]);
+              if (v < newVal && v < victimVal) { victimVal = v; victim = k; }
+            });
+          }
           if (victim) {
             ch.bosses[victim].on = false;
             cfg.on = true;
             res.swapped.push({ out: BOSS_MAP[victim].name, "in": boss.name });
-            return;
-          }
-          /* 12개를 이미 다 잡았으면, 새로 잡은 것이 더 비쌀 때만 교체 */
-          let lowKey = null, lowVal = Infinity;
-          onKeys.forEach(function (k) {
-            const v = bossValueOf(k, ch.bosses[k]);
-            if (v < lowVal) { lowVal = v; lowKey = k; }
-          });
-          if (lowKey && bossValueOf(bk, cfg) > lowVal) {
-            ch.bosses[lowKey].on = false;
-            cfg.on = true;
-            res.swapped.push({ out: BOSS_MAP[lowKey].name, "in": boss.name });
             return;
           }
           res.capped.push(boss.name);
@@ -6211,6 +6235,7 @@
       if (!key) {
         showToast("API 키를 먼저 저장해 주세요", false);
         setView("api");
+        apiMsg("apiMsg", "API 키를 먼저 저장해 주세요", "err");
         return;
       }
       if (syncState.busy) { showToast("이미 동기화 중이에요", false); return; }
@@ -6230,7 +6255,7 @@
       if (btn) btn.disabled = true;
       if (apiBtn) apiBtn.disabled = true;
 
-      let ok = 0, skipped = 0, clearedTotal = 0, autoTotal = 0, swapTotal = 0, dailyTotal = 0, bmFound = 0;
+      let ok = 0, skipped = 0, clearedTotal = 0, autoTotal = 0, swapTotal = 0, dailyTotal = 0, bmFound = 0, errMsg = "";
       try {
         for (let i = 0; i < targets.length; i++) {
           const t = targets[i];
@@ -6248,7 +6273,13 @@
             }
             if (!data) {
               skipped += 1;
-              log("skip", nm, "건너뜀 · " + (e1.message || "조회 실패"));
+              errMsg = (e1 && e1.message) ? e1.message : "조회 실패";
+              log("skip", nm, "건너뜀 · " + errMsg);
+              if (e1 && e1.code === "NETWORK") {
+                /* 네트워크가 막힌 경우(앱 화면 등)는 나머지도 똑같이 실패 — 한 번만 알리고 멈춘다 */
+                skipped += targets.length - i - 1;
+                break;
+              }
               continue;
             }
           }
@@ -6281,11 +6312,16 @@
         saveChars("challengers");
         renderCrystal();
 
-        lastSyncInfo = "마지막 동기화 " + hhmm(new Date().toISOString()) +
-          " · " + ok + "명 반영" + (clearedTotal ? " · 완료 " + clearedTotal + "개" : "") +
-          (swapTotal ? " · 12개 교체 " + swapTotal + "개" : "") +
-          (skipped ? " · " + skipped + "명 건너뜀" : "") +
-          (autoTotal ? " · 새로 추가 " + autoTotal + "개는 1인 기준" : "");
+        const syncStamp = hhmm(new Date().toISOString());
+        if (!ok) {
+          lastSyncInfo = "마지막 동기화 실패 " + syncStamp + " · " + (errMsg || "조회 결과 없음");
+        } else {
+          lastSyncInfo = "마지막 동기화 " + syncStamp +
+            " · " + ok + "명 반영" + (clearedTotal ? " · 완료 " + clearedTotal + "개" : "") +
+            (swapTotal ? " · 12개 교체 " + swapTotal + "개" : "") +
+            (skipped ? " · " + skipped + "명 건너뜀" : "") +
+            (autoTotal ? " · 새로 추가 " + autoTotal + "개는 1인 기준" : "");
+        }
         renderApiBits();
         if (autoTotal > 0) {
           /* API에 인원 정보가 없어서 새로 들어온 보스는 1인으로 계산된다 — 그대로 알려 준다 */
@@ -6294,7 +6330,7 @@
 
         /* 캐릭터 얼굴 — 아직 없는 캐릭터만 찔끔 받아 캐시 */
         const needImg = targets.map(function (t) { return t.ch; }).filter(function (c) { return !imgOf(c); });
-        if (needImg.length) {
+        if (ok > 0 && needImg.length) {
           progress("캐릭터 얼굴 불러오는 중… " + needImg.length + "명");
           const got = await fetchCharImages(needImg);
           if (got) renderCrystal();
@@ -6304,6 +6340,8 @@
 
         if (where === "api") {
           log(ok ? "ok" : "skip", "결과", lastSyncInfo);
+        } else if (!ok) {
+          showToast("동기화 실패 · " + (errMsg || "조회 결과 없음"), false, 5200);
         } else {
           let doneMsg = "동기화 완료 · " + ok + "명 반영";
           if (swapTotal) doneMsg += " · 12개 교체 " + swapTotal;
@@ -6311,8 +6349,8 @@
           showToast(autoTotal > 0 ? doneMsg + " · " + SYNC_PARTY_NOTE : doneMsg, false, autoTotal > 0 ? 6500 : undefined);
         }
 
-        /* 검은 마법사는 조용히 넣지 않고 선택창을 띄운다 */
-        if (pendingBmChars().length) openBmModal();
+        /* 검은 마법사는 조용히 넣지 않고 선택창을 띄운다 (이번 동기화가 실패했으면 띄우지 않는다) */
+        if (ok > 0 && pendingBmChars().length) openBmModal();
       } finally {
         syncState.busy = false;
         if (btn) btn.disabled = false;
@@ -6869,7 +6907,7 @@
         } else if (lastSyncInfo) {
           hint.textContent = lastSyncInfo;
         } else {
-          hint.textContent = "ocid를 넣은 캐릭터를 스케줄러와 맞춰요 (캐릭터당 약 0.3초)";
+          hint.textContent = "ocid가 있는 캐릭터를 스케줄러와 맞춰요 (캐릭터당 약 0.3초)";
         }
       }
       const delBtn = document.getElementById("apiDeleteBtn");
