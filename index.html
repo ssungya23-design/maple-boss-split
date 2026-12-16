@@ -10155,7 +10155,8 @@
 
       function potTargetEff(it, three) {
         const wse = isWeaponSlot(it.slot);
-        const cur = itemEff(it);
+        /* 윗잠 목표는 윗잠만끼리 비교한다 (에디는 따로 계산) */
+        const cur = parsePot(it.pot || [], it.mainName || "STR");
         const eff = {};
         if (wse) {
           if (/엠블렘/.test(it.slot)) {
