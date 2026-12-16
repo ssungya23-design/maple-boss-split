@@ -3002,12 +3002,12 @@
     .ml-evt-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 720px) { .ml-evt-grid { grid-template-columns: 1.5fr 0.8fr 0.8fr 1.2fr; align-items: end; } }
     .ml-evt-grid .field { margin: 0; min-width: 0; }
-    .ml-evt-grid input[type="time"] {
+    .ml-evt-grid input.ml-evt-time {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       background: var(--surface); color: var(--text);
       font-family: "JetBrains Mono", monospace; font-size: 0.9rem; outline: none;
     }
-    .ml-evt-grid input[type="time"]:focus { border-color: var(--accent); }
+    .ml-evt-grid input.ml-evt-time:focus { border-color: var(--accent); }
     .ml-evt-form .ml-form-acts { margin-top: 10px; }
 
     /* 메제 진행 */
@@ -3604,7 +3604,7 @@
                 </div>
                 <div class="field">
                   <label for="mlEvtTime">시간 (선택)</label>
-                  <input type="time" id="mlEvtTime" />
+                  <input type="text" class="ml-evt-time" id="mlEvtTime" maxlength="5" inputmode="numeric" placeholder="21:00" autocomplete="off" />
                 </div>
                 <div class="field">
                   <label for="mlEvtTag">태그 색</label>
@@ -8705,6 +8705,25 @@
         }
       }
 
+      /* "2100" / "21:00" / "9:30" → "21:00" / "09:30" */
+      function normTime(v) {
+        var s = String(v == null ? "" : v).replace(/[^0-9:]/g, "");
+        if (!s) return "";
+        var h = 0, m = 0;
+        if (s.indexOf(":") >= 0) {
+          var parts = s.split(":");
+          h = Number(parts[0]) || 0;
+          m = (String(parts[1] || "").replace(/[^0-9]/g, "") + "00").slice(0, 2);
+          m = Number(m) || 0;
+        } else {
+          if (s.length <= 2) { h = Number(s); m = 0; }
+          else { h = Number(s.slice(0, s.length - 2)); m = Number(s.slice(-2)); }
+        }
+        if (h > 23) h = 23;
+        if (m > 59) m = 59;
+        return pad2(h) + ":" + pad2(m);
+      }
+
       function addEvent() {
         var ds = ml.sel || todayStr();
         var title = String($("mlEvtTitle").value || "").trim();
@@ -8717,7 +8736,7 @@
         list.push({
           id: newId("e"),
           title: title.slice(0, 40),
-          time: String($("mlEvtTime").value || "").slice(0, 5),
+          time: normTime($("mlEvtTime").value),
           memo: String($("mlEvtMemo").value || "").trim().slice(0, 40),
           tag: ($("mlEvtTag") && $("mlEvtTag").value) || "hunt",
           at: new Date().toISOString()
