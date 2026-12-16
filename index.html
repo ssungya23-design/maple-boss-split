@@ -2834,8 +2834,8 @@
     .ml-dow .sun { color: #d94848; }
     .ml-dow .sat { color: #3b6fd4; }
     .ml-cell {
-      min-width: 0; min-height: 76px; padding: 5px 4px 6px;
-      display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+      min-width: 0; min-height: 72px; padding: 5px 5px 6px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 3px;
       border: 1px solid var(--border); border-radius: 9px;
       background: var(--surface-2); color: var(--text);
       font-family: inherit; text-align: left; cursor: pointer; overflow: hidden;
@@ -2847,19 +2847,28 @@
     .ml-cell.full { background: var(--green-soft); border-color: transparent; }
     .ml-cell:hover { border-color: var(--accent); }
     .ml-cell.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-    .ml-cell.today .ml-num { background: var(--accent); color: #fff; }
     .ml-num {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 18px; height: 18px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 800; font-family: "JetBrains Mono", monospace;
+      width: 19px; height: 19px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800; font-family: "JetBrains Mono", monospace;
+      color: var(--muted);
     }
+    .ml-cell.has .ml-num { color: var(--text); }
+    .ml-cell.today .ml-num { background: var(--accent); color: #fff; }
     .ml-cdur { font-size: 0.58rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ml-mini { display: block; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .ml-mini { display: block; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
     .ml-mini > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
     .ml-cell.full .ml-mini > i { background: var(--green); }
     .ml-cpct { font-family: "JetBrains Mono", monospace; font-size: 0.56rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
     .ml-cell.full .ml-cpct { color: var(--green); }
-    .ml-camt { font-family: "JetBrains Mono", monospace; font-size: 0.58rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.75; }
+    .ml-camt { font-family: "JetBrains Mono", monospace; font-size: 0.58rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (min-width: 640px) {
+      .ml-num { width: 21px; height: 21px; font-size: 0.82rem; }
+      .ml-cdur { font-size: 0.7rem; }
+      .ml-cpct { font-size: 0.68rem; }
+      .ml-camt { font-size: 0.68rem; opacity: 0.8; }
+      .ml-cell { gap: 4px; padding: 6px 6px 7px; min-height: 76px; }
+    }
     .ml-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 0.72rem; color: var(--muted); }
     .ml-legend .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; border: 1px solid var(--border); vertical-align: -1px; }
     .ml-legend .lg-none { background: var(--surface-2); }
@@ -8042,7 +8051,7 @@
           ml.cfg.mobLv = mob;
           ml.cfg.kills6 = kills;
           saveCfg();
-          showToast("기본 메소 " + fmtMeso(est) + "로 추정했어요 · " + fmtDur(min), false);
+          showToast("기본 메소 " + fmtMeso(est) + "으로 추정했어요 · " + fmtDur(min), false);
         });
 
         /* 미리보기 갱신 */
