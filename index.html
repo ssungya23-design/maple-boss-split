@@ -4495,12 +4495,13 @@
       localStorage.setItem(STORAGE_PREFIX + k, typeof v === "string" ? v : JSON.stringify(v));
     }
 
-    /* 저장된 이름이 예전 기본값(파티장 (나), 파티원 1…)과 정확히 같으면 빈 아이디로 취급 */
+    /* 저장된 이름이 예전 기본값(파티장 (나), 파티원 1·2…)과 같으면 빈 아이디로 취급
+       메이플 닉네임에는 공백·괄호가 들어갈 수 없으므로 실제 아이디를 지울 일은 없다 */
     function cleanSavedName(name, isLeader, idx) {
       const raw = String(name ?? "").trim();
       if (!raw) return "";
-      if (isLeader && raw === "파티장 (나)") return "";
-      if (!isLeader && raw === `파티원 ${idx}`) return "";
+      if (raw === "파티장 (나)") return "";
+      if (/^파티원 \d+$/.test(raw)) return "";
       return raw;
     }
 
