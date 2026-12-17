@@ -334,6 +334,13 @@
       opacity: 0.75;
     }
 
+    /* 좁은 휴대폰에서는 라벨을 접고 placeholder로만 알려 줍니다 */
+    @media (max-width: 380px) {
+      .id-field .id-label {
+        display: none;
+      }
+    }
+
     .member-hint {
       font-size: 0.76rem;
       color: var(--muted);
@@ -4467,7 +4474,7 @@
             const looksLikeOldWeights = sumW > 0 && sumW < 20;
             return saved.map((m, idx) => ({
               ...m,
-              name: cleanSavedName(m.name, !!m.isLeader),
+              name: cleanSavedName(m.name, !!m.isLeader, idx),
               tariffMode: m.tariffMode || (m.crossServer ? "shared" : "same"),
               weight: looksLikeOldWeights
                 ? (idx === 0
@@ -4488,12 +4495,12 @@
       localStorage.setItem(STORAGE_PREFIX + k, typeof v === "string" ? v : JSON.stringify(v));
     }
 
-    /* 저장된 이름이 예전 기본값(파티장 (나), 파티원 1…)이면 빈 아이디로 취급 */
-    function cleanSavedName(name, isLeader) {
+    /* 저장된 이름이 예전 기본값(파티장 (나), 파티원 1…)과 정확히 같으면 빈 아이디로 취급 */
+    function cleanSavedName(name, isLeader, idx) {
       const raw = String(name ?? "").trim();
       if (!raw) return "";
-      if (isLeader && /^파티장(\s*\(나\))?$/.test(raw)) return "";
-      if (/^파티원\s*\d+$/.test(raw)) return "";
+      if (isLeader && raw === "파티장 (나)") return "";
+      if (!isLeader && raw === `파티원 ${idx}`) return "";
       return raw;
     }
 
@@ -4557,7 +4564,7 @@
         const nameInput = document.createElement("input");
         nameInput.type = "text";
         nameInput.value = m.name || "";
-        nameInput.placeholder = m.isLeader ? "캐릭터 아이디 (비우면 파티장)" : `캐릭터 아이디 (비우면 파티원 ${idx})`;
+        nameInput.placeholder = "캐릭터 아이디 입력";
         nameInput.maxLength = 20;
         nameInput.autocomplete = "off";
         nameInput.spellcheck = false;
