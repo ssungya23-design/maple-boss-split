@@ -6953,7 +6953,7 @@
         const hildeSumEl = card.querySelector('[data-role="hildesum"]');
         if (hildeSumEl) {
           const showHildeSum = crystal.tab === "challengers" && b.hildeVal > 0;
-          hildeSumEl.style.display = showHildeSum ? "" : "none";
+          hildeSumEl.classList.toggle("off", !showHildeSum);
           hildeSumEl.textContent = showHildeSum ? "+ " + fmtEokMan(b.hildeVal) + " (시즌보스)" : "";
           hildeSumEl.title = showHildeSum
             ? "시즌 보스 · " + HILDE.name + " " + hildeLabel(b.hildeDiff) + " 획득 메소 " + fmtNum(b.hildeVal) +
