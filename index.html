@@ -12928,7 +12928,9 @@
         html += '<div class="sc-mini-list">' + mins.map(function (m, i) {
           const lv = Number(m.ch.level) || Number(m.rec && m.rec.character_level) || 0;
           const cls = m.ch.cls || (m.rec && m.rec.character_class) || "";
-          const who = [lv ? "Lv." + lv : "", cls].filter(Boolean).join(" · ");
+          const worldRaw = entryWorldName(m);
+          const worldName = worldRaw === "월드 미상" ? "" : worldRaw;
+          const who = [lv ? "Lv." + lv : "", cls, worldName].filter(Boolean).join(" · ");
           const nm = m.ch.name || (m.rec && m.rec.character_name) || "캐릭터";
           return '<div class="sc-mini-row">' +
             '<button type="button" class="sc-mini-jump" data-jump="' + escS(m.ch.ocid) + '">' +
