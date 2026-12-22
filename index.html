@@ -3544,7 +3544,9 @@
       .sc-left .sc-stat { padding: 7px 9px; }
       .sc-left .sc-bar { margin-top: 5px; }
       .sc-left .sc-mini-list { margin-top: 7px; gap: 3px; }
-      .sc-left .sc-mini-row { padding: 4px 8px; min-height: 28px; }
+      .sc-left .sc-mini-row { padding: 2px 3px 2px 2px; min-height: 30px; }
+      .sc-left .sc-mini-jump { padding: 3px 6px; gap: 2px 8px; min-height: 28px; }
+      .sc-left .sc-mini-row .sc-mv { min-width: 28px; min-height: 28px; font-size: 0.64rem; }
       .sc-left .sc-park-grid { gap: 6px; }
       .sc-left .sc-park-world { padding: 6px 8px; }
       .sc-left .sc-park-world-head { margin-bottom: 5px; }
@@ -3595,8 +3597,27 @@
     .sc-bar.weekly > i { background: var(--gem); }
     .sc-bar.boss > i { background: var(--green); }
     .sc-mini-list { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .sc-mini-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; padding: 8px 10px; cursor: pointer; font-family: inherit; color: inherit; text-align: left; min-height: 40px; }
+    .sc-mini-row { display: flex; align-items: center; gap: 3px; width: 100%; border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; padding: 3px 4px 3px 3px; min-height: 40px; }
     .sc-mini-row:hover { border-color: var(--accent); }
+    .sc-mini-jump { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; border: 0; background: transparent; border-radius: 7px; padding: 5px 7px; cursor: pointer; font-family: inherit; color: inherit; text-align: left; min-height: 34px; }
+    .sc-mini-jump:hover { background: var(--accent-soft); }
+    .sc-mini-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    /* 캐릭터 순서 이동 버튼 (상세 카드 헤더 · 한눈에 요약 행) */
+    .sc-ord { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+    .sc-mv { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font-family: inherit; font-size: 0.78rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .sc-mv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .sc-mv:active:not(:disabled) { background: var(--accent-soft); transform: translateY(1px); }
+    .sc-mv:disabled { opacity: 0.3; cursor: default; }
+    .sc-mv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sc-mini-row .sc-mv { min-width: 34px; min-height: 34px; font-size: 0.7rem; border-radius: 8px; }
+    .sc-ord-hint { margin: 8px 2px 0; font-size: 0.7rem; font-weight: 600; color: var(--muted); line-height: 1.5; }
+    .sc-cc-id { cursor: grab; }
+    .sc-cc-id:active { cursor: grabbing; }
+    .sc-cc-id img { -webkit-user-drag: none; user-select: none; }
+    .sc-grip { flex: 0 0 auto; font-size: 0.9rem; line-height: 1; color: var(--muted); user-select: none; -webkit-user-select: none; letter-spacing: -3px; padding-right: 1px; }
+    .sc-char-card.dragging { opacity: 0.45; }
+    .sc-char-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    @media (hover: none), (pointer: coarse) { .sc-grip { display: none; } .sc-cc-id { cursor: default; } }
     .sc-mini-id { flex: 1 1 150px; min-width: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
     .sc-mini-name { max-width: 100%; font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sc-mini-sub { font-size: 0.68rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -3611,6 +3632,7 @@
     .sc-cc-tag { display: inline-block; font-size: 0.62rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; margin-left: 5px; }
     .sc-cc-right { display: flex; align-items: center; gap: 6px; }
     .sc-date-tag { font-size: 0.66rem; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+    @media (min-width: 1200px) { .sc-right #scResults > .sc-ord-hint:first-child { margin-top: 0; } }
     .sc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 560px) { .sc-stats { grid-template-columns: 1fr; } }
     .sc-cols { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
@@ -12178,6 +12200,7 @@
       const SC_DATE = SC_NS + "date";
       const SC_WORLD = SC_NS + "world";
       const SC_PICK = SC_NS + "pickFold";
+      const SC_ORDER = SC_NS + "order";
       const SC_MAX_SEL = 8;
       const SC_GAP_MS = 300;
 
@@ -12223,6 +12246,12 @@
         q: "",
         world: (function () { try { return localStorage.getItem(SC_WORLD) || "all"; } catch (e) { return "all"; } })(),
         pickCollapsed: (function () { try { return localStorage.getItem(SC_PICK) === "1"; } catch (e) { return false; } })(),
+        order: (function () {
+          try {
+            const raw = JSON.parse(localStorage.getItem(SC_ORDER));
+            return Array.isArray(raw) ? raw.filter(function (x) { return typeof x === "string" && x; }) : [];
+          } catch (e) { return []; }
+        })(),
         date: (function () { try { return localStorage.getItem(SC_DATE) || ""; } catch (e) { return ""; } })(),
         data: {},
         err: {},
@@ -12233,6 +12262,7 @@
       };
       if (!Array.isArray(sc.sel)) sc.sel = null;
       if (!Array.isArray(sc.fav)) sc.fav = [];
+      if (!Array.isArray(sc.order)) sc.order = [];
       if (!sc.flt || typeof sc.flt !== "object") sc.flt = { regOnly: true, undoneOnly: false };
       if (sc.flt.regOnly === undefined) sc.flt.regOnly = true;
       if (sc.flt.undoneOnly === undefined) sc.flt.undoneOnly = false;
@@ -12403,13 +12433,57 @@
         }
         return out.slice(0, SC_MAX_SEL);
       }
-      function activeChars() {
+      function activeCharsUnordered() {
         if (sc.sample) return sampleCharDefs();
         const map = {};
         allChars().forEach(function (c) { map[c.ocid] = c; });
         return (sc.sel || []).map(function (id) {
           return map[id] || { ocid: id, name: "불러온 캐릭터", world: "", cls: "", level: 0, server: "normal" };
         });
+      }
+      /* 사용자가 정한 순서(sc.order)대로 정렬. 저장된 순서에 없는 새 캐릭터는 뒤에 원래 순서 그대로 붙는다. */
+      function sortByOrder(list) {
+        if (!sc.order || !sc.order.length) return list.slice();
+        const pos = {};
+        sc.order.forEach(function (id, i) { id = String(id); if (pos[id] === undefined) pos[id] = i; });
+        return list.map(function (c, i) { return { c: c, i: i, o: pos[String(c.ocid)] }; })
+          .sort(function (a, b) {
+            const ao = a.o === undefined ? Infinity : a.o, bo = b.o === undefined ? Infinity : b.o;
+            return ao === bo ? a.i - b.i : ao - bo;
+          })
+          .map(function (x) { return x.c; });
+      }
+      function activeChars() { return sortByOrder(activeCharsUnordered()); }
+      function persistOrderFromList(list) {
+        const ids = list.map(function (c) { return String(c.ocid); });
+        const rest = (sc.order || []).filter(function (id) { return ids.indexOf(String(id)) < 0; });
+        sc.order = ids.concat(rest);
+        writeJSON(SC_ORDER, sc.order);
+      }
+      function moveCharOrder(ocid, dir) {
+        ocid = String(ocid);
+        const list = activeChars();
+        const from = list.findIndex(function (c) { return String(c.ocid) === ocid; });
+        const to = from + (dir < 0 ? -1 : 1);
+        if (from < 0 || to < 0 || to >= list.length) return false;
+        const item = list.splice(from, 1)[0];
+        list.splice(to, 0, item);
+        persistOrderFromList(list);
+        refreshViews();
+        return true;
+      }
+      function reorderCharTo(ocid, targetOcid) {
+        ocid = String(ocid); targetOcid = String(targetOcid);
+        if (ocid === targetOcid) return false;
+        const list = activeChars();
+        const from = list.findIndex(function (c) { return String(c.ocid) === ocid; });
+        const to = list.findIndex(function (c) { return String(c.ocid) === targetOcid; });
+        if (from < 0 || to < 0) return false;
+        const item = list.splice(from, 1)[0];
+        list.splice(to, 0, item);
+        persistOrderFromList(list);
+        refreshViews();
+        return true;
       }
       function curDateSlug() { return sc.sample ? "sample" : (sc.date || "today"); }
       function dataKey(ocid) { return curDateSlug() + "|" + ocid; }
@@ -12851,17 +12925,20 @@
             statBoxHtml("일일 숙제", dDone, dTotal, "daily", "완료") +
             statBoxHtml("주간 숙제", wDone, wTotal, "weekly", "완료") +
           '</div>';
-        html += '<div class="sc-mini-list">' + mins.map(function (m) {
+        html += '<div class="sc-mini-list">' + mins.map(function (m, i) {
           const lv = Number(m.ch.level) || Number(m.rec && m.rec.character_level) || 0;
           const cls = m.ch.cls || (m.rec && m.rec.character_class) || "";
           const who = [lv ? "Lv." + lv : "", cls].filter(Boolean).join(" · ");
           const nm = m.ch.name || (m.rec && m.rec.character_name) || "캐릭터";
-          return '<button type="button" class="sc-mini-row" data-jump="' + escS(m.ch.ocid) + '">' +
+          return '<div class="sc-mini-row">' +
+            '<button type="button" class="sc-mini-jump" data-jump="' + escS(m.ch.ocid) + '">' +
             '<span class="sc-mini-id"><span class="sc-mini-name">' + (m.ch.ocid === mo ? "⭐ " : "") + escS(nm) + '</span>' +
             (who ? '<span class="sc-mini-sub">' + escS(who) + '</span>' : '') + '</span>' +
             '<span class="sc-mini-cell">일일 <b>' + m.d.done + '/' + m.d.total + '</b></span>' +
             '<span class="sc-mini-cell">주간 <b>' + m.w.done + '/' + m.w.total + '</b></span>' +
-            '</button>';
+            '</button>' +
+            orderBtnsHtml(m.ch.ocid, nm, i, mins.length, "summary") +
+            '</div>';
         }).join("") + '</div>';
         html += '</div>';
         html += epicDungeonCardHtml(ready);
@@ -12902,7 +12979,7 @@
         if (hasPark) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>';
         return '<div class="sc-empty-items">표시할 숙제가 없어요.</div>';
       }
-      function charCardHtml(e) {
+      function charCardHtml(e, idx, total) {
         const c = e.ch, rec = e.rec, err = e.err;
         const main = !sc.sample && c.ocid === mainOcid();
         const av = (typeof makeAvatar === "function" && typeof imgOfOcid === "function") ? makeAvatar(imgOfOcid(c.ocid), c.name, "sm").outerHTML : "";
@@ -12910,13 +12987,17 @@
         const lv = Number(c.level) || Number(rec && rec.character_level) || 0;
         const cls = c.cls || (rec && rec.character_class) || "";
         const metaBits = [c.world || (rec && rec.world_name) || "", cls, lv ? "Lv." + lv : ""].filter(Boolean);
+        const canMove = total > 1;
+        const nm = c.name || (rec && rec.character_name) || "캐릭터";
         let html = '<div class="card sc-char-card" id="scCard-' + escS(c.ocid) + '" data-ocid="' + escS(c.ocid) + '">' +
-          '<div class="sc-cc-head"><div class="sc-cc-id">' + av +
-          '<div style="min-width:0;"><div class="sc-cc-nm">' + (main ? "⭐ " : "") + escS(c.name || (rec && rec.character_name) || "캐릭터") + (main ? '<span class="sc-cc-tag">대표</span>' : "") + '</div>' +
+          '<div class="sc-cc-head"><div class="sc-cc-id"' + (canMove ? ' draggable="true" title="끌어서 순서 바꾸기"' : '') + '>' +
+          (canMove ? '<span class="sc-grip" aria-hidden="true">⠿</span>' : '') + av +
+          '<div style="min-width:0;"><div class="sc-cc-nm">' + (main ? "⭐ " : "") + escS(nm) + (main ? '<span class="sc-cc-tag">대표</span>' : "") + '</div>' +
           '<div class="sc-cc-meta">' + escS(metaBits.join(" · ") || "—") + '</div></div></div>' +
           '<div class="sc-cc-right">' +
           '<span class="sc-date-tag">' + escS(dateTag) + '</span>' +
-          (sc.sample ? "" : '<button type="button" class="api-main-btn" data-refresh="' + escS(c.ocid) + '" title="이 캐릭터 다시 불러오기" aria-label="' + escS(c.name || "캐릭터") + ' 다시 불러오기">↻</button>') +
+          orderBtnsHtml(c.ocid, nm, idx, total, "results") +
+          (sc.sample ? "" : '<button type="button" class="api-main-btn" data-refresh="' + escS(c.ocid) + '" title="이 캐릭터 다시 불러오기" aria-label="' + escS(nm) + ' 다시 불러오기">↻</button>') +
           '</div></div>';
         if (err) {
           html += '<div class="sc-err-box">⚠️ ' + escS(err) + '</div></div>';
@@ -12960,8 +13041,42 @@
         }
         let html = "";
         if (sc.sample) html += '<div class="sc-sample-banner">🧪 샘플 데이터 미리보기 중 — 실제 캐릭터 기록이 아니에요. API 키를 저장하면 진짜 숙제 현황이 나와요.</div>';
-        entries.forEach(function (e) { html += charCardHtml(e); });
+        if (entries.length > 1) html += '<div class="sc-ord-hint">↕ 카드 헤더(⠿)를 끌어서 놓거나 ▲ ▼ 버튼으로 캐릭터 순서를 바꿀 수 있어요. 바꾼 순서는 자동 저장돼요.</div>';
+        entries.forEach(function (e, i) { html += charCardHtml(e, i, entries.length); });
         box.innerHTML = html;
+      }
+      /* ---- 캐릭터 순서 버튼 도우미 ---- */
+      function orderBtnsHtml(ocid, name, idx, total, where) {
+        if (total < 2) return "";
+        const nm = name || "캐릭터";
+        return '<span class="sc-ord" role="group" aria-label="' + escS(nm) + ' 순서 이동">' +
+          '<button type="button" class="sc-mv" data-sc-move="' + escS(ocid) + '" data-sc-dir="-1" data-sc-where="' + escS(where) + '" title="위로 이동" aria-label="' + escS(nm) + ' 위로 이동"' + (idx <= 0 ? " disabled" : "") + '>▲</button>' +
+          '<button type="button" class="sc-mv" data-sc-move="' + escS(ocid) + '" data-sc-dir="1" data-sc-where="' + escS(where) + '" title="아래로 이동" aria-label="' + escS(nm) + ' 아래로 이동"' + (idx >= total - 1 ? " disabled" : "") + '>▼</button>' +
+          '</span>';
+      }
+      function restoreMoveFocus(ocid, dir, where) {
+        const box = $(where === "summary" ? "scSummary" : "scResults");
+        if (!box) return;
+        const btns = box.querySelectorAll("[data-sc-move]");
+        let target = null, alt = null;
+        for (let i = 0; i < btns.length; i++) {
+          const b = btns[i];
+          if (String(b.getAttribute("data-sc-move")) !== String(ocid) || b.disabled) continue;
+          if (b.getAttribute("data-sc-dir") === String(dir)) { target = b; break; }
+          if (!alt) alt = b;
+        }
+        if (!target) target = alt;
+        if (target && target.focus) {
+          try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) { } }
+        }
+      }
+      let scDragOcid = null;
+      function clearDragState() {
+        const box = $("scResults");
+        if (!box) return;
+        Array.prototype.forEach.call(box.querySelectorAll(".sc-char-card"), function (el) {
+          el.classList.remove("dragging", "drag-over");
+        });
       }
 
       /* ---- 조회 ---- */
@@ -13303,6 +13418,14 @@
         const summary = $("scSummary");
         if (summary) {
           summary.addEventListener("click", function (e) {
+            const mv = e.target && e.target.closest ? e.target.closest("[data-sc-move]") : null;
+            if (mv) {
+              if (mv.disabled) return;
+              const ocid = mv.getAttribute("data-sc-move");
+              const dir = Number(mv.getAttribute("data-sc-dir")) || 0;
+              if (moveCharOrder(ocid, dir)) restoreMoveFocus(ocid, dir, "summary");
+              return;
+            }
             const rfAll = e.target && e.target.closest ? e.target.closest("[data-sc-refresh-all]") : null;
             if (rfAll) {
               if (sc.sample) { loadSample(); return; }
@@ -13319,10 +13442,64 @@
         const results = $("scResults");
         if (results) {
           results.addEventListener("click", function (e) {
+            const mv = e.target && e.target.closest ? e.target.closest("[data-sc-move]") : null;
+            if (mv) {
+              if (mv.disabled) return;
+              const ocid = mv.getAttribute("data-sc-move");
+              const dir = Number(mv.getAttribute("data-sc-dir")) || 0;
+              if (moveCharOrder(ocid, dir)) restoreMoveFocus(ocid, dir, "results");
+              return;
+            }
             const btn = e.target && e.target.closest ? e.target.closest("[data-refresh]") : null;
             if (!btn) return;
             sc.netBlocked = false;
             fetchSelected(true, btn.getAttribute("data-refresh"));
+          });
+          /* 카드 헤더(.sc-cc-id)를 끌어서 다른 카드에 놓으면 그 자리로 이동 (데스크톱 마우스) */
+          results.addEventListener("dragstart", function (e) {
+            const handle = e.target && e.target.closest ? e.target.closest(".sc-cc-id") : null;
+            if (!handle || !handle.getAttribute("draggable")) return;
+            const card = handle.closest(".sc-char-card");
+            if (!card) return;
+            const id = card.getAttribute("data-ocid") || "";
+            if (!id) return;
+            scDragOcid = id;
+            card.classList.add("dragging");
+            try {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", id);
+            } catch (err) { }
+          });
+          results.addEventListener("dragover", function (e) {
+            if (!scDragOcid) return;
+            const card = e.target && e.target.closest ? e.target.closest(".sc-char-card") : null;
+            if (!card) return;
+            e.preventDefault();
+            try { e.dataTransfer.dropEffect = "move"; } catch (err) { }
+            const id = card.getAttribute("data-ocid");
+            Array.prototype.forEach.call(results.querySelectorAll(".sc-char-card.drag-over"), function (el) {
+              if (el !== card) el.classList.remove("drag-over");
+            });
+            if (id !== scDragOcid) card.classList.add("drag-over");
+          });
+          results.addEventListener("dragleave", function (e) {
+            const card = e.target && e.target.closest ? e.target.closest(".sc-char-card") : null;
+            if (card && !card.contains(e.relatedTarget)) card.classList.remove("drag-over");
+          });
+          results.addEventListener("drop", function (e) {
+            if (!scDragOcid) return;
+            const card = e.target && e.target.closest ? e.target.closest(".sc-char-card") : null;
+            if (!card) return;
+            e.preventDefault();
+            const from = scDragOcid;
+            const to = card.getAttribute("data-ocid") || "";
+            scDragOcid = null;
+            clearDragState();
+            reorderCharTo(from, to);
+          });
+          results.addEventListener("dragend", function () {
+            scDragOcid = null;
+            clearDragState();
           });
         }
       }
