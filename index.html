@@ -3667,6 +3667,8 @@
     .sc-park-badge.done { background: var(--green-soft); color: var(--green); }
     .sc-park-badge.todo { background: var(--warn-soft); color: var(--warn); }
     .sc-park-tag-unreg { flex: 0 0 auto; font-size: 0.6rem; font-weight: 800; color: var(--muted); border: 1px solid var(--border); background: var(--surface); border-radius: 5px; padding: 1px 4px; }
+    .sc-park-hidden-note { margin-top: 8px; font-size: 0.7rem; font-weight: 600; color: var(--muted); line-height: 1.45; }
+    .sc-park-hidden-note b { color: var(--ink, inherit); font-weight: 800; }
 
   </style>
 </head>
@@ -12734,19 +12736,26 @@
           '</div>';
       }
       function monsterParkCardHtml(entries) {
+        // 조회된 모든 월드를 항상 함께 표시한다. 서버 필터 칩(sc.world)은 캐릭터 고르기용이라 여기서는 쓰지 않음.
         const groups = monsterParkGroups(entries);
         const hasRaw = groups.some(function (g) { return Object.keys(g.items).length > 0; });
         if (!hasRaw) return "";
-        const worldSel = sc.world && sc.world !== "all" ? sc.world : "";
-        let shown = 0, hiddenByFltr = 0;
+        let shown = 0, hiddenByFltr = 0, hiddenByRegOnly = 0;
         const groupsHtml = groups.map(function (g) {
-          const rows = Object.keys(g.items).map(function (k) { return g.items[k]; }).filter(function (row) {
+          const allRows = Object.keys(g.items).map(function (k) { return g.items[k]; });
+          const rows = allRows.filter(function (row) {
             if (sc.flt.regOnly && !row.reg) return false;
             if (sc.flt.undoneOnly && row.st.state !== "todo") return false;
             return true;
           }).sort(parkSort);
-          if (!rows.length) { hiddenByFltr += 1; return ""; }
-          if (worldSel && g.world !== worldSel) return "";
+          if (!rows.length) {
+            hiddenByFltr += 1;
+            // '등록 항목만' 때문에 통째로 숨겨진 월드(미등록 항목만 있는 월드)는 따로 셈
+            if (sc.flt.regOnly && allRows.some(function (row) {
+              return !(sc.flt.undoneOnly && row.st.state !== "todo");
+            })) hiddenByRegOnly += 1;
+            return "";
+          }
           shown += 1;
           const sub = g.chars.length > 1 ? "캐릭터 " + g.chars.length + "명 데이터 병합" : "캐릭터 1명 기준";
           const who = g.chars.join(", ");
@@ -12761,13 +12770,6 @@
         let body;
         if (shown > 0) {
           body = '<div class="sc-park-grid">' + groupsHtml + '</div>';
-        } else if (worldSel) {
-          const hasWorld = groups.some(function (g) { return g.world === worldSel; });
-          body = '<div class="sc-empty">' +
-            (hasWorld
-              ? "선택한 월드(<b>" + escS(worldSel) + "</b>)에는 필터에 걸리는 몬스터파크 항목이 없어요."
-              : "선택한 월드(<b>" + escS(worldSel) + "</b>)에 불러온 몬스터파크 기록이 없어요. 다른 월드를 불러오거나 월드 칩을 <b>전체</b>로 바꿔 보세요.") +
-            '</div>';
         } else if (hiddenByFltr > 0) {
           body = '<div class="sc-empty">' + (sc.flt.undoneOnly
             ? "🎉 미완료 몬스터파크가 없어요!"
@@ -12775,12 +12777,16 @@
         } else {
           body = '<div class="sc-empty">표시할 몬스터파크 항목이 없어요.</div>';
         }
+        const hiddenNote = hiddenByRegOnly > 0
+          ? '<div class="sc-park-hidden-note">미등록으로 숨겨진 월드 ' + hiddenByRegOnly + "개 · <b>등록 항목만</b> 해제 시 표시</div>"
+          : "";
         return '<div class="card sc-park-card">' +
           '<div class="card-title">' +
             '<span>🏰 월드별 몬스터파크 <span class="badge">' + shown + '개 월드</span></span>' +
             '<span class="sc-park-note">월드 공용 숙제 · 캐릭터별 집계에서 제외</span>' +
           '</div>' +
           body +
+          hiddenNote +
           '</div>';
       }
       function epicDungeonCardHtml(entries) {
