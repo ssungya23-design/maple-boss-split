@@ -3509,7 +3509,30 @@
 
     /* ================= 📋 메이플 스케줄러 ================= */
     #view-sched [hidden] { display: none !important; }
-    .sc-wrap { max-width: 1100px; }
+    .sc-wrap { max-width: 1400px; }
+    /* 데스크톱 2열 분할: 왼쪽(캐릭터 선택·요약·공용 숙제) / 오른쪽(캐릭터별 상세 카드) */
+    .sc-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .sc-left, .sc-right { min-width: 0; }
+    .sc-empty-card { margin-top: 12px; }
+    .sc-pick-title { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .sc-fold { font-size: 0.7rem; padding: 3px 9px; min-height: 28px; }
+    .sc-pick-card.collapsed .sc-pick-body { display: none; }
+    .sc-pick-card.collapsed .card-title { margin-bottom: 0; }
+    @media (min-width: 1200px) {
+      .sc-layout { grid-template-columns: minmax(320px, 360px) minmax(0, 1fr); gap: 16px; }
+      .sc-left {
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding: 2px 4px 4px 2px;
+        margin: -2px -4px -4px -2px;
+      }
+      .sc-left .sc-char-list { max-height: 220px; }
+      .sc-right #scResults > :first-child { margin-top: 0; }
+    }
     .sc-nokey { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .sc-nokey-txt { min-width: 0; flex: 1 1 260px; }
     .sc-nokey-txt b { display: block; font-size: 0.92rem; margin-bottom: 3px; }
@@ -4283,45 +4306,55 @@
             </div>
           </div>
 
-          <!-- 1. 캐릭터 선택 + 기준일 -->
-          <div class="card sc-pick-card">
-            <div class="card-title">
-              <span>1. 캐릭터 선택 <span class="sc-count" id="scPickCount"></span></span>
-              <span class="sc-title-right">
-                <label class="sc-date-lb" for="scDate">기준일</label>
-                <select id="scDate" aria-label="조회 기준일"></select>
-              </span>
+          <div class="sc-layout">
+            <div class="sc-left">
+              <!-- 1. 캐릭터 선택 + 기준일 -->
+              <div class="card sc-pick-card" id="scPickCard">
+                <div class="card-title">
+                  <span class="sc-pick-title">1. 캐릭터 선택 <span class="sc-count" id="scPickCount"></span>
+                    <button type="button" class="pill sc-fold" id="scPickFold" aria-expanded="true" aria-controls="scPickBody" aria-label="캐릭터 선택 접기">접기 ▴</button>
+                  </span>
+                  <span class="sc-title-right">
+                    <label class="sc-date-lb" for="scDate">기준일</label>
+                    <select id="scDate" aria-label="조회 기준일"></select>
+                  </span>
+                </div>
+                <div class="sc-pick-body" id="scPickBody">
+                  <div class="sc-quick" id="scQuick"></div>
+                  <div class="world-chips sc-world-chips" id="scWorldChips" role="group" aria-label="서버(월드)별로 보기" hidden></div>
+                  <div class="api-tools" id="scSearchRow">
+                    <input id="scSearch" type="search" placeholder="캐릭터 이름 · 직업 검색" aria-label="캐릭터 이름·직업 검색" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                  </div>
+                  <div class="sc-char-list" id="scCharList"></div>
+                  <p class="sp-note">
+                    오늘 현황은 <b>date 파라미터 없이</b> 실시간으로 요청하고, 과거 날짜는 최대 14일 전까지 볼 수 있어요.
+                    넥슨 API 호출은 <b>브라우저에서 열었을 때만</b> 됩니다(앱 화면은 외부 통신이 막혀 있어 샘플로 미리볼 수 있어요).
+                  </p>
+                </div>
+                <div class="sc-pick-foot">
+                  <button type="button" class="sp-btn primary" id="scFetchBtn">🔄 선택 캐릭터 숙제 불러오기</button>
+                  <button type="button" class="sp-btn" id="scApiListBtn" hidden>📥 계정 캐릭터 목록 불러오기</button>
+                  <button type="button" class="sp-btn" id="scSampleBtn">🧪 샘플로 미리보기</button>
+                  <span class="api-msg" id="scMsg"></span>
+                </div>
+              </div>
+
+              <!-- 보기 필터 -->
+              <div class="card sc-filter-bar" id="scFilterBar" hidden>
+                <span class="sc-filter-lb">보기</span>
+                <button type="button" class="pill sc-filter" id="scFltReg" aria-pressed="true">✅ 인게임 스케줄러 등록 항목만</button>
+                <button type="button" class="pill sc-filter" id="scFltUndone" aria-pressed="false">⏳ 미완료만 보기</button>
+              </div>
+
+              <!-- 요약 카드 + 공용 숙제(계정 공용 에픽 던전 · 월드별 몬스터파크) -->
+              <div id="scSummary"></div>
             </div>
-            <div class="sc-quick" id="scQuick"></div>
-            <div class="world-chips sc-world-chips" id="scWorldChips" role="group" aria-label="서버(월드)별로 보기" hidden></div>
-            <div class="api-tools" id="scSearchRow">
-              <input id="scSearch" type="search" placeholder="캐릭터 이름 · 직업 검색" aria-label="캐릭터 이름·직업 검색" autocomplete="off" autocapitalize="off" spellcheck="false" />
+
+            <div class="sc-right">
+              <!-- 캐릭터별 숙제 현황 -->
+              <div id="scResults"></div>
             </div>
-            <div class="sc-char-list" id="scCharList"></div>
-            <div class="sc-pick-foot">
-              <button type="button" class="sp-btn primary" id="scFetchBtn">🔄 선택 캐릭터 숙제 불러오기</button>
-              <button type="button" class="sp-btn" id="scApiListBtn" hidden>📥 계정 캐릭터 목록 불러오기</button>
-              <button type="button" class="sp-btn" id="scSampleBtn">🧪 샘플로 미리보기</button>
-              <span class="api-msg" id="scMsg"></span>
-            </div>
-            <p class="sp-note">
-              오늘 현황은 <b>date 파라미터 없이</b> 실시간으로 요청하고, 과거 날짜는 최대 14일 전까지 볼 수 있어요.
-              넥슨 API 호출은 <b>브라우저에서 열었을 때만</b> 됩니다(앱 화면은 외부 통신이 막혀 있어 샘플로 미리볼 수 있어요).
-            </p>
           </div>
-
-          <!-- 보기 필터 -->
-          <div class="card sc-filter-bar" id="scFilterBar" hidden>
-            <span class="sc-filter-lb">보기</span>
-            <button type="button" class="pill sc-filter" id="scFltReg" aria-pressed="true">✅ 인게임 스케줄러 등록 항목만</button>
-            <button type="button" class="pill sc-filter" id="scFltUndone" aria-pressed="false">⏳ 미완료만 보기</button>
-          </div>
-
-          <!-- 요약 카드 -->
-          <div id="scSummary"></div>
-
-          <!-- 캐릭터별 숙제 현황 -->
-          <div id="scResults"></div>
         </div>
       </section>
 
@@ -12122,6 +12155,7 @@
       const SC_FLT = SC_NS + "filters";
       const SC_DATE = SC_NS + "date";
       const SC_WORLD = SC_NS + "world";
+      const SC_PICK = SC_NS + "pickFold";
       const SC_MAX_SEL = 8;
       const SC_GAP_MS = 300;
 
@@ -12166,6 +12200,7 @@
         flt: readJSON(SC_FLT, { regOnly: true, undoneOnly: false }),
         q: "",
         world: (function () { try { return localStorage.getItem(SC_WORLD) || "all"; } catch (e) { return "all"; } })(),
+        pickCollapsed: (function () { try { return localStorage.getItem(SC_PICK) === "1"; } catch (e) { return false; } })(),
         date: (function () { try { return localStorage.getItem(SC_DATE) || ""; } catch (e) { return ""; } })(),
         data: {},
         err: {},
@@ -12197,7 +12232,6 @@
               { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 5, max_count: 14, quest_state: "0" },
               { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 800, max_count: 0, quest_state: "0" },
               { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
-              { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
               { content_name: "일일 퀘스트: 아케인 리버", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
               { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
@@ -12205,6 +12239,7 @@
               { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 7, max_count: 7, quest_state: "0" },
               { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
+              { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "주간 퀘스트: 세르니움", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "2" },
               { content_name: "체이서", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
@@ -12226,7 +12261,6 @@
               { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 3, max_count: 14, quest_state: "0" },
               { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 420, max_count: 0, quest_state: "0" },
               { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
-              { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "일일 퀘스트: 아케인 리버", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
               { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
@@ -12234,6 +12268,7 @@
               { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "false", now_count: 1, max_count: 1, quest_state: "0" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 2, max_count: 7, quest_state: "0" },
               { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 100, max_count: 0, quest_state: "0" },
+              { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "주간 퀘스트: 세르니움", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
               { content_name: "체이서", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
@@ -12252,7 +12287,6 @@
             { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 14, max_count: 14, quest_state: "0" },
             { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 1200, max_count: 0, quest_state: "0" },
             { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
-            { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
             { content_name: "일일 퀘스트: 카르시온", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "2" },
             { content_name: "일일 퀘스트: 탈라하트", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
             { content_name: "일일 퀘스트: 기어드락", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
@@ -12381,12 +12415,14 @@
         return { state: done ? "done" : "todo", kind: "gauge", label: done ? "완료" : "미완료", now: now, max: max };
       }
       function isReg(it) { return String(it && it.registration_flag) === "true"; }
-      /* 몬스터파크는 월드(서버) 공용 숙제 → 캐릭터별 목록·집계에서 빼고 🏰 월드별 몬스터파크 카드에서 월드당 1번만 보여 줌 */
+      /* 몬스터파크는 월드(서버) 공용, 에픽 던전은 메이플 ID(계정) 공용 숙제 → 캐릭터별 목록·집계에서 빼고 공용 숙제 카드에서 따로 보여 줌 */
       function isMonsterPark(it) { return /몬스터파크/.test(String((it && it.content_name) || "")); }
+      function isEpicDungeon(it) { return /에픽\s*던전|하이마운틴|앵글러\s*컴퍼니|악몽선경/.test(String((it && it.content_name) || "")); }
+      function isCommonHw(it) { return isMonsterPark(it) || isEpicDungeon(it); }
       function summarize(items) {
         let total = 0, done = 0;
         (Array.isArray(items) ? items : []).forEach(function (it) {
-          if (!it || isMonsterPark(it)) return;
+          if (!it || isCommonHw(it)) return;
           const st = contentState(it);
           if (st.state === "locked") return;
           if (sc.flt.regOnly && !isReg(it)) return;
@@ -12398,7 +12434,7 @@
       function buildRows(items) {
         const rows = [];
         (Array.isArray(items) ? items : []).forEach(function (it) {
-          if (!it || isMonsterPark(it)) return;
+          if (!it || isCommonHw(it)) return;
           const st = contentState(it);
           const reg = isReg(it);
           if (sc.flt.regOnly && !reg) return;
@@ -12581,6 +12617,16 @@
         renderSummary(entries);
         renderResults(entries);
       }
+      /* ---- 공용 숙제 공통 도우미 ---- */
+      /* 같은 숙제의 여러 캐릭터 기록 중 나은 쪽 선택: now_count 최댓값 → 완료 우선 → quest_state → 최신 조회 */
+      function mergeBetter(prev, cand) {
+        const pNow = Number(prev.it.now_count) || 0, cNow = Number(cand.it.now_count) || 0;
+        const pDone = prev.st.state === "done" ? 1 : 0, cDone = cand.st.state === "done" ? 1 : 0;
+        const pQs = String(prev.it.quest_state === undefined || prev.it.quest_state === null ? "" : prev.it.quest_state);
+        const cQs = String(cand.it.quest_state === undefined || cand.it.quest_state === null ? "" : cand.it.quest_state);
+        return cNow > pNow ||
+          (cNow === pNow && (cDone > pDone || (cDone === pDone && (cQs > pQs || (cQs === pQs && cand.at > prev.at)))));
+      }
       /* ---- 🏰 월드별 몬스터파크 (월드 공용 숙제) ---- */
       function entryWorldName(e) {
         return String((e.rec && e.rec.world_name) || (e.ch && e.ch.world) || "").trim() || "월드 미상";
@@ -12604,13 +12650,7 @@
               if (!prev) { grp.items[key] = cand; return; }
               // 같은 월드의 여러 캐릭터 값 병합: now_count 최댓값 → 완료 우선 → 최신 조회
               const anyReg = prev.reg || cand.reg;
-              const pNow = Number(prev.it.now_count) || 0, cNow = Number(cand.it.now_count) || 0;
-              const pDone = prev.st.state === "done" ? 1 : 0, cDone = cand.st.state === "done" ? 1 : 0;
-              const pQs = String(prev.it.quest_state === undefined || prev.it.quest_state === null ? "" : prev.it.quest_state);
-              const cQs = String(cand.it.quest_state === undefined || cand.it.quest_state === null ? "" : cand.it.quest_state);
-              const better = cNow > pNow ||
-                (cNow === pNow && (cDone > pDone || (cDone === pDone && (cQs > pQs || (cQs === pQs && cand.at > prev.at)))));
-              if (better) { cand.reg = anyReg; grp.items[key] = cand; }
+              if (mergeBetter(prev, cand)) { cand.reg = anyReg; grp.items[key] = cand; }
               else { prev.reg = anyReg; }
             });
           });
@@ -12618,6 +12658,33 @@
         return Object.keys(worlds).map(function (k) { return worlds[k]; }).sort(function (a, b) {
           return a.world.localeCompare(b.world, "ko");
         });
+      }
+      /* ---- 👤 계정 공용 · 에픽 던전 (메이플 ID 단위 숙제) ---- */
+      function epicDungeonGroup(entries) {
+        const grp = { chars: [], items: {} };
+        entries.forEach(function (e) {
+          if (!e.rec) return;
+          const nm = String(e.ch.name || (e.rec && e.rec.character_name) || "").trim();
+          let touched = false;
+          [["daily", e.rec.daily_contents], ["weekly", e.rec.weekly_contents]].forEach(function (pair) {
+            const cycle = pair[0];
+            (Array.isArray(pair[1]) ? pair[1] : []).forEach(function (it) {
+              if (!it || !isEpicDungeon(it)) return;
+              touched = true;
+              const key = cycle + "|" + String(it.content_name || "에픽 던전");
+              const st = contentState(it);
+              const cand = { cycle: cycle, it: it, st: st, reg: isReg(it), at: Number(e.at) || 0 };
+              const prev = grp.items[key];
+              if (!prev) { grp.items[key] = cand; return; }
+              // 월드와 무관하게 전체 캐릭터 중 가장 진행된 1개 상태만 남김
+              const anyReg = prev.reg || cand.reg;
+              if (mergeBetter(prev, cand)) { cand.reg = anyReg; grp.items[key] = cand; }
+              else { prev.reg = anyReg; }
+            });
+          });
+          if (touched && nm && grp.chars.indexOf(nm) < 0) grp.chars.push(nm);
+        });
+        return grp;
       }
       function parkSort(a, b) {
         if (a.cycle !== b.cycle) return a.cycle === "daily" ? -1 : 1;
@@ -12696,6 +12763,41 @@
           body +
           '</div>';
       }
+      function epicDungeonCardHtml(entries) {
+        const grp = epicDungeonGroup(entries);
+        const rawRows = Object.keys(grp.items).map(function (k) { return grp.items[k]; });
+        if (!rawRows.length) return "";
+        const rows = rawRows.filter(function (row) {
+          if (sc.flt.regOnly && !row.reg) return false;
+          if (sc.flt.undoneOnly && row.st.state !== "todo") return false;
+          return true;
+        }).sort(parkSort);
+        let body;
+        if (rows.length) {
+          const who = grp.chars.join(", ");
+          const sub = grp.chars.length > 1
+            ? "캐릭터 " + grp.chars.length + "명 중 가장 진행된 기록"
+            : "캐릭터 1명 기준";
+          body = '<div class="sc-park-world sc-acct-box" data-epic-account="1">' +
+            '<div class="sc-park-world-head">' +
+              '<span class="sc-park-world-name" title="' + escS(who) + '">계정 공용</span>' +
+              '<span class="sc-park-world-sub">' + escS(sub) + '</span>' +
+            '</div>' +
+            '<div class="sc-park-items">' + rows.map(parkItemHtml).join("") + '</div>' +
+            '</div>';
+        } else {
+          body = '<div class="sc-empty">' + (sc.flt.undoneOnly
+            ? "🎉 미완료 에픽 던전이 없어요!"
+            : "인게임 스케줄러에 등록된 에픽 던전 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.") + '</div>';
+        }
+        return '<div class="card sc-park-card sc-epic-card">' +
+          '<div class="card-title">' +
+            '<span>👤 계정 공용 · 에픽 던전 <span class="badge">' + rows.length + '개 항목</span></span>' +
+            '<span class="sc-park-note">계정 공용 숙제 · 캐릭터별 집계에서 제외</span>' +
+          '</div>' +
+          body +
+          '</div>';
+      }
       function renderSummary(entries) {
         const box = $("scSummary");
         if (!box) return;
@@ -12736,6 +12838,7 @@
             '</button>';
         }).join("") + '</div>';
         html += '</div>';
+        html += epicDungeonCardHtml(ready);
         html += monsterParkCardHtml(ready);
         box.innerHTML = html;
       }
@@ -12765,7 +12868,12 @@
         const has = Array.isArray(items) && items.length > 0;
         if (has && sc.flt.undoneOnly) return '<div class="sc-empty-items">🎉 미완료 숙제가 없어요!</div>';
         if (has && sc.flt.regOnly) return '<div class="sc-empty-items">인게임 스케줄러에 등록된 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.</div>';
-        if (Array.isArray(rawItems) && rawItems.some(isMonsterPark)) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>';
+        const raw = Array.isArray(rawItems) ? rawItems : [];
+        const hasEpic = raw.some(isEpicDungeon);
+        const hasPark = raw.some(isMonsterPark);
+        if (hasEpic && hasPark) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용, 🏰 몬스터파크는 월드 공용 숙제라 위 공용 숙제 카드에서 따로 보여 줘요.</div>';
+        if (hasEpic) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용 숙제라 위 <b>계정 공용 · 에픽 던전</b> 카드에서 따로 보여 줘요.</div>';
+        if (hasPark) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>';
         return '<div class="sc-empty-items">표시할 숙제가 없어요.</div>';
       }
       function charCardHtml(e) {
@@ -12792,9 +12900,9 @@
           html += '<div class="sc-empty">아직 불러오지 않았어요. <b>[🔄 선택 캐릭터 숙제 불러오기]</b>를 누르면 여기에 표시돼요.</div></div>';
           return html;
         }
-        // 몬스터파크는 월드 공용 숙제 → 캐릭터 카드 목록·요약 수치에서 제외
-        const dailyItems = (Array.isArray(rec.daily_contents) ? rec.daily_contents : []).filter(function (it) { return it && !isMonsterPark(it); });
-        const weeklyItems = (Array.isArray(rec.weekly_contents) ? rec.weekly_contents : []).filter(function (it) { return it && !isMonsterPark(it); });
+        // 몬스터파크(월드 공용)·에픽 던전(계정 공용)은 공용 숙제 → 캐릭터 카드 목록·요약 수치에서 제외
+        const dailyItems = (Array.isArray(rec.daily_contents) ? rec.daily_contents : []).filter(function (it) { return it && !isCommonHw(it); });
+        const weeklyItems = (Array.isArray(rec.weekly_contents) ? rec.weekly_contents : []).filter(function (it) { return it && !isCommonHw(it); });
         const d = summarize(dailyItems);
         const w = summarize(weeklyItems);
         const dRows = buildRows(dailyItems);
@@ -12819,7 +12927,7 @@
         if (!box) return;
         if (!entries.length) {
           const key = getApiKey && getApiKey();
-          box.innerHTML = '<div class="card" style="margin-top:12px;"><div class="sc-empty">' +
+          box.innerHTML = '<div class="card sc-empty-card"><div class="sc-empty">' +
             (key ? "조회할 캐릭터를 체크하고 <b>[🔄 선택 캐릭터 숙제 불러오기]</b>를 눌러 주세요." : "API 키를 저장하거나 <b>[🧪 샘플로 미리보기]</b>로 화면을 먼저 볼 수 있어요.") +
             '</div></div>';
           return;
@@ -12837,10 +12945,21 @@
         box.textContent = text || "";
         box.className = "api-msg" + (kind ? " " + kind : "");
       }
+      function renderPickFold() {
+        const card = $("scPickCard");
+        const fold = $("scPickFold");
+        if (card) card.classList.toggle("collapsed", !!sc.pickCollapsed);
+        if (fold) {
+          fold.textContent = sc.pickCollapsed ? "펼치기 ▾" : "접기 ▴";
+          fold.setAttribute("aria-expanded", sc.pickCollapsed ? "false" : "true");
+          fold.setAttribute("aria-label", sc.pickCollapsed ? "캐릭터 선택 펼치기" : "캐릭터 선택 접기");
+        }
+      }
       function renderAll() {
         const key = getApiKey && getApiKey();
         const nokey = $("scNoKey");
         if (nokey) nokey.hidden = !!key;
+        renderPickFold();
         renderFilters();
         renderQuick();
         renderWorldChips();
@@ -13057,6 +13176,14 @@
 
       /* ---- 이벤트 ---- */
       function bind() {
+        const pickFold = $("scPickFold");
+        if (pickFold) {
+          pickFold.addEventListener("click", function () {
+            sc.pickCollapsed = !sc.pickCollapsed;
+            try { localStorage.setItem(SC_PICK, sc.pickCollapsed ? "1" : "0"); } catch (e) { }
+            renderPickFold();
+          });
+        }
         const charList = $("scCharList");
         if (charList) {
           charList.addEventListener("change", function (e) {
