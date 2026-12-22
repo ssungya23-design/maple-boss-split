@@ -1414,6 +1414,30 @@
     }
     .monthly-block:not(.on) .monthly-value { color: var(--muted); }
 
+    /* 시즌 보스 · 힐데 (챌린저스 서버 전용 · 결정석 미지급 보스) */
+    .hilde-block {
+      margin-top: 8px;
+    }
+    .hilde-block.on {
+      background: linear-gradient(180deg, var(--gem-soft) 0%, var(--surface) 100%);
+      border-color: var(--gem);
+    }
+    .hilde-block .monthly-tag {
+      color: var(--gem);
+      background: var(--gem-soft);
+    }
+    .hilde-block.on .monthly-tag { background: var(--surface); }
+    .hilde-block.on .hilde-val { color: var(--gem); }
+    .hilde-block .hilde-val { margin-left: auto; }
+    .hilde-block.cleared { box-shadow: inset 3px 0 0 var(--green); }
+    .hilde-sub {
+      margin: 7px 0 0;
+      font-size: 0.66rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .hilde-sub b { color: var(--text); font-weight: 700; }
+
     .char-card { margin-bottom: 10px; padding: 0; overflow: hidden; }
 
     .char-head {
@@ -4051,7 +4075,7 @@
                 <button type="button" data-server="challengers">챌린저스 서버</button>
               </div>
               <div class="cry-chal-note" id="cryChalNote" role="note">
-                <b>챌린저스 시즌5 보스 ‘단절의 집행자, 힐데’</b>는 결정석을 주지 않는 시즌 보스라 판매 목록·주간 12개 한도에서 제외됩니다.
+                <b>챌린저스 시즌5 보스 ‘단절의 집행자, 힐데’</b>는 결정석을 주지 않는 시즌 보스라 판매 목록·주간 12개 한도에서 제외됩니다. 챌린저스 서버 캐릭터 카드의 <b>시즌 보스 · 힐데</b> 칸에서 난이도와 처치 여부만 기록할 수 있어요.
                 <b>챌린저스 월드는 일반 월드와 계정 90개 한도를 따로 계산</b>해요(아래 서버 탭마다 각각 90개).
               </div>
               <p class="tab-note">
@@ -5515,6 +5539,13 @@
       diffs: [["hard", "하드", 465000000], ["extreme", "익스트림", 5680000000]]
     };
 
+    /* 시즌 보스 · 힐데 (2026-12-17 챌린저스 시즌5 · 챌린저스 서버 전용)
+       결정석 미지급 → 0메소, 주간 12개·서버 90개 한도 계산에서 제외. 난이도·처치 여부만 기록 */
+    const HILDE = {
+      name: "힐데",
+      diffs: [["normal", "노멀", 270], ["hard", "하드", 280], ["extreme", "익스트림", 285]]
+    };
+
     const BOSSES = [
       { k: "baldrix",   name: "발드릭스",            max: 3, diffs: [["normal", "노멀", 1320000000], ["hard", "하드", 3078000000], ["extreme", "익스트림", 9600000000]] },
       { k: "jupiter",   name: "유피테르",            max: 3, diffs: [["normal", "노멀", 1560000000], ["hard", "하드", 5387000000]] },
@@ -5756,8 +5787,21 @@
       return { on: false, d: "hard", p: 1, cleared: false, decided: "", pending: null };
     }
 
+    /* 시즌 보스 · 힐데 — diff: "none" | "normal" | "hard" | "extreme", done: 이번 주 처치 완료 */
+    function newHilde() {
+      return { diff: "none", done: false };
+    }
+
+    function hildeValidDiff(d) {
+      return (d === "normal" || d === "hard" || d === "extreme") ? d : "none";
+    }
+
+    function hildeRank(d) {
+      return d === "extreme" ? 3 : (d === "hard" ? 2 : (d === "normal" ? 1 : 0));
+    }
+
     function makeChar(name, set) {
-      const ch = { id: uid(), name: name, bosses: {}, monthly: newMonthly() };
+      const ch = { id: uid(), name: name, bosses: {}, monthly: newMonthly(), hilde: newHilde() };
       if (set) {
         Object.keys(set).forEach(function (bk) {
           ch.bosses[bk] = { d: set[bk][0], p: set[bk][1], on: true, cleared: false };
@@ -5796,7 +5840,8 @@
         id: raw && raw.id ? String(raw.id) : uid(),
         name: raw && raw.name ? String(raw.name) : "캐릭터",
         bosses: {},
-        monthly: newMonthly()
+        monthly: newMonthly(),
+        hilde: newHilde()
       };
       /* 넥슨 API 연동으로 넣은 캐릭터는 ocid·월드를 같이 저장 */
       if (raw && raw.ocid) ch.ocid = String(raw.ocid);
@@ -5826,6 +5871,13 @@
           pending: m.pending && typeof m.pending === "object"
             ? { d: pd, at: String(m.pending.at || "") }
             : null
+        };
+      }
+      if (raw && raw.hilde) {
+        const h = raw.hilde;
+        ch.hilde = {
+          diff: hildeValidDiff(h.diff || h.d || "none"),
+          done: h.done === true || h.cleared === true
         };
       }
       return ch;
@@ -6164,7 +6216,8 @@
           id: uid(),
           name: (ch.name || "캐릭터") + " 복사",
           bosses: JSON.parse(JSON.stringify(ch.bosses)),
-          monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly()))
+          monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly())),
+          hilde: JSON.parse(JSON.stringify(ch.hilde || newHilde()))
         };
         /* 복사본은 이번 주 클리어 표시를 비우고 검마 감지·선택 기록도 따라가지 않게 함 */
         Object.keys(copy.bosses).forEach(function (bk) { copy.bosses[bk].cleared = false; });
@@ -6173,6 +6226,7 @@
           copy.monthly.pending = null;
           copy.monthly.decided = "";
         }
+        if (copy.hilde) copy.hilde.done = false;
         const at = chars.findIndex(function (c) { return c.id === ch.id; });
         chars.splice(at + 1, 0, copy);
         crystal.active[crystal.tab] = copy.id;
@@ -6296,7 +6350,8 @@
         lastUndo = {
           chId: ch.id,
           bosses: JSON.parse(JSON.stringify(ch.bosses)),
-          monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly()))
+          monthly: JSON.parse(JSON.stringify(ch.monthly || newMonthly())),
+          hilde: JSON.parse(JSON.stringify(ch.hilde || newHilde()))
         };
         Object.keys(ch.bosses).forEach(function (bk) {
           if (!BOSS_MAP[bk]) return;
@@ -6306,6 +6361,7 @@
           ch.bosses[bk].cleared = false;
         });
         ch.monthly = newMonthly();
+        ch.hilde = newHilde();
         saveChars(crystal.tab);
         renderCrystal();
         showToast("모든 보스를 초기화했어요 (가장 낮은 난이도 · 1인)", true);
@@ -6334,6 +6390,9 @@
 
       /* 월간 검은 마법사 — 프리셋 바로 아래, 주간 보스 목록 맨 위에 (한눈에 보이게) */
       body.appendChild(buildMonthlyBlock(ch));
+
+      /* 시즌 보스 · 힐데 — 챌린저스 서버 캐릭터 카드에서만, 검은 마법사 바로 아래에 */
+      if (crystal.tab === "challengers") body.appendChild(buildHildeBlock(ch));
 
       const listLabel = el("div", "list-label");
       listLabel.appendChild(el("span", "", "주간 보스 (캐릭터당 " + CHAR_WEEKLY_LIMIT + "개)"));
@@ -6447,6 +6506,71 @@
 
       block.appendChild(top);
       block.appendChild(row);
+      return block;
+    }
+
+    /* ---- 시즌 보스 · 힐데 (챌린저스 서버 전용 · 결정석 미지급 → 0메소, 12/90개 한도 제외) ---- */
+    function buildHildeBlock(ch) {
+      const h = ch.hilde || (ch.hilde = newHilde());
+      h.diff = hildeValidDiff(h.diff);
+      const on = h.diff !== "none";
+      const block = el("div", "monthly-block hilde-block" + (on ? " on" : "") +
+        (h.done === true ? " cleared" : ""));
+      block.dataset.role = "hildeblock";
+
+      const top = el("div", "monthly-top");
+      const title = el("div", "monthly-title");
+      title.appendChild(makeBossIcon("hilde", HILDE.name));
+      title.appendChild(el("span", "", "시즌 보스 · " + HILDE.name));
+      title.appendChild(el("span", "monthly-tag hilde-zero", "0 메소"));
+      title.appendChild(el("span", "monthly-tag hilde-excl", "주간 12개 · 90개 한도 제외"));
+      top.appendChild(title);
+
+      const row = el("div", "monthly-row");
+
+      const dSel = document.createElement("select");
+      dSel.dataset.role = "hildediff";
+      dSel.setAttribute("aria-label", HILDE.name + " 난이도");
+      ["none"].concat(HILDE.diffs.map(function (d) { return d[0]; })).forEach(function (key) {
+        const o = document.createElement("option");
+        o.value = key;
+        o.textContent = key === "none" ? "안 함" : HILDE.diffs.filter(function (d) { return d[0] === key; })[0][1];
+        if (key === h.diff) o.selected = true;
+        dSel.appendChild(o);
+      });
+      dSel.addEventListener("change", function () {
+        h.diff = hildeValidDiff(dSel.value);
+        if (h.diff === "none") h.done = false;
+        saveChars(crystal.tab);
+        renderCrystal();
+      });
+
+      const val = el("div", "monthly-value hilde-val", "0 메소");
+      val.title = "결정석을 주지 않는 시즌 보스라 메소 합계와 주간 12개·90개 한도 계산에 포함되지 않아요";
+
+      const clearBtn = el("button", "clear-pill", "완료");
+      clearBtn.type = "button";
+      clearBtn.dataset.role = "hildeclear";
+      clearBtn.title = "이번 주 " + HILDE.name + " 처치 완료 표시";
+      clearBtn.setAttribute("aria-pressed", "false");
+      clearBtn.addEventListener("click", function () {
+        if (h.diff === "none") h.diff = "normal";
+        h.done = !(h.done === true);
+        saveChars(crystal.tab);
+        refreshCrystal();
+      });
+
+      row.appendChild(dSel);
+      row.appendChild(val);
+      row.appendChild(clearBtn);
+      block.appendChild(top);
+      block.appendChild(row);
+
+      const sub = el("p", "hilde-sub");
+      sub.appendChild(el("b", "", "노멀 Lv.270 · 하드 Lv.280 · 익스트림 Lv.285"));
+      sub.appendChild(document.createTextNode(" · 1인 전용 · 주간 1회 목요일 초기화 · 결정석 미지급 보스라 "));
+      sub.appendChild(el("b", "", "판매 목록과 한도 계산에서 제외"));
+      block.appendChild(sub);
       return block;
     }
 
@@ -6763,6 +6887,26 @@
           bmClear.setAttribute("aria-pressed", isC ? "true" : "false");
           if (bmBlock) bmBlock.classList.toggle("cleared", isC);
         }
+
+        /* 시즌 보스 · 힐데 (챌린저스 서버 카드에만 있음) */
+        const hBlock = card.querySelector('[data-role="hildeblock"]');
+        if (hBlock) {
+          const hc = chById[card.dataset.id];
+          const hh = (hc && hc.hilde) || newHilde();
+          const hDiff = hildeValidDiff(hh.diff);
+          const hOn = hDiff !== "none";
+          const hDone = hh.done === true;
+          hBlock.classList.toggle("on", hOn);
+          hBlock.classList.toggle("cleared", hDone);
+          const hSel = hBlock.querySelector('[data-role="hildediff"]');
+          if (hSel && hSel.value !== hDiff) hSel.value = hDiff;
+          const hPill = hBlock.querySelector('[data-role="hildeclear"]');
+          if (hPill) {
+            hPill.classList.toggle("on", hDone);
+            hPill.textContent = hDone ? "✓ 완료" : "완료";
+            hPill.setAttribute("aria-pressed", hDone ? "true" : "false");
+          }
+        }
       });
 
       /* 본캐 · 부캐 현황 (오른쪽 패널) */
@@ -7002,7 +7146,7 @@
     function applyStateToChar(ch, data) {
       const res = {
         matched: 0, cleared: 0, auto: [], capped: [], swapped: [], unknown: [],
-        daily: 0, hilde: 0, bmPending: false, bmSkipped: false
+        daily: 0, hilde: 0, hildeDiff: "", hildeDone: false, bmPending: false, bmSkipped: false
       };
       const list = Array.isArray(data && data.boss_contents) ? data.boss_contents : [];
       /* 이 캐릭터의 완료 표시는 스케줄러가 기준 (먼저 모두 내림) */
@@ -7026,9 +7170,16 @@
           if (bk && complete) res.daily += 1;
           return;
         }
-        /* 챌린저스 시즌5 보스 '단절의 집행자, 힐데' — 결정석 미지급 시즌 보스라 판매 목록·12개 한도에서 뺀다 */
+        /* 챌린저스 시즌5 보스 '단절의 집행자, 힐데' — 결정석 미지급 시즌 보스.
+           판매 목록·12개/90개 한도에는 넣지 않고, 힐데 칸의 난이도와 처치 여부에만 반영한다 */
         if (/힐데/.test(String((item && item.content_name) || ""))) {
-          res.hilde += 1;
+          res.hilde = 1;
+          const hd = normDiff(item && item.difficulty);
+          if ((hd === "normal" || hd === "hard" || hd === "extreme") &&
+              (!res.hildeDiff || hildeRank(hd) > hildeRank(res.hildeDiff))) {
+            res.hildeDiff = hd;
+          }
+          if (complete) res.hildeDone = true;
           return;
         }
         if (!bk) {
@@ -7133,6 +7284,13 @@
         res.auto.push(boss.name);
       });
       capCharBosses(ch);
+      /* 힐데는 주간 12개·90개 한도와 무관 — 힐데 칸에 난이도·처치 여부만 반영 */
+      if (res.hilde > 0) {
+        const h = ch.hilde || (ch.hilde = newHilde());
+        h.done = res.hildeDone === true;
+        if (res.hildeDiff) h.diff = res.hildeDiff;
+        if (h.done && h.diff === "none") h.diff = "normal";
+      }
       return res;
     }
 
@@ -7407,7 +7565,7 @@
             dailyTotal += r.daily;
             log("note", nm, "일일 보스 " + r.daily + "개는 주간 집계에서 제외");
           }
-          if (r.hilde) log("note", nm, "힐데는 결정석 미지급 시즌 보스라 주간 집계에서 제외");
+          if (r.hilde) log("note", nm, "힐데 " + r.hilde + "개는 결정석 미지급 시즌 보스 — 힐데 칸에만 반영하고 집계·한도에서 제외");
           if (r.unknown.length) log("skip", nm, "이 계산기에 없는 보스: " + r.unknown.join(", "));
         }
         saveChars("normal");
@@ -8116,8 +8274,13 @@
           ch.monthly.cleared = false;
           hit = true;
         }
+        const hCleared = !!(ch.hilde && ch.hilde.done === true);
+        if (hCleared) {
+          ch.hilde.done = false;
+          hit = true;
+        }
         if (hit) n += 1;
-        items.push({ server: server, chId: ch.id, flags: flags, monthly: mCleared });
+        items.push({ server: server, chId: ch.id, flags: flags, monthly: mCleared, hilde: hCleared });
       });
       if (!n) {
         showToast("초기화할 클리어 표시가 없어요", false);
@@ -8208,6 +8371,7 @@
               if (ch.bosses[bk]) ch.bosses[bk].cleared = it.flags[bk] === true;
             });
             if (ch.monthly) ch.monthly.cleared = it.monthly === true;
+            if (it.hilde !== undefined && ch.hilde) ch.hilde.done = it.hilde === true;
             break;
           }
           saveChars(it.server);
@@ -8225,6 +8389,7 @@
       if (target) {
         target.bosses = lastUndo.bosses;
         if (lastUndo.monthly) target.monthly = lastUndo.monthly;
+        if (lastUndo.hilde) target.hilde = lastUndo.hilde;
         saveChars(crystal.tab);
         renderCrystal();
       }
@@ -8862,7 +9027,16 @@
         const kind = cycleKind(item);
         if (kind === "daily" || kind === "monthly") return;
         if (String(item.registration_flag) !== "true") return;
-        if (/힐데/.test(String(item.content_name || ""))) return;
+        /* 힐데는 등록한 난이도를 힐데 칸에 반영 (집계·한도에는 넣지 않는다) */
+        if (/힐데/.test(String(item.content_name || ""))) {
+          const hd = normDiff(item.difficulty);
+          if (hd === "normal" || hd === "hard" || hd === "extreme") {
+            const h = ch.hilde || (ch.hilde = newHilde());
+            if (h.diff === "none" || (!h.done && hildeRank(hd) > hildeRank(h.diff))) h.diff = hd;
+          }
+          res.hilde = 1;
+          return;
+        }
         const bk = matchBossKey(item.content_name);
         if (!bk || bk === "blackMage") return;
         const boss = BOSS_MAP[bk];
@@ -8923,7 +9097,7 @@
       const cappedAll = reg.capped.concat(r.capped);
       if (cappedAll.length) bits.push("12개 초과 제외 " + cappedAll.join(", "));
       const hildeN = r.hilde || 0;
-      if (hildeN) bits.push("힐데 " + hildeN + "개 제외(결정석 미지급)");
+      if (hildeN) bits.push("힐데 " + hildeN + "개 반영(결정석 미지급 · 주간 12개·90개 한도 제외)");
       if (r.unknown.length) bits.push("이 계산기에 없는 보스 " + r.unknown.join(", "));
       if (r.daily) bits.push("일일 보스 " + r.daily + "개 제외");
 
