@@ -1418,6 +1418,24 @@
     .hilde-block {
       margin-top: 8px;
     }
+    /* 시즌보스 획득 메소 꼬리표 — '총수익 + 4억 5,000만 (시즌보스)' */
+    .season-add {
+      color: var(--gem);
+      font-size: 0.84em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stat-hilde {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--gem);
+      background: var(--gem-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: "JetBrains Mono", monospace;
+      white-space: nowrap;
+    }
+    .stat-hilde.off { display: none; }
     .hilde-block.on {
       background: linear-gradient(180deg, var(--gem-soft) 0%, var(--surface) 100%);
       border-color: var(--gem);
@@ -2173,6 +2191,8 @@
       color: var(--text);
       white-space: nowrap;
     }
+    #combChal { white-space: normal; text-align: right; }
+    #combChal .season-add, #combinedTotal .season-add { display: inline-block; }
     .combined-row.active { color: var(--gem); }
     .combined-row.active b { color: var(--gem); }
     .combined-note {
@@ -4075,7 +4095,7 @@
                 <button type="button" data-server="challengers">챌린저스 서버</button>
               </div>
               <div class="cry-chal-note" id="cryChalNote" role="note">
-                <b>챌린저스 시즌5 보스 ‘단절의 집행자, 힐데’</b>는 결정석을 주지 않는 시즌 보스라 판매 목록·주간 12개 한도에서 제외됩니다. 챌린저스 서버 캐릭터 카드의 <b>시즌 보스 · 힐데</b> 칸에서 난이도와 처치 여부만 기록할 수 있어요.
+                <b>챌린저스 시즌5 보스 ‘단절의 집행자, 힐데’</b>는 결정석을 주지 않는 시즌 보스라 판매 목록·주간 12개 한도에서 제외됩니다. 대신 처치하면 난이도별 <b>황금 메소 주머니</b> 획득 메소(노멀 2억 · 하드 4억 5,000만 · 익스트림 7억 5,000만 메소)를 받아요. 챌린저스 서버 캐릭터 카드의 <b>시즌 보스 · 힐데</b> 칸에서 난이도와 처치 여부를 기록하면, <b>결정석 총수익 옆에 `+ 4억 5,000만 (시즌보스)`</b>처럼 따로 더해 보여줘요(명의당 주 1회 · 12개/90개 한도 제외).
                 <b>챌린저스 월드는 일반 월드와 계정 90개 한도를 따로 계산</b>해요(아래 서버 탭마다 각각 90개).
               </div>
               <p class="tab-note">
@@ -5540,10 +5560,17 @@
     };
 
     /* 시즌 보스 · 힐데 (2026-12-17 챌린저스 시즌5 · 챌린저스 서버 전용)
-       결정석 미지급 → 0메소, 주간 12개·서버 90개 한도 계산에서 제외. 난이도·처치 여부만 기록 */
+       결정석 미지급 → 판매 목록·주간 12개·서버 90개 한도 계산에서 제외.
+       대신 처치 시 난이도별 황금 메소 주머니(개당 1,000만 메소)를 획득 → 결정석 총수익에 '+ 시즌보스'로 따로 표시 */
     const HILDE = {
       name: "힐데",
-      diffs: [["normal", "노멀", 270], ["hard", "하드", 280], ["extreme", "익스트림", 285]]
+      pouchMeso: 10000000,
+      /* [key, 라벨, 입장 레벨, 획득 메소(황금 메소 주머니 기준)] */
+      diffs: [
+        ["normal", "노멀", 270, 200000000],
+        ["hard", "하드", 280, 450000000],
+        ["extreme", "익스트림", 285, 750000000]
+      ]
     };
 
     const BOSSES = [
@@ -5800,6 +5827,39 @@
       return d === "extreme" ? 3 : (d === "hard" ? 2 : (d === "normal" ? 1 : 0));
     }
 
+    function hildeDiffInfo(d) {
+      const key = hildeValidDiff(d);
+      for (let i = 0; i < HILDE.diffs.length; i++) {
+        if (HILDE.diffs[i][0] === key) return HILDE.diffs[i];
+      }
+      return null;
+    }
+
+    function hildeMeso(d) {
+      const info = hildeDiffInfo(d);
+      return info ? info[3] : 0;
+    }
+
+    function hildeLabel(d) {
+      const info = hildeDiffInfo(d);
+      return info ? info[1] : "";
+    }
+
+    /* 시즌 보스 획득 메소 — 힐데는 명의(계정)당 주 1회이므로
+       챌린저스 캐릭터 중 설정된 최고 난이도 1회분만, 완료분은 done:true 중 최고 1회분만 집계 */
+    function hildeStats(server) {
+      const out = { total: 0, diff: "none", done: 0, doneDiff: "none", chId: null };
+      if (server !== "challengers") return out;
+      (crystal.chars[server] || []).forEach(function (ch) {
+        const h = ch.hilde || newHilde();
+        const d = hildeValidDiff(h.diff);
+        const m = hildeMeso(d);
+        if (m > out.total) { out.total = m; out.diff = d; out.chId = ch.id; }
+        if (h.done === true && m > out.done) { out.done = m; out.doneDiff = d; }
+      });
+      return out;
+    }
+
     function makeChar(name, set) {
       const ch = { id: uid(), name: name, bosses: {}, monthly: newMonthly(), hilde: newHilde() };
       if (set) {
@@ -5961,6 +6021,13 @@
       if (man > 0) parts.push(man.toLocaleString("ko-KR") + "만");
       if (!parts.length && rest > 0) parts.push(rest.toLocaleString("ko-KR"));
       return parts.join(" ");
+    }
+
+    /* 금액 표시 옆에 '+ 4억 5,000만 (시즌보스)' 꼬리표를 붙인다 (시즌보스 획득 메소가 있을 때만) */
+    function appendSeasonAdd(node, meso) {
+      if (!node || !(meso > 0)) return;
+      node.appendChild(document.createTextNode(" "));
+      node.appendChild(el("span", "season-add", "+ " + fmtEokMan(meso) + " (시즌보스)"));
     }
 
     function el(tag, cls, text) {
@@ -6258,6 +6325,8 @@
       cntEl.dataset.role = "cnt";
       const exactEl = el("span", "exact", "");
       exactEl.dataset.role = "exact";
+      const hildeEl = el("span", "stat-hilde off", "");
+      hildeEl.dataset.role = "hildesum";
       const bmEl = el("span", "stat-bm off", "");
       bmEl.dataset.role = "bm";
       const clearEl = el("span", "stat-clear off", "");
@@ -6266,6 +6335,7 @@
       stat.appendChild(sumEl);
       stat.appendChild(cntEl);
       stat.appendChild(exactEl);
+      stat.appendChild(hildeEl);
       stat.appendChild(bmEl);
       stat.appendChild(clearEl);
 
@@ -6522,7 +6592,7 @@
       const title = el("div", "monthly-title");
       title.appendChild(makeBossIcon("hilde", HILDE.name));
       title.appendChild(el("span", "", "시즌 보스 · " + HILDE.name));
-      title.appendChild(el("span", "monthly-tag hilde-zero", "0 메소"));
+      title.appendChild(el("span", "monthly-tag hilde-pouch", "황금 메소 주머니"));
       title.appendChild(el("span", "monthly-tag hilde-excl", "주간 12개 · 90개 한도 제외"));
       top.appendChild(title);
 
@@ -6546,7 +6616,8 @@
       });
 
       const val = el("div", "monthly-value hilde-val", "0 메소");
-      val.title = "결정석을 주지 않는 시즌 보스라 메소 합계와 주간 12개·90개 한도 계산에 포함되지 않아요";
+      val.dataset.role = "hildeval";
+      val.title = "안 함 — 힐데를 선택하면 난이도별 황금 메소 주머니 획득 메소가 표시돼요";
 
       const clearBtn = el("button", "clear-pill", "완료");
       clearBtn.type = "button";
@@ -6567,8 +6638,8 @@
       block.appendChild(row);
 
       const sub = el("p", "hilde-sub");
-      sub.appendChild(el("b", "", "노멀 Lv.270 · 하드 Lv.280 · 익스트림 Lv.285"));
-      sub.appendChild(document.createTextNode(" · 1인 전용 · 주간 1회 목요일 초기화 · 결정석 미지급 보스라 "));
+      sub.appendChild(el("b", "", "황금 메소 주머니 기준 (개당 1,000만 메소)"));
+      sub.appendChild(document.createTextNode(" · 노멀 Lv.270 · 하드 Lv.280 · 익스트림 Lv.285 · 1인 전용 · 주간 1회 목요일 초기화 · 결정석 미지급 보스라 "));
       sub.appendChild(el("b", "", "판매 목록과 한도 계산에서 제외"));
       block.appendChild(sub);
       return block;
@@ -6664,6 +6735,11 @@
       const countedSet = {};
       stats.counted.forEach(function (c) { countedSet[c.chId + "|" + c.bk] = true; });
 
+      /* ---- 시즌 보스 · 힐데 (챌린저스 전용 · 명의당 주 1회 · 12개/90개 한도 제외) ---- */
+      const seasonAll = hildeStats("challengers");
+      const seasonCur = crystal.tab === "challengers" ? seasonAll.total : 0;
+      const seasonDoneCur = crystal.tab === "challengers" ? seasonAll.done : 0;
+
       /* ---- 클리어(완료) 집계 ---- */
       const chById = {};
       chars.forEach(function (ch) { chById[ch.id] = ch; });
@@ -6690,8 +6766,15 @@
       const excCount = stats.overCount;
       const excVal = stats.overValue;
 
-      document.getElementById("accTotal").textContent = fmtEokMan(total) + (total > 0 ? " 메소" : "");
-      document.getElementById("accTotalKo").textContent = fmtNum(total) + " 메소";
+      const accTotalEl = document.getElementById("accTotal");
+      accTotalEl.textContent = fmtEokMan(total) + (seasonCur > 0 ? "" : (total > 0 ? " 메소" : ""));
+      appendSeasonAdd(accTotalEl, seasonCur);
+      accTotalEl.title = seasonCur > 0
+        ? "결정석 " + fmtNum(total) + " 메소 + 시즌보스 힐데 " + fmtNum(seasonCur) + " 메소 = " + fmtNum(total + seasonCur) + " 메소 (힐데는 12개·90개 한도 제외)"
+        : "";
+      document.getElementById("accTotalKo").textContent = seasonCur > 0
+        ? fmtNum(total) + " 메소 + " + fmtNum(seasonCur) + " 메소 (시즌보스) = " + fmtNum(total + seasonCur) + " 메소"
+        : fmtNum(total) + " 메소";
 
       const accCountEl = document.getElementById("accCount");
       const cntSub = document.getElementById("accCountSub");
@@ -6753,13 +6836,23 @@
       (function renderClearSummary() {
         const planned = document.getElementById("csPlanned");
         if (!planned) return;
-        planned.textContent = (total > 0 ? fmtEokMan(total) : "0") + (total > 0 ? " 메소" : "");
-        planned.title = fmtNum(total) + " 메소 · 90개 한도 반영";
+        planned.textContent = (total > 0 ? fmtEokMan(total) : "0") + (seasonCur > 0 ? "" : (total > 0 ? " 메소" : ""));
+        appendSeasonAdd(planned, seasonCur);
+        planned.title = seasonCur > 0
+          ? fmtNum(total + seasonCur) + " 메소 (결정석 " + fmtNum(total) + " + 시즌보스 " + fmtNum(seasonCur) + ") · 90개 한도 반영"
+          : fmtNum(total) + " 메소 · 90개 한도 반영";
 
-        document.getElementById("csDone").textContent = fmtEokMan(doneVal) || "0";
-        document.getElementById("csDoneKo").textContent = fmtNum(doneVal) + " 메소";
-        document.getElementById("csLeft").textContent = fmtEokMan(leftVal) || "0";
-        document.getElementById("csLeftKo").textContent = fmtNum(leftVal) + " 메소";
+        const doneEl = document.getElementById("csDone");
+        doneEl.textContent = fmtEokMan(doneVal) || "0";
+        appendSeasonAdd(doneEl, seasonDoneCur);
+        document.getElementById("csDoneKo").textContent = fmtNum(doneVal) + " 메소" +
+          (seasonDoneCur > 0 ? " + " + fmtNum(seasonDoneCur) + " (시즌보스)" : "");
+        const leftSeason = Math.max(0, seasonCur - seasonDoneCur);
+        const leftEl = document.getElementById("csLeft");
+        leftEl.textContent = fmtEokMan(leftVal) || "0";
+        appendSeasonAdd(leftEl, leftSeason);
+        document.getElementById("csLeftKo").textContent = fmtNum(leftVal) + " 메소" +
+          (leftSeason > 0 ? " + " + fmtNum(leftSeason) + " (시즌보스)" : "");
 
         document.getElementById("csProgText").textContent = vacCnt > 0
           ? "한도 내 " + doneCnt + " / " + clearTotalCnt + "개 (전체 " + (doneCnt + vacCnt) + "개 클리어)"
@@ -6792,9 +6885,11 @@
           pc += 1;
           if (ch.monthly.cleared === true) cc += 1;
         }
+        const hd = hildeValidDiff(ch.hilde && ch.hilde.diff);
         byChar[ch.id] = {
           cnt: 0, total: 0, selCnt: 0, selTotal: 0,
           bm: 0, bmOn: false, bmCounted: false, bmParty: 1,
+          hildeVal: hildeMeso(hd), hildeDiff: hd, hildeDone: !!(ch.hilde && ch.hilde.done === true),
           clearCnt: cc, planCnt: pc
         };
       });
@@ -6854,6 +6949,17 @@
         if (exactEl) {
           exactEl.textContent = b.totalAll > 0 ? fmtNum(b.totalAll) + " 메소" : "";
         }
+        /* 시즌 보스 · 힐데 — 챌린저스 탭 캐릭터 카드 소계 옆에 '+ 4억 5,000만 (시즌보스)' */
+        const hildeSumEl = card.querySelector('[data-role="hildesum"]');
+        if (hildeSumEl) {
+          const showHildeSum = crystal.tab === "challengers" && b.hildeVal > 0;
+          hildeSumEl.style.display = showHildeSum ? "" : "none";
+          hildeSumEl.textContent = showHildeSum ? "+ " + fmtEokMan(b.hildeVal) + " (시즌보스)" : "";
+          hildeSumEl.title = showHildeSum
+            ? "시즌 보스 · " + HILDE.name + " " + hildeLabel(b.hildeDiff) + " 획득 메소 " + fmtNum(b.hildeVal) +
+              " 메소 (황금 메소 주머니 기준 · 12개·90개 한도 제외)" + (b.hildeDone ? " · 이번 주 처치 완료" : "")
+            : "";
+        }
         if (bmEl) {
           bmEl.textContent = b.bmOn
             ? "🌑 검마 " + (b.bmParty || 1) + "인 · " + fmtCompact(b.bm) + (b.bmCounted ? " 포함" : " 초과")
@@ -6905,6 +7011,15 @@
             hPill.classList.toggle("on", hDone);
             hPill.textContent = hDone ? "✓ 완료" : "완료";
             hPill.setAttribute("aria-pressed", hDone ? "true" : "false");
+          }
+          const hValEl = hBlock.querySelector('[data-role="hildeval"]');
+          if (hValEl) {
+            const hMeso = hildeMeso(hDiff);
+            hValEl.textContent = hOn ? fmtEokMan(hMeso) + " 메소" : "0 메소";
+            hValEl.title = hOn
+              ? HILDE.name + " " + hildeLabel(hDiff) + " 처치 획득 메소 " + fmtNum(hMeso) + " 메소 · 황금 메소 주머니 " +
+                (hMeso / HILDE.pouchMeso) + "개(개당 1,000만 메소) · 결정석 미지급 보스라 주간 12개·90개 한도 제외"
+              : "안 함 — 힐데를 선택하면 난이도별 황금 메소 주머니 획득 메소가 표시돼요";
           }
         }
       });
@@ -6983,15 +7098,19 @@
         row.classList.toggle("locked", !on && !!bc && bc.selCnt >= CHAR_WEEKLY_LIMIT);
       });
 
-      /* ---- 전체 서버 합산 (일반 + 챌린저스) ---- */
+      /* ---- 전체 서버 합산 (일반 + 챌린저스 + 챌린저스 시즌보스 획득 메소) ---- */
       const normalStats = crystal.tab === "normal" ? stats : limitStats("normal");
       const chalStats = crystal.tab === "challengers" ? stats : limitStats("challengers");
-      const comboTotal = normalStats.total + chalStats.total;
+      const seasonAdd = seasonAll.total;
+      const comboBase = normalStats.total + chalStats.total;
+      const comboTotal = comboBase + seasonAdd;
 
       const combTotalEl = document.getElementById("combinedTotal");
       if (combTotalEl) {
-        combTotalEl.textContent = fmtEokMan(comboTotal) + " 메소";
-        combTotalEl.title = fmtNum(comboTotal) + " 메소";
+        combTotalEl.textContent = fmtEokMan(comboBase) + (seasonAdd > 0 ? "" : " 메소");
+        appendSeasonAdd(combTotalEl, seasonAdd);
+        combTotalEl.title = fmtNum(comboTotal) + " 메소" +
+          (seasonAdd > 0 ? " (결정석 " + fmtNum(comboBase) + " + 시즌보스 " + fmtNum(seasonAdd) + ")" : "");
       }
       const combNormalEl = document.getElementById("combNormal");
       const combChalEl = document.getElementById("combChal");
@@ -7000,8 +7119,11 @@
         combNormalEl.title = fmtNum(normalStats.total) + " 메소 · " + normalStats.count + "개";
       }
       if (combChalEl) {
-        combChalEl.textContent = fmtEokMan(chalStats.total) + " 메소";
-        combChalEl.title = fmtNum(chalStats.total) + " 메소 · " + chalStats.count + "개";
+        combChalEl.textContent = fmtEokMan(chalStats.total) + (seasonAdd > 0 ? "" : " 메소");
+        appendSeasonAdd(combChalEl, seasonAdd);
+        combChalEl.title = fmtNum(chalStats.total + seasonAdd) + " 메소" +
+          (seasonAdd > 0 ? " (결정석 " + fmtNum(chalStats.total) + " + 시즌보스 " + fmtNum(seasonAdd) + ")" : "") +
+          " · " + chalStats.count + "개";
       }
       const combRowN = document.getElementById("combRowNormal");
       const combRowC = document.getElementById("combRowChal");
@@ -7010,7 +7132,8 @@
       const combNote = document.getElementById("combinedNote");
       if (combNote) {
         combNote.textContent = "각 서버 90개 한도를 따로 적용한 금액을 더했어요 · 일반 " + normalStats.count +
-          "개 + 챌린저스 " + chalStats.count + "개 (검마 포함)";
+          "개 + 챌린저스 " + chalStats.count + "개 (검마 포함)" +
+          (seasonAdd > 0 ? " · 시즌보스 힐데 " + fmtEokMan(seasonAdd) + " 메소 별도(한도 제외)" : "");
       }
 
       /* 🎛️ 빠른 리모콘도 같은 값으로 맞춘다 */
