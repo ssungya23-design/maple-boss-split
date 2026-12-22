@@ -3601,6 +3601,29 @@
     .sc-boss-tags { display: inline-flex; gap: 3px; flex: 0 0 auto; }
     .sc-boss-tag { font-size: 0.6rem; font-weight: 800; border-radius: 5px; padding: 1px 4px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
     .sc-err-box { font-size: 0.76rem; color: var(--danger); line-height: 1.5; }
+    /* 🏰 월드별 몬스터파크 (월드 공용 숙제) */
+    .sc-park-card { margin-top: 12px; }
+    .sc-park-note { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+    .sc-park-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 760px) { .sc-park-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
+    .sc-park-world { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 10px 12px; min-width: 0; }
+    .sc-park-world-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sc-park-world-name { font-size: 0.86rem; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-park-world-sub { font-size: 0.68rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .sc-park-items { display: flex; flex-direction: column; gap: 5px; }
+    .sc-park-item { display: flex; align-items: center; gap: 5px 7px; flex-wrap: wrap; padding: 8px 10px; border-radius: 9px; background: var(--surface-2); min-width: 0; }
+    .sc-park-tag { flex: 0 0 auto; font-size: 0.62rem; font-weight: 800; border-radius: 5px; padding: 2px 5px; background: var(--accent-soft); color: var(--accent); }
+    .sc-park-tag.weekly { background: var(--gem-soft); color: var(--gem); }
+    .sc-park-name { flex: 1 1 90px; min-width: 0; font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-park-item.done .sc-park-name { color: var(--muted); }
+    .sc-park-val { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .sc-park-gauge { display: inline-block; width: 60px; height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .sc-park-gauge > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+    .sc-park-item.done .sc-park-gauge > i { background: var(--green); }
+    .sc-park-badge { flex: 0 0 auto; font-size: 0.64rem; font-weight: 800; border-radius: 999px; padding: 2px 7px; }
+    .sc-park-badge.done { background: var(--green-soft); color: var(--green); }
+    .sc-park-badge.todo { background: var(--warn-soft); color: var(--warn); }
+    .sc-park-tag-unreg { flex: 0 0 auto; font-size: 0.6rem; font-weight: 800; color: var(--muted); border: 1px solid var(--border); background: var(--surface); border-radius: 5px; padding: 1px 4px; }
 
   </style>
 </head>
@@ -12160,17 +12183,18 @@
       /* ---- 샘플 데이터 (키 없이 미리보기) ---- */
       function sampleCharDefs() {
         return [
-          { ocid: "sample-main", name: "메뿌엥", world: "샘플", cls: "미하일", level: 295, server: "normal" },
-          { ocid: "sample-sub", name: "주보돌이", world: "샘플", cls: "아델", level: 275, server: "normal" }
+          { ocid: "sample-main", name: "메뿌엥", world: "스카니아", cls: "미하일", level: 295, server: "normal" },
+          { ocid: "sample-sub", name: "주보돌이", world: "스카니아", cls: "아델", level: 275, server: "normal" },
+          { ocid: "sample-luna", name: "달빛여우", world: "루나", cls: "팬텀", level: 265, server: "normal" }
         ];
       }
       function sampleDataFor(ocid) {
         if (ocid === "sample-sub") {
           return {
             date: kstDateStr(new Date()) + "T00:00+09:00",
-            character_name: "주보돌이", world_name: "샘플", character_level: 275, character_class: "아델",
+            character_name: "주보돌이", world_name: "스카니아", character_level: 275, character_class: "아델",
             daily_contents: [
-              { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 14, max_count: 14, quest_state: "0" },
+              { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 5, max_count: 14, quest_state: "0" },
               { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 800, max_count: 0, quest_state: "0" },
               { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
@@ -12178,6 +12202,7 @@
               { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
             weekly_contents: [
+              { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 7, max_count: 7, quest_state: "0" },
               { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
               { content_name: "주간 퀘스트: 세르니움", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "2" },
@@ -12193,9 +12218,36 @@
             weekly_boss_clear_limit_count: 12
           };
         }
+        if (ocid === "sample-luna") {
+          return {
+            date: kstDateStr(new Date()) + "T00:00+09:00",
+            character_name: "달빛여우", world_name: "루나", character_level: 265, character_class: "팬텀",
+            daily_contents: [
+              { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 3, max_count: 14, quest_state: "0" },
+              { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 420, max_count: 0, quest_state: "0" },
+              { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
+              { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+              { content_name: "일일 퀘스트: 아케인 리버", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
+              { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
+            ],
+            weekly_contents: [
+              { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "false", now_count: 1, max_count: 1, quest_state: "0" },
+              { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 2, max_count: 7, quest_state: "0" },
+              { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 100, max_count: 0, quest_state: "0" },
+              { content_name: "주간 퀘스트: 세르니움", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
+              { content_name: "체이서", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
+            ],
+            boss_contents: [
+              { content_name: "스우", difficulty: "normal", cycle: "bossWeekly", list_order_no: 1, registration_flag: "true", complete_flag: "false" },
+              { content_name: "자쿰", difficulty: "chaos", cycle: "bossDaily", list_order_no: 2, registration_flag: "true", complete_flag: "true" }
+            ],
+            weekly_boss_clear_count: 0,
+            weekly_boss_clear_limit_count: 12
+          };
+        }
         return {
           date: kstDateStr(new Date()) + "T00:00+09:00",
-          character_name: "메뿌엥", world_name: "샘플", character_level: 295, character_class: "미하일",
+          character_name: "메뿌엥", world_name: "스카니아", character_level: 295, character_class: "미하일",
           daily_contents: [
             { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 14, max_count: 14, quest_state: "0" },
             { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 1200, max_count: 0, quest_state: "0" },
@@ -12208,6 +12260,7 @@
             { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
           ],
           weekly_contents: [
+            { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
             { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 3, max_count: 7, quest_state: "0" },
             { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 250, max_count: 0, quest_state: "0" },
             { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
@@ -12328,10 +12381,12 @@
         return { state: done ? "done" : "todo", kind: "gauge", label: done ? "완료" : "미완료", now: now, max: max };
       }
       function isReg(it) { return String(it && it.registration_flag) === "true"; }
+      /* 몬스터파크는 월드(서버) 공용 숙제 → 캐릭터별 목록·집계에서 빼고 🏰 월드별 몬스터파크 카드에서 월드당 1번만 보여 줌 */
+      function isMonsterPark(it) { return /몬스터파크/.test(String((it && it.content_name) || "")); }
       function summarize(items) {
         let total = 0, done = 0;
         (Array.isArray(items) ? items : []).forEach(function (it) {
-          if (!it) return;
+          if (!it || isMonsterPark(it)) return;
           const st = contentState(it);
           if (st.state === "locked") return;
           if (sc.flt.regOnly && !isReg(it)) return;
@@ -12343,7 +12398,7 @@
       function buildRows(items) {
         const rows = [];
         (Array.isArray(items) ? items : []).forEach(function (it) {
-          if (!it) return;
+          if (!it || isMonsterPark(it)) return;
           const st = contentState(it);
           const reg = isReg(it);
           if (sc.flt.regOnly && !reg) return;
@@ -12512,9 +12567,10 @@
       function buildEntries() {
         return activeChars().map(function (c) {
           const k = dataKey(c.ocid);
-          const rec = sc.data[k] ? sc.data[k].data : null;
+          const cell = sc.data[k];
+          const rec = cell ? cell.data : null;
           const err = sc.err[k] || "";
-          return { ch: c, rec: rec, err: err };
+          return { ch: c, rec: rec, err: err, at: cell ? Number(cell.at) || 0 : 0 };
         });
       }
       function refreshViews() {
@@ -12524,6 +12580,121 @@
         if (bar) bar.hidden = !(entries.length && anyReady);
         renderSummary(entries);
         renderResults(entries);
+      }
+      /* ---- 🏰 월드별 몬스터파크 (월드 공용 숙제) ---- */
+      function entryWorldName(e) {
+        return String((e.rec && e.rec.world_name) || (e.ch && e.ch.world) || "").trim() || "월드 미상";
+      }
+      function monsterParkGroups(entries) {
+        const worlds = {};
+        entries.forEach(function (e) {
+          if (!e.rec) return;
+          const w = entryWorldName(e);
+          const grp = worlds[w] || (worlds[w] = { world: w, chars: [], items: {} });
+          const nm = String(e.ch.name || (e.rec && e.rec.character_name) || "").trim();
+          [["daily", e.rec.daily_contents], ["weekly", e.rec.weekly_contents]].forEach(function (pair) {
+            const cycle = pair[0];
+            (Array.isArray(pair[1]) ? pair[1] : []).forEach(function (it) {
+              if (!it || !isMonsterPark(it)) return;
+              if (nm && grp.chars.indexOf(nm) < 0) grp.chars.push(nm);
+              const key = cycle + "|" + String(it.content_name || "몬스터파크");
+              const st = contentState(it);
+              const cand = { cycle: cycle, it: it, st: st, reg: isReg(it), at: Number(e.at) || 0 };
+              const prev = grp.items[key];
+              if (!prev) { grp.items[key] = cand; return; }
+              // 같은 월드의 여러 캐릭터 값 병합: now_count 최댓값 → 완료 우선 → 최신 조회
+              const anyReg = prev.reg || cand.reg;
+              const pNow = Number(prev.it.now_count) || 0, cNow = Number(cand.it.now_count) || 0;
+              const pDone = prev.st.state === "done" ? 1 : 0, cDone = cand.st.state === "done" ? 1 : 0;
+              const pQs = String(prev.it.quest_state === undefined || prev.it.quest_state === null ? "" : prev.it.quest_state);
+              const cQs = String(cand.it.quest_state === undefined || cand.it.quest_state === null ? "" : cand.it.quest_state);
+              const better = cNow > pNow ||
+                (cNow === pNow && (cDone > pDone || (cDone === pDone && (cQs > pQs || (cQs === pQs && cand.at > prev.at)))));
+              if (better) { cand.reg = anyReg; grp.items[key] = cand; }
+              else { prev.reg = anyReg; }
+            });
+          });
+        });
+        return Object.keys(worlds).map(function (k) { return worlds[k]; }).sort(function (a, b) {
+          return a.world.localeCompare(b.world, "ko");
+        });
+      }
+      function parkSort(a, b) {
+        if (a.cycle !== b.cycle) return a.cycle === "daily" ? -1 : 1;
+        return String(a.it.content_name || "").localeCompare(String(b.it.content_name || ""), "ko");
+      }
+      function parkItemHtml(row) {
+        const it = row.it, st = row.st;
+        const max = Number(st.max) || 0;
+        let valHtml = "";
+        if (st.kind === "quest") {
+          valHtml = '<span class="sc-mono">' + (st.state === "done" ? "완료" : st.state === "locked" ? "해당없음" : "미완료") + '</span>';
+        } else if (st.kind === "score") {
+          valHtml = '<span class="sc-mono">' + st.now + '</span>';
+        } else {
+          const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(st.now / max * 100))) : (st.state === "done" ? 100 : 0);
+          valHtml = (max > 0 ? '<span class="sc-park-gauge" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' : '') +
+            '<span class="sc-mono">' + st.now + (max > 0 ? ' / ' + max : '') + '</span>';
+        }
+        const stateTxt = st.state === "done" ? "완료" : st.state === "locked" ? "해당없음" : "미완료";
+        const stateCls = st.state === "done" ? "done" : "todo";
+        return '<div class="sc-park-item ' + stateCls + '">' +
+          '<span class="sc-park-tag ' + row.cycle + '">' + (row.cycle === "daily" ? "일일" : "주간") + '</span>' +
+          '<span class="sc-park-name">' + escS(it.content_name || "몬스터파크") + '</span>' +
+          (row.reg ? "" : '<span class="sc-park-tag-unreg">미등록</span>') +
+          '<span class="sc-park-val">' + valHtml + '</span>' +
+          '<span class="sc-park-badge ' + stateCls + '">' + stateTxt + '</span>' +
+          '</div>';
+      }
+      function monsterParkCardHtml(entries) {
+        const groups = monsterParkGroups(entries);
+        const hasRaw = groups.some(function (g) { return Object.keys(g.items).length > 0; });
+        if (!hasRaw) return "";
+        const worldSel = sc.world && sc.world !== "all" ? sc.world : "";
+        let shown = 0, hiddenByFltr = 0;
+        const groupsHtml = groups.map(function (g) {
+          const rows = Object.keys(g.items).map(function (k) { return g.items[k]; }).filter(function (row) {
+            if (sc.flt.regOnly && !row.reg) return false;
+            if (sc.flt.undoneOnly && row.st.state !== "todo") return false;
+            return true;
+          }).sort(parkSort);
+          if (!rows.length) { hiddenByFltr += 1; return ""; }
+          if (worldSel && g.world !== worldSel) return "";
+          shown += 1;
+          const sub = g.chars.length > 1 ? "캐릭터 " + g.chars.length + "명 데이터 병합" : "캐릭터 1명 기준";
+          const who = g.chars.join(", ");
+          return '<div class="sc-park-world" data-park-world="' + escS(g.world) + '">' +
+            '<div class="sc-park-world-head">' +
+              '<span class="sc-park-world-name" title="' + escS(who) + '">' + escS(g.world) + '</span>' +
+              '<span class="sc-park-world-sub">' + escS(sub) + '</span>' +
+            '</div>' +
+            '<div class="sc-park-items">' + rows.map(parkItemHtml).join("") + '</div>' +
+            '</div>';
+        }).join("");
+        let body;
+        if (shown > 0) {
+          body = '<div class="sc-park-grid">' + groupsHtml + '</div>';
+        } else if (worldSel) {
+          const hasWorld = groups.some(function (g) { return g.world === worldSel; });
+          body = '<div class="sc-empty">' +
+            (hasWorld
+              ? "선택한 월드(<b>" + escS(worldSel) + "</b>)에는 필터에 걸리는 몬스터파크 항목이 없어요."
+              : "선택한 월드(<b>" + escS(worldSel) + "</b>)에 불러온 몬스터파크 기록이 없어요. 다른 월드를 불러오거나 월드 칩을 <b>전체</b>로 바꿔 보세요.") +
+            '</div>';
+        } else if (hiddenByFltr > 0) {
+          body = '<div class="sc-empty">' + (sc.flt.undoneOnly
+            ? "🎉 미완료 몬스터파크가 없어요!"
+            : "인게임 스케줄러에 등록된 몬스터파크 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.") + '</div>';
+        } else {
+          body = '<div class="sc-empty">표시할 몬스터파크 항목이 없어요.</div>';
+        }
+        return '<div class="card sc-park-card">' +
+          '<div class="card-title">' +
+            '<span>🏰 월드별 몬스터파크 <span class="badge">' + shown + '개 월드</span></span>' +
+            '<span class="sc-park-note">월드 공용 숙제 · 캐릭터별 집계에서 제외</span>' +
+          '</div>' +
+          body +
+          '</div>';
       }
       function renderSummary(entries) {
         const box = $("scSummary");
@@ -12565,6 +12736,7 @@
             '</button>';
         }).join("") + '</div>';
         html += '</div>';
+        html += monsterParkCardHtml(ready);
         box.innerHTML = html;
       }
       function itemRowHtml(row) {
@@ -12589,10 +12761,11 @@
           '<span class="sc-item-val">' + val + '</span>' +
           '</div>';
       }
-      function emptyItemsHtml(items) {
+      function emptyItemsHtml(items, rawItems) {
         const has = Array.isArray(items) && items.length > 0;
         if (has && sc.flt.undoneOnly) return '<div class="sc-empty-items">🎉 미완료 숙제가 없어요!</div>';
         if (has && sc.flt.regOnly) return '<div class="sc-empty-items">인게임 스케줄러에 등록된 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.</div>';
+        if (Array.isArray(rawItems) && rawItems.some(isMonsterPark)) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>';
         return '<div class="sc-empty-items">표시할 숙제가 없어요.</div>';
       }
       function charCardHtml(e) {
@@ -12619,20 +12792,23 @@
           html += '<div class="sc-empty">아직 불러오지 않았어요. <b>[🔄 선택 캐릭터 숙제 불러오기]</b>를 누르면 여기에 표시돼요.</div></div>';
           return html;
         }
-        const d = summarize(rec.daily_contents);
-        const w = summarize(rec.weekly_contents);
-        const dRows = buildRows(rec.daily_contents);
-        const wRows = buildRows(rec.weekly_contents);
+        // 몬스터파크는 월드 공용 숙제 → 캐릭터 카드 목록·요약 수치에서 제외
+        const dailyItems = (Array.isArray(rec.daily_contents) ? rec.daily_contents : []).filter(function (it) { return it && !isMonsterPark(it); });
+        const weeklyItems = (Array.isArray(rec.weekly_contents) ? rec.weekly_contents : []).filter(function (it) { return it && !isMonsterPark(it); });
+        const d = summarize(dailyItems);
+        const w = summarize(weeklyItems);
+        const dRows = buildRows(dailyItems);
+        const wRows = buildRows(weeklyItems);
         html += '<div class="sc-stats">' +
           statBoxHtml("일일 숙제", d.done, d.total, "daily", "완료") +
           statBoxHtml("주간 숙제", w.done, w.total, "weekly", "완료") +
           '</div>';
         html += '<div class="sc-cols">' +
           '<div class="sc-sec"><div class="sc-sec-head"><span>📅 일일 숙제</span><span class="sc-sec-n">' + d.done + ' / ' + d.total + ' 완료</span></div><div class="sc-items">' +
-          (dRows.length ? dRows.map(itemRowHtml).join("") : emptyItemsHtml(rec.daily_contents)) +
+          (dRows.length ? dRows.map(itemRowHtml).join("") : emptyItemsHtml(dailyItems, rec.daily_contents)) +
           '</div></div>' +
           '<div class="sc-sec"><div class="sc-sec-head"><span>🗓️ 주간 숙제</span><span class="sc-sec-n">' + w.done + ' / ' + w.total + ' 완료</span></div><div class="sc-items">' +
-          (wRows.length ? wRows.map(itemRowHtml).join("") : emptyItemsHtml(rec.weekly_contents)) +
+          (wRows.length ? wRows.map(itemRowHtml).join("") : emptyItemsHtml(weeklyItems, rec.weekly_contents)) +
           '</div></div>' +
           '</div>';
         html += '</div>';
@@ -12920,6 +13096,7 @@
             saveWorld();
             renderWorldChips();
             renderCharList();
+            refreshViews();
           });
         }
         const dateSel = $("scDate");
