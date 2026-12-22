@@ -8802,7 +8802,7 @@
         const kind = cycleKind(item);
         if (kind === "daily" || kind === "monthly") return;
         if (String(item.registration_flag) !== "true") return;
-        if (/힐데/.test(String(item.content_name || ""))) { res.hilde += 1; return; }
+        if (/힐데/.test(String(item.content_name || ""))) return;
         const bk = matchBossKey(item.content_name);
         if (!bk || bk === "blackMage") return;
         const boss = BOSS_MAP[bk];
@@ -8859,10 +8859,10 @@
       if (r.auto.length) bits.push("자동 추가 " + r.auto.length + "개(" + r.auto.join(", ") + ")");
       if (reg.added.length) bits.push("등록 " + reg.added.length + "개(" + reg.added.join(", ") + ")");
       if (r.swapped.length) bits.push("12개 교체 " + r.swapped.map(function (s) { return s.out + " → " + s.in; }).join(", "));
-      if (r.bmPending) bits.push(BLACK_MAGE.name + " 선택 대기");
+      if (r.bmPending) bits.push(BLACK_MAGE.name + " 클리어 감지");
       const cappedAll = reg.capped.concat(r.capped);
       if (cappedAll.length) bits.push("12개 초과 제외 " + cappedAll.join(", "));
-      const hildeN = (r.hilde || 0) + (reg.hilde || 0);
+      const hildeN = r.hilde || 0;
       if (hildeN) bits.push("힐데 " + hildeN + "개 제외(결정석 미지급)");
       if (r.unknown.length) bits.push("이 계산기에 없는 보스 " + r.unknown.join(", "));
       if (r.daily) bits.push("일일 보스 " + r.daily + "개 제외");
