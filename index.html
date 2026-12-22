@@ -3499,6 +3499,100 @@
     .sp-pbar-editbtns .sp-chip { padding: 6px 10px; font-size: 0.74rem; }
     .sp-pbar-edithint { font-size: 0.66rem; color: var(--muted); }
 
+    /* 자동 가성비 랭킹 공사중 안내 */
+    .sp-wip { display: flex; align-items: center; gap: 12px; padding: 16px 14px; border: 1px dashed var(--border); border-radius: 12px; background: var(--surface-2); }
+    .sp-wip-ico { font-size: 1.7rem; line-height: 1; flex: 0 0 auto; }
+    .sp-wip-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .sp-wip-txt b { font-size: 0.92rem; }
+    .sp-wip-txt span { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+    /* ================= 📋 메이플 스케줄러 ================= */
+    .sc-wrap { max-width: 1100px; }
+    .sc-nokey { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sc-nokey-txt { min-width: 0; flex: 1 1 260px; }
+    .sc-nokey-txt b { display: block; font-size: 0.92rem; margin-bottom: 3px; }
+    .sc-nokey-txt span { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+    .sc-nokey-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sc-count { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+    .sc-title-right { display: inline-flex; align-items: center; gap: 6px; }
+    .sc-date-lb { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .sc-title-right select { width: auto; max-width: 190px; padding: 7px 9px; font-size: 0.78rem; font-family: inherit; }
+    .sc-quick { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 8px; }
+    .sc-quick:empty { display: none; }
+    .sc-quick .pill { font-size: 0.72rem; padding: 5px 10px; }
+    .sc-quick .pill[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .sc-char-list { display: flex; flex-direction: column; gap: 5px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
+    .sc-char-list .api-char { cursor: pointer; min-height: 44px; }
+    .sc-char-list:empty { display: none; }
+    .sc-empty { font-size: 0.76rem; color: var(--muted); line-height: 1.55; padding: 8px 2px; }
+    .sc-pick-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .sc-pick-foot .api-msg { margin-top: 0; flex: 1 1 200px; }
+    .sc-filter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; }
+    .sc-filter-bar[hidden] { display: none; }
+    .sc-filter-lb { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-right: 2px; }
+    .sc-filter { font-size: 0.74rem; padding: 6px 11px; min-height: 34px; }
+    .sc-filter.on { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .sc-summary-card { margin-top: 12px; }
+    .sc-sum-date { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+    .sc-total-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 600px) { .sc-total-grid { grid-template-columns: 1fr; } }
+    .sc-stat { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    .sc-stat .k { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 6px; }
+    .sc-stat .v { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 1rem; font-weight: 800; }
+    .sc-stat .v small { font-family: Pretendard, sans-serif; font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+    .sc-bar { height: 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .sc-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
+    .sc-bar.weekly > i { background: var(--gem); }
+    .sc-bar.boss > i { background: var(--green); }
+    .sc-mini-list { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .sc-mini-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; padding: 8px 10px; cursor: pointer; font-family: inherit; color: inherit; text-align: left; min-height: 40px; }
+    .sc-mini-row:hover { border-color: var(--accent); }
+    .sc-mini-name { flex: 1 1 110px; font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-mini-cell { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+    .sc-mini-cell b { font-family: "JetBrains Mono", monospace; color: var(--text); font-size: 0.78rem; }
+    .sc-sample-banner { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 0.78rem; font-weight: 700; line-height: 1.5; }
+    .sc-char-card { margin-top: 12px; }
+    .sc-cc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sc-cc-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .sc-cc-nm { font-size: 0.98rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-cc-meta { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+    .sc-cc-tag { display: inline-block; font-size: 0.62rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; margin-left: 5px; }
+    .sc-cc-right { display: flex; align-items: center; gap: 6px; }
+    .sc-date-tag { font-size: 0.66rem; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+    .sc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) { .sc-stats { grid-template-columns: 1fr; } }
+    .sc-cols { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    @media (min-width: 760px) { .sc-cols { grid-template-columns: 1fr 1fr; } }
+    .sc-sec { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface); min-width: 0; }
+    .sc-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.84rem; font-weight: 800; }
+    .sc-sec-n { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+    .sc-items { display: flex; flex-direction: column; gap: 4px; }
+    .sc-item { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 9px; background: var(--surface-2); min-width: 0; }
+    .sc-item.locked { opacity: 0.55; }
+    .sc-ico { flex: 0 0 auto; font-size: 0.86rem; line-height: 1; width: 18px; text-align: center; }
+    .sc-item-name { flex: 1 1 auto; min-width: 0; font-size: 0.78rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-item.done .sc-item-name, .sc-boss-item.done .sc-item-name { color: var(--muted); }
+    .sc-tag-unreg { flex: 0 0 auto; font-size: 0.6rem; font-weight: 800; color: var(--muted); border: 1px solid var(--border); background: var(--surface); border-radius: 5px; padding: 1px 4px; }
+    .sc-item-val { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .sc-item-val .done-txt { color: var(--green); }
+    .sc-item-val .todo-txt { color: var(--warn); }
+    .sc-mini-bar { display: inline-block; width: 54px; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; vertical-align: middle; }
+    .sc-mini-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+    .sc-mono { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 700; color: var(--text); }
+    .sc-empty-items { font-size: 0.72rem; color: var(--muted); line-height: 1.5; padding: 6px 2px; }
+    .sc-boss { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .sc-boss > summary { cursor: pointer; font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
+    .sc-boss > summary::-webkit-details-marker { display: none; }
+    .sc-boss > summary::before { content: "▸"; color: var(--muted); font-size: 0.72rem; }
+    .sc-boss[open] > summary::before { content: "▾"; color: var(--accent); }
+    .sc-boss-sum { font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-left: auto; }
+    .sc-boss-list { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 9px; }
+    @media (min-width: 760px) { .sc-boss-list { grid-template-columns: 1fr 1fr; } }
+    .sc-boss-item { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 9px; background: var(--surface-2); font-size: 0.76rem; min-width: 0; }
+    .sc-boss-tags { display: inline-flex; gap: 3px; flex: 0 0 auto; }
+    .sc-boss-tag { font-size: 0.6rem; font-weight: 800; border-radius: 5px; padding: 1px 4px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .sc-err-box { font-size: 0.76rem; color: var(--danger); line-height: 1.5; }
+
   </style>
 </head>
 <body>
@@ -3527,6 +3621,9 @@
         </button>
         <button type="button" class="nav-item" data-view="mesolog">
           <span class="nav-ico">📅</span><span>메이플 일정표</span>
+        </button>
+        <button type="button" class="nav-item" data-view="sched">
+          <span class="nav-ico">📋</span><span>메이플 스케줄러</span>
         </button>
         <button type="button" class="nav-item" data-view="spec">
           <span class="nav-ico">⚔️</span><span>스펙업 효율 추천</span>
@@ -4135,6 +4232,66 @@
         </div>
       </section>
 
+      <!-- ================= 📋 메이플 스케줄러 ================= -->
+      <section class="view" id="view-sched">
+        <div class="wrap sc-wrap">
+          <div class="view-head">
+            <h1>📋 메이플 스케줄러</h1>
+            <p>인게임 스케줄러에 등록한 <b>일일·주간 숙제</b>와 <b>주간 보스 클리어</b>를 캐릭터별로 한눈에 모아 봅니다.</p>
+          </div>
+
+          <div class="card sc-nokey" id="scNoKey" hidden>
+            <div class="sc-nokey-txt">
+              <b>🔑 넥슨 API 키가 아직 없어요</b>
+              <span>API 키를 저장하면 계정 캐릭터들의 오늘 숙제를 바로 불러와요. 키는 이 브라우저(localStorage)에만 저장됩니다.</span>
+            </div>
+            <div class="sc-nokey-btns">
+              <button type="button" class="sp-btn primary" id="scGoApiBtn">🔑 넥슨 API 연동 탭으로 가기</button>
+              <button type="button" class="sp-btn" id="scNoKeySampleBtn">🧪 샘플로 미리보기</button>
+            </div>
+          </div>
+
+          <!-- 1. 캐릭터 선택 + 기준일 -->
+          <div class="card sc-pick-card">
+            <div class="card-title">
+              <span>1. 캐릭터 선택 <span class="sc-count" id="scPickCount"></span></span>
+              <span class="sc-title-right">
+                <label class="sc-date-lb" for="scDate">기준일</label>
+                <select id="scDate" aria-label="조회 기준일"></select>
+              </span>
+            </div>
+            <div class="sc-quick" id="scQuick"></div>
+            <div class="api-tools" id="scSearchRow">
+              <input id="scSearch" type="search" placeholder="캐릭터 이름 · 직업 검색" aria-label="캐릭터 이름·직업 검색" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            </div>
+            <div class="sc-char-list" id="scCharList"></div>
+            <div class="sc-pick-foot">
+              <button type="button" class="sp-btn primary" id="scFetchBtn">🔄 선택 캐릭터 숙제 불러오기</button>
+              <button type="button" class="sp-btn" id="scApiListBtn" hidden>📥 계정 캐릭터 목록 불러오기</button>
+              <button type="button" class="sp-btn" id="scSampleBtn">🧪 샘플로 미리보기</button>
+              <span class="api-msg" id="scMsg"></span>
+            </div>
+            <p class="sp-note">
+              오늘 현황은 <b>date 파라미터 없이</b> 실시간으로 요청하고, 과거 날짜는 최대 14일 전까지 볼 수 있어요.
+              넥슨 API 호출은 <b>브라우저에서 열었을 때만</b> 됩니다(앱 화면은 외부 통신이 막혀 있어 샘플로 미리볼 수 있어요).
+            </p>
+          </div>
+
+          <!-- 보기 필터 -->
+          <div class="card sc-filter-bar" id="scFilterBar" hidden>
+            <span class="sc-filter-lb">보기</span>
+            <button type="button" class="pill sc-filter" id="scFltReg" aria-pressed="true">✅ 인게임 스케줄러 등록 항목만</button>
+            <button type="button" class="pill sc-filter" id="scFltUndone" aria-pressed="false">⏳ 미완료만 보기</button>
+          </div>
+
+          <!-- 요약 카드 -->
+          <div id="scSummary"></div>
+
+          <!-- 캐릭터별 숙제 현황 -->
+          <div id="scResults"></div>
+        </div>
+      </section>
+
       <!-- ================= 🔑 넥슨 API 연동 ================= -->
       <section class="view" id="view-api">
         <div class="wrap">
@@ -4321,40 +4478,43 @@
             <div class="sp-msg" id="spHexaMsg"></div>
           </div>
 
-          <!-- 자동 가성비 랭킹 -->
-          <div class="card sp-rank-card">
+          <!-- 자동 가성비 랭킹 (공사중) -->
+          <div class="card sp-rank-card" id="spRankCard">
             <div class="card-title">
-              <span>📊 자동 가성비 랭킹 <span class="sp-item-sub" id="spRankBadge"></span></span>
-              <span class="sp-title-right">
-                <span class="sp-seg" id="spRankTabs">
-                  <button type="button" data-cat="all" class="active">전체</button>
-                  <button type="button" data-cat="sf">스타포스</button>
-                  <button type="button" data-cat="pot">잠재·에디</button>
-                  <button type="button" data-cat="sym">심볼</button>
-                </span>
-              </span>
+              <span>📊 자동 가성비 랭킹</span>
+              <span class="badge">공사중</span>
             </div>
-            <div class="sp-rank-basis" id="spRankBasis" hidden></div>
-            <details class="sp-spare" id="spSparePanel">
-              <summary>
-                <span>💡 노작(스페어) 시세 설정</span>
-                <span class="sp-spare-sum" id="spSpareSummary"></span>
-              </summary>
-              <p class="sp-spare-help">
-                파괴 복구비에 들어가는 <b>노작(스페어) 1개 시세</b>를 장비마다 직접 넣을 수 있어요. 칸을 비우면 칠흑·여명 기본 시세가 쓰이고,
-                입력한 값은 이 브라우저에 저장돼요. (단위: 억 메소)
-              </p>
-              <div class="sp-spare-grid" id="spSpareGrid"></div>
-              <div class="sp-spare-foot">
-                <button type="button" class="sp-chip" id="spSpareResetBtn">↺ 기본 시세로 되돌리기</button>
-                <span class="sp-spare-hint" id="spSpareHint"></span>
+            <div class="sp-wip" role="note">
+              <div class="sp-wip-ico" aria-hidden="true">🚧</div>
+              <div class="sp-wip-txt">
+                <b>공사중</b>
+                <span>추후 외부 환산/스펙업 데이터 연동 등 개편 예정</span>
               </div>
-            </details>
-            <div class="sp-rank-list" id="spRankList"></div>
-            <div class="sp-rank-notes" id="spRankNotes"></div>
-            <p class="sp-note" style="margin-top:10px;">
-              효율 = <b>최종뎀 상승 % ÷ 기대 비용(억)</b>. 행을 누르면 아래 비교 시뮬레이터에 그 업그레이드가 채워져요.
-            </p>
+            </div>
+            <!-- 기존 랭킹 스크립트가 오류 없이 돌도록 남겨 둔 숨김 자리 (화면에는 보이지 않음) -->
+            <div hidden aria-hidden="true">
+              <span id="spRankBadge"></span>
+              <span class="sp-seg" id="spRankTabs">
+                <button type="button" data-cat="all" class="active">전체</button>
+                <button type="button" data-cat="sf">스타포스</button>
+                <button type="button" data-cat="pot">잠재·에디</button>
+                <button type="button" data-cat="sym">심볼</button>
+              </span>
+              <div class="sp-rank-basis" id="spRankBasis" hidden></div>
+              <details class="sp-spare" id="spSparePanel">
+                <summary>
+                  <span>💡 노작(스페어) 시세 설정</span>
+                  <span class="sp-spare-sum" id="spSpareSummary"></span>
+                </summary>
+                <div class="sp-spare-grid" id="spSpareGrid"></div>
+                <div class="sp-spare-foot">
+                  <button type="button" class="sp-chip" id="spSpareResetBtn">↺ 기본 시세로 되돌리기</button>
+                  <span class="sp-spare-hint" id="spSpareHint"></span>
+                </div>
+              </details>
+              <div class="sp-rank-list" id="spRankList"></div>
+              <div class="sp-rank-notes" id="spRankNotes"></div>
+            </div>
           </div>
 
           <!-- 매물 비교 시뮬레이터 -->
@@ -4973,6 +5133,7 @@
       split: "보스 분배금 계산기",
       crystal: "주간(계정) 결정 계산기",
       mesolog: "메이플 일정표",
+      sched: "메이플 스케줄러",
       spec: "스펙업 효율 추천",
       api: "넥슨 API 연동"
     };
@@ -5005,6 +5166,7 @@
       window.scrollTo({ top: 0, behavior: "auto" });
       if (v === "api") renderApiView();
       if (v === "mesolog" && typeof window.renderMesoLog === "function") window.renderMesoLog();
+      if (v === "sched" && typeof window.renderSched === "function") window.renderSched();
       if (v === "spec" && typeof window.renderSpecUp === "function") window.renderSpecUp();
     }
 
@@ -11435,24 +11597,11 @@
           "% · 방무 " + (Math.round(c.ied * 10) / 10) + "% → " + (Math.round(after.ied * 10) / 10) + "%");
         box.innerHTML += '<div class="sp-res-box" style="margin-top:8px;background:transparent;padding:0;">' +
           '<div class="s" style="line-height:1.7;">' + lines.map(esc).join("<br />") + '</div></div>';
-        /* 위 랭킹과 비교 */
+        /* 자동 가성비 랭킹은 공사중 — 매물 비교 결과만 보여 준다 */
         if (price > 0 && isFinite(perEok)) {
-          const top = S.rank[0];
-          let cmp = "";
-          if (top && top.eff > 0) {
-            const ratio = perEok / top.eff * 100;
-            cmp = '이 매물의 효율은 <b>' + effStr(perEok) + '</b> — 랭킹 1위(' + esc(top.title) + ', ' + effStr(top.eff) + ')의 <b>' + Math.round(ratio) + '%</b>. ';
-            if (perEok >= top.eff) cmp += "지금 조건에선 <b>랭킹 1위보다 이득</b>이에요.";
-            else {
-              const better = S.rank.filter(function (r) { return r.eff > perEok; }).slice(0, 3);
-              if (better.length) {
-                cmp += "위쪽 <b>" + better.map(function (r) { return esc(r.title) + "(" + effStr(r.eff) + ")"; }).join(", ") + "</b> 쪽이 더 효율적이에요.";
-              }
-            }
-          }
-          note.innerHTML = cmp;
+          note.innerHTML = '이 매물의 가성비는 <b>' + effStr(perEok) + '</b> (1억 메소당 최종뎀 %).';
         } else {
-          note.innerHTML = "매물 가격(억)을 넣으면 <b>1억당 최종뎀 %</b>와 위 랭킹 대비 효율이 함께 계산돼요.";
+          note.innerHTML = "매물 가격(억)을 넣으면 <b>1억당 최종뎀 %</b>가 계산돼요.";
         }
       }
 
@@ -11928,6 +12077,899 @@
       } else {
         init();
       }
+    })();
+  </script>
+
+  <script>
+    /* ============================================================
+       📋 메이플 스케줄러 — 일일/주간 숙제 · 주간 보스 현황판
+       - 넥슨 Open API /scheduler/character-state (개인 키)
+       - 오늘 실시간은 date 생략, 과거일은 date=YYYY-MM-DD (최대 14일 전)
+       ============================================================ */
+    (function () {
+      "use strict";
+
+      const SC_NS = "maple_boss_split_v1:sched:";
+      const SC_SEL = SC_NS + "sel";
+      const SC_FAV = SC_NS + "fav";
+      const SC_FLT = SC_NS + "filters";
+      const SC_DATE = SC_NS + "date";
+      const SC_MAX_SEL = 8;
+      const SC_GAP_MS = 300;
+      const DIFF_KO = { easy: "이지", normal: "노멀", hard: "하드", chaos: "카오스", extreme: "익스트림" };
+      const CYCLE_KO = { bossDaily: "일일", bossWeekly: "주간", bossMonthly: "월간" };
+
+      function $(id) { return document.getElementById(id); }
+      function escS(v) {
+        return String(v === null || v === undefined ? "" : v)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function readJSON(store, fallback) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(store));
+          return raw === null || raw === undefined ? fallback : raw;
+        } catch (e) { return fallback; }
+      }
+      function writeJSON(store, v) {
+        try { localStorage.setItem(store, JSON.stringify(v)); } catch (e) { }
+      }
+
+      /* ---- 날짜 (KST 기준) ---- */
+      function kstDateStr(d) {
+        const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d || new Date());
+        const o = {};
+        parts.forEach(function (p) { o[p.type] = p.value; });
+        return o.year + "-" + o.month + "-" + o.day;
+      }
+      function shiftKstDate(ds, days) {
+        const d = new Date(ds + "T12:00:00+09:00");
+        return kstDateStr(new Date(d.getTime() + days * 86400000));
+      }
+      function kstWeekday(ds) {
+        try {
+          return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", weekday: "short" }).format(new Date(ds + "T12:00:00+09:00"));
+        } catch (e) { return ""; }
+      }
+      function shortDate(ds) { return ds ? ds.slice(5).replace("-", "/") : ""; }
+
+      /* ---- 상태 ---- */
+      const sc = {
+        sel: readJSON(SC_SEL, null),
+        fav: readJSON(SC_FAV, []),
+        flt: readJSON(SC_FLT, { regOnly: true, undoneOnly: false }),
+        q: "",
+        date: (function () { try { return localStorage.getItem(SC_DATE) || ""; } catch (e) { return ""; } })(),
+        data: {},
+        err: {},
+        busy: false,
+        sample: false,
+        netBlocked: false,
+        dateBuilt: false
+      };
+      if (!Array.isArray(sc.sel)) sc.sel = null;
+      if (!Array.isArray(sc.fav)) sc.fav = [];
+      if (!sc.flt || typeof sc.flt !== "object") sc.flt = { regOnly: true, undoneOnly: false };
+      if (sc.flt.regOnly === undefined) sc.flt.regOnly = true;
+      if (sc.flt.undoneOnly === undefined) sc.flt.undoneOnly = false;
+
+      /* ---- 샘플 데이터 (키 없이 미리보기) ---- */
+      function sampleCharDefs() {
+        return [
+          { ocid: "sample-main", name: "메뿌엥", world: "샘플", cls: "미하일", level: 295, server: "normal" },
+          { ocid: "sample-sub", name: "주보돌이", world: "샘플", cls: "아델", level: 275, server: "normal" }
+        ];
+      }
+      function sampleDataFor(ocid) {
+        if (ocid === "sample-sub") {
+          return {
+            date: kstDateStr(new Date()) + "T00:00+09:00",
+            character_name: "주보돌이", world_name: "샘플", character_level: 275, character_class: "아델",
+            daily_contents: [
+              { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 14, max_count: 14, quest_state: "0" },
+              { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 800, max_count: 0, quest_state: "0" },
+              { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+              { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
+              { content_name: "일일 퀘스트: 아케인 리버", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
+              { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
+            ],
+            weekly_contents: [
+              { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 7, max_count: 7, quest_state: "0" },
+              { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
+              { content_name: "주간 퀘스트: 세르니움", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "2" },
+              { content_name: "체이서", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
+            ],
+            boss_contents: [
+              { content_name: "스우", difficulty: "hard", cycle: "bossWeekly", list_order_no: 1, registration_flag: "true", complete_flag: "true" },
+              { content_name: "루시드", difficulty: "normal", cycle: "bossWeekly", list_order_no: 2, registration_flag: "true", complete_flag: "true" },
+              { content_name: "윌", difficulty: "normal", cycle: "bossWeekly", list_order_no: 3, registration_flag: "true", complete_flag: "false" },
+              { content_name: "검은 마법사", difficulty: "hard", cycle: "bossMonthly", list_order_no: 4, registration_flag: "true", complete_flag: "false" }
+            ],
+            weekly_boss_clear_count: 3,
+            weekly_boss_clear_limit_count: 12
+          };
+        }
+        return {
+          date: kstDateStr(new Date()) + "T00:00+09:00",
+          character_name: "메뿌엥", world_name: "샘플", character_level: 295, character_class: "미하일",
+          daily_contents: [
+            { content_name: "몬스터파크", type: "contents", registration_flag: "true", now_count: 14, max_count: 14, quest_state: "0" },
+            { content_name: "지하수로", type: "contents", registration_flag: "true", now_count: 1200, max_count: 0, quest_state: "0" },
+            { content_name: "에르다 스펙트럼", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+            { content_name: "에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
+            { content_name: "일일 퀘스트: 카르시온", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "2" },
+            { content_name: "일일 퀘스트: 탈라하트", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
+            { content_name: "일일 퀘스트: 기어드락", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
+            { content_name: "일일 퀘스트: 소멸의 여로", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "1" },
+            { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
+          ],
+          weekly_contents: [
+            { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 3, max_count: 7, quest_state: "0" },
+            { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 250, max_count: 0, quest_state: "0" },
+            { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
+            { content_name: "주간 퀘스트: 세르니움", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
+            { content_name: "주간 퀘스트: 아르크스", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "2" },
+            { content_name: "몬스터 라이프", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "1" },
+            { content_name: "체이서", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
+          ],
+          boss_contents: [
+            { content_name: "스우", difficulty: "hard", cycle: "bossWeekly", list_order_no: 1, registration_flag: "true", complete_flag: "true" },
+            { content_name: "데미안", difficulty: "normal", cycle: "bossWeekly", list_order_no: 2, registration_flag: "true", complete_flag: "false" },
+            { content_name: "가디언 엔젤 슬라임", difficulty: "chaos", cycle: "bossWeekly", list_order_no: 3, registration_flag: "true", complete_flag: "true" },
+            { content_name: "선택받은 세렌", difficulty: "hard", cycle: "bossWeekly", list_order_no: 4, registration_flag: "true", complete_flag: "false" },
+            { content_name: "검은 마법사", difficulty: "hard", cycle: "bossMonthly", list_order_no: 5, registration_flag: "true", complete_flag: "false" },
+            { content_name: "자쿰", difficulty: "chaos", cycle: "bossDaily", list_order_no: 6, registration_flag: "true", complete_flag: "true" },
+            { content_name: "벨룸", difficulty: "normal", cycle: "bossDaily", list_order_no: 7, registration_flag: "false", complete_flag: "false" }
+          ],
+          weekly_boss_clear_count: 7,
+          weekly_boss_clear_limit_count: 12
+        };
+      }
+
+      /* ---- 캐릭터 목록 ---- */
+      function mainOcid() {
+        try { return String(getMainOcid() || ""); } catch (e) { return ""; }
+      }
+      function calcChars() {
+        const out = [];
+        try {
+          ["normal", "challengers"].forEach(function (s) {
+            ((crystal && crystal.chars && crystal.chars[s]) || []).forEach(function (ch) {
+              if (ch && ch.ocid) out.push({ ocid: String(ch.ocid), name: String(ch.name || ""), world: String(ch.world || ""), cls: String(ch.cls || ""), level: Number(ch.level) || 0, server: s });
+            });
+          });
+        } catch (e) { }
+        return out;
+      }
+      function allChars() {
+        const seen = {}, out = [];
+        function add(c) {
+          if (!c || !c.ocid) return;
+          const id = String(c.ocid);
+          if (seen[id]) {
+            const prev = seen[id];
+            if (!prev.world && c.world) prev.world = String(c.world);
+            if (!prev.cls && c.cls) prev.cls = String(c.cls);
+            if (!prev.level && c.level) prev.level = Number(c.level) || 0;
+            return;
+          }
+          const item = {
+            ocid: id,
+            name: String(c.name || "이름 없는 캐릭터"),
+            world: String(c.world || ""),
+            cls: String(c.cls || ""),
+            level: Number(c.level) || 0,
+            server: c.server || (/챌린저스/.test(String(c.world || "")) ? "challengers" : "normal")
+          };
+          seen[id] = item;
+          out.push(item);
+        }
+        try {
+          if (typeof apiState !== "undefined" && apiState && Array.isArray(apiState.chars)) apiState.chars.forEach(add);
+        } catch (e) { }
+        calcChars().forEach(add);
+        try {
+          const mo = mainOcid();
+          if (mo && !seen[mo]) {
+            const info = (typeof mainState !== "undefined" && mainState && mainState.info) || (typeof getCachedMainInfo === "function" ? getCachedMainInfo() : null);
+            if (info) add({ ocid: mo, name: info.name, world: info.world, cls: info.cls, level: info.level });
+          }
+        } catch (e) { }
+        return out;
+      }
+      function defaultSelection() {
+        const out = [];
+        const mo = mainOcid();
+        if (mo) out.push(mo);
+        calcChars().forEach(function (c) {
+          if (out.length < 5 && out.indexOf(c.ocid) < 0) out.push(c.ocid);
+        });
+        if (!out.length) {
+          const all = allChars();
+          if (all.length) out.push(all[0].ocid);
+        }
+        return out.slice(0, SC_MAX_SEL);
+      }
+      function activeChars() {
+        if (sc.sample) return sampleCharDefs();
+        const map = {};
+        allChars().forEach(function (c) { map[c.ocid] = c; });
+        return (sc.sel || []).map(function (id) {
+          return map[id] || { ocid: id, name: "불러온 캐릭터", world: "", cls: "", level: 0, server: "normal" };
+        });
+      }
+      function curDateSlug() { return sc.sample ? "sample" : (sc.date || "today"); }
+      function dataKey(ocid) { return curDateSlug() + "|" + ocid; }
+
+      /* ---- 숙제 판정 ---- */
+      function contentState(it) {
+        const type = String((it && it.type) || "");
+        const now = Number(it && it.now_count) || 0;
+        const max = Number(it && it.max_count) || 0;
+        if (type === "quest") {
+          const qs = it && it.quest_state !== undefined && it.quest_state !== null ? String(it.quest_state) : "";
+          if (qs === "2") return { state: "done", kind: "quest", label: "완료", now: now, max: max };
+          if (qs === "1") return { state: "todo", kind: "quest", label: "미완료", now: now, max: max };
+          return { state: "locked", kind: "quest", label: "해당없음", now: now, max: max };
+        }
+        if (max === 0) {
+          const done = now > 0;
+          return { state: done ? "done" : "todo", kind: "score", label: done ? "완료" : "미완료", now: now, max: 0 };
+        }
+        if (max === 1) {
+          const done = now >= 1;
+          return { state: done ? "done" : "todo", kind: "check", label: done ? "완료" : "미완료", now: now, max: max };
+        }
+        const done = now >= max;
+        return { state: done ? "done" : "todo", kind: "gauge", label: done ? "완료" : "미완료", now: now, max: max };
+      }
+      function isReg(it) { return String(it && it.registration_flag) === "true"; }
+      function summarize(items) {
+        let total = 0, done = 0;
+        (Array.isArray(items) ? items : []).forEach(function (it) {
+          if (!it) return;
+          const st = contentState(it);
+          if (st.state === "locked") return;
+          if (sc.flt.regOnly && !isReg(it)) return;
+          total += 1;
+          if (st.state === "done") done += 1;
+        });
+        return { total: total, done: done };
+      }
+      function buildRows(items) {
+        const rows = [];
+        (Array.isArray(items) ? items : []).forEach(function (it) {
+          if (!it) return;
+          const st = contentState(it);
+          const reg = isReg(it);
+          if (sc.flt.regOnly && !reg) return;
+          if (sc.flt.undoneOnly && st.state !== "todo") return;
+          rows.push({ it: it, st: st, reg: reg });
+        });
+        return rows;
+      }
+      function bossInfo(data) {
+        const list = (Array.isArray(data && data.boss_contents) ? data.boss_contents : []).filter(Boolean).slice()
+          .sort(function (a, b) { return (Number(a.list_order_no) || 0) - (Number(b.list_order_no) || 0); });
+        let cleared = 0, total = 0;
+        list.forEach(function (it) {
+          if (sc.flt.regOnly && !isReg(it)) return;
+          total += 1;
+          if (String(it.complete_flag) === "true") cleared += 1;
+        });
+        const wcNum = Number(data && data.weekly_boss_clear_count);
+        const wlRaw = Number(data && data.weekly_boss_clear_limit_count);
+        const wl = wlRaw > 0 ? wlRaw : 12;
+        return { list: list, cleared: cleared, total: total, wc: isFinite(wcNum) ? wcNum : 0, wl: wl, wlFallback: !(wlRaw > 0) };
+      }
+
+      /* ---- 그리기: 캐릭터 선택 ---- */
+      function sortChars(list) {
+        const mo = mainOcid();
+        return list.slice().sort(function (a, b) {
+          const am = a.ocid === mo ? 0 : 1, bm = b.ocid === mo ? 0 : 1;
+          if (am !== bm) return am - bm;
+          const af = sc.fav.indexOf(a.ocid) >= 0 ? 0 : 1, bf = sc.fav.indexOf(b.ocid) >= 0 ? 0 : 1;
+          if (af !== bf) return af - bf;
+          const as = (sc.sel || []).indexOf(a.ocid) >= 0 ? 0 : 1, bs = (sc.sel || []).indexOf(b.ocid) >= 0 ? 0 : 1;
+          if (as !== bs) return as - bs;
+          return (b.level - a.level) || a.name.localeCompare(b.name, "ko");
+        });
+      }
+      function renderQuick() {
+        const box = $("scQuick");
+        if (!box) return;
+        const key = getApiKey && getApiKey();
+        if (!key && !sc.sample) { box.innerHTML = ""; return; }
+        const chips = [];
+        if (sc.sample) {
+          chips.push('<button type="button" class="pill" data-quick="real">↩ 실제 캐릭터로 돌아가기</button>');
+          box.innerHTML = chips.join("");
+          return;
+        }
+        const all = allChars();
+        const mo = mainOcid();
+        const main = all.filter(function (c) { return c.ocid === mo; })[0];
+        const calcIds = calcChars().map(function (c) { return c.ocid; });
+        const favs = sc.fav.filter(function (id) { return all.some(function (c) { return c.ocid === id; }); });
+        if (main) chips.push('<button type="button" class="pill" data-quick="main">⭐ 대표 ' + escS(main.name) + '</button>');
+        if (calcIds.length) chips.push('<button type="button" class="pill" data-quick="calc">🧮 계산기 캐릭터 (' + calcIds.length + ')</button>');
+        if (favs.length) chips.push('<button type="button" class="pill" data-quick="fav">★ 즐겨찾기 (' + favs.length + ')</button>');
+        chips.push('<button type="button" class="pill" data-quick="clear">선택 해제</button>');
+        box.innerHTML = chips.join("");
+      }
+      function renderCharList() {
+        const box = $("scCharList");
+        if (!box) return;
+        const count = $("scPickCount");
+        const apiListBtn = $("scApiListBtn");
+        const searchRow = $("scSearchRow");
+        const key = getApiKey && getApiKey();
+        if (!key) {
+          if (count) count.textContent = "";
+          if (apiListBtn) apiListBtn.hidden = true;
+          if (searchRow) searchRow.hidden = true;
+          box.innerHTML = '<div class="sc-empty">🔑 API 키를 저장하면 계정 캐릭터 목록이 여기에 나와요. 키 없이도 아래 <b>🧪 샘플로 미리보기</b>로 화면을 볼 수 있어요.</div>';
+          return;
+        }
+        if (sc.sample) {
+          if (count) count.textContent = "샘플 미리보기 중";
+          if (apiListBtn) apiListBtn.hidden = true;
+          if (searchRow) searchRow.hidden = true;
+          box.innerHTML = '<div class="sc-empty">🧪 샘플 데이터를 보고 있어요. 실제 계정 기록은 <b>↩ 실제 캐릭터로 돌아가기</b>를 누르면 다시 볼 수 있어요.</div>';
+          return;
+        }
+        const notLoaded = !(typeof apiState !== "undefined" && apiState && apiState.loaded);
+        if (apiListBtn) apiListBtn.hidden = !notLoaded;
+        if (searchRow) searchRow.hidden = false;
+        const all = allChars();
+        if (count) count.textContent = "선택 " + (sc.sel || []).length + " / " + SC_MAX_SEL + " · 계정 " + all.length + "명";
+        if (!all.length) {
+          box.innerHTML = '<div class="sc-empty">계정 캐릭터가 아직 없어요. <b>📥 계정 캐릭터 목록 불러오기</b>를 눌러 주세요.</div>';
+          return;
+        }
+        const q = String(sc.q || "").trim().toLowerCase();
+        let list = all.filter(function (c) {
+          if (!q) return true;
+          return (c.name + " " + c.cls + " " + c.world).toLowerCase().indexOf(q) >= 0;
+        });
+        if (!list.length) {
+          box.innerHTML = '<div class="sc-empty">조건에 맞는 캐릭터가 없어요. 검색어를 지워 보세요.</div>';
+          return;
+        }
+        list = sortChars(list);
+        const mo = mainOcid();
+        const calcIds = calcChars().map(function (c) { return c.ocid; });
+        const shown = list.slice(0, 150);
+        box.innerHTML = shown.map(function (c) {
+          const isSel = (sc.sel || []).indexOf(c.ocid) >= 0;
+          const isMain = c.ocid === mo;
+          const isFav = sc.fav.indexOf(c.ocid) >= 0;
+          const inCalc = calcIds.indexOf(c.ocid) >= 0;
+          const av = (typeof makeAvatar === "function" && typeof imgOfOcid === "function") ? makeAvatar(imgOfOcid(c.ocid), c.name, "sm").outerHTML : "";
+          return '<label class="api-char' + (isSel ? " sel" : "") + '">' +
+            '<input type="checkbox" data-sel="' + escS(c.ocid) + '"' + (isSel ? " checked" : "") + ' />' +
+            av +
+            '<span class="api-char-main"><b>' + escS(c.name) + '</b><span>' + escS([c.world, c.cls, c.level ? "Lv." + c.level : ""].filter(Boolean).join(" · ") || "—") + '</span></span>' +
+            (isMain ? '<span class="api-char-tag on">⭐ 대표</span>' : (inCalc ? '<span class="api-char-tag on">계산기</span>' : "")) +
+            '<button type="button" class="api-main-btn' + (isFav ? " on" : "") + '" data-fav="' + escS(c.ocid) + '" title="' + (isFav ? "즐겨찾기 해제" : "즐겨찾기") + '" aria-label="' + escS(c.name) + (isFav ? " 즐겨찾기 해제" : " 즐겨찾기") + '" aria-pressed="' + (isFav ? "true" : "false") + '">' + (isFav ? "★" : "☆") + '</button>' +
+            '</label>';
+        }).join("") + (list.length > shown.length ? '<div class="sc-empty">…검색어로 좁혀 보세요 (' + list.length + '명 중 ' + shown.length + '명 표시)</div>' : "");
+      }
+      function renderFilters() {
+        const reg = $("scFltReg"), und = $("scFltUndone");
+        if (reg) { reg.classList.toggle("on", !!sc.flt.regOnly); reg.setAttribute("aria-pressed", sc.flt.regOnly ? "true" : "false"); }
+        if (und) { und.classList.toggle("on", !!sc.flt.undoneOnly); und.setAttribute("aria-pressed", sc.flt.undoneOnly ? "true" : "false"); }
+      }
+
+      /* ---- 그리기: 요약 · 결과 ---- */
+      function statBoxHtml(label, done, total, cls, smallTxt) {
+        const pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+        return '<div class="sc-stat">' +
+          '<div class="k"><span>' + escS(label) + '</span><span>' + (total > 0 ? pct + '%' : "—") + '</span></div>' +
+          '<div class="v">' + done + ' / ' + total + '<small>' + escS(smallTxt || "완료") + '</small></div>' +
+          '<div class="sc-bar ' + cls + '"><i style="width:' + pct + '%"></i></div>' +
+          '</div>';
+      }
+      function buildEntries() {
+        return activeChars().map(function (c) {
+          const k = dataKey(c.ocid);
+          const rec = sc.data[k] ? sc.data[k].data : null;
+          const err = sc.err[k] || "";
+          return { ch: c, rec: rec, err: err };
+        });
+      }
+      function refreshViews() {
+        const entries = buildEntries();
+        const anyReady = entries.some(function (e) { return e.rec || e.err; });
+        const bar = $("scFilterBar");
+        if (bar) bar.hidden = !(entries.length && anyReady);
+        renderSummary(entries);
+        renderResults(entries);
+      }
+      function renderSummary(entries) {
+        const box = $("scSummary");
+        if (!box) return;
+        const ready = entries.filter(function (e) { return e.rec; });
+        if (!ready.length) { box.innerHTML = ""; return; }
+        let dDone = 0, dTotal = 0, wDone = 0, wTotal = 0, bwc = 0, bwl = 0;
+        const mins = [];
+        ready.forEach(function (e) {
+          const d = summarize(e.rec.daily_contents);
+          const w = summarize(e.rec.weekly_contents);
+          const b = bossInfo(e.rec);
+          dDone += d.done; dTotal += d.total;
+          wDone += w.done; wTotal += w.total;
+          bwc += b.wc; bwl += b.wl;
+          mins.push({ ch: e.ch, d: d, w: w, b: b });
+        });
+        const today = kstDateStr(new Date());
+        const dateLabel = sc.sample
+          ? "샘플 데이터"
+          : (sc.date ? sc.date + " (" + kstWeekday(sc.date) + ") 기록" : "오늘 " + shortDate(today) + " 실시간");
+        const mo = mainOcid();
+        let html = '<div class="card sc-summary-card">' +
+          '<div class="card-title"><span>📊 한눈에 요약 <span class="badge">' + ready.length + '명</span></span>' +
+          '<span class="sc-sum-date">' + escS(dateLabel) + '</span></div>' +
+          '<div class="sc-total-grid">' +
+            statBoxHtml("일일 숙제", dDone, dTotal, "daily", "완료") +
+            statBoxHtml("주간 숙제", wDone, wTotal, "weekly", "완료") +
+            statBoxHtml("주간 보스 처치", bwc, bwl, "boss", "처치") +
+          '</div>';
+        if (ready.length > 1) {
+          html += '<div class="sc-mini-list">' + mins.map(function (m) {
+            return '<button type="button" class="sc-mini-row" data-jump="' + escS(m.ch.ocid) + '">' +
+              '<span class="sc-mini-name">' + (m.ch.ocid === mo ? "⭐ " : "") + escS(m.ch.name || "캐릭터") + '</span>' +
+              '<span class="sc-mini-cell">일일 <b>' + m.d.done + '/' + m.d.total + '</b></span>' +
+              '<span class="sc-mini-cell">주간 <b>' + m.w.done + '/' + m.w.total + '</b></span>' +
+              '<span class="sc-mini-cell">보스 <b>' + m.b.wc + '/' + m.b.wl + '</b></span>' +
+              '</button>';
+          }).join("") + '</div>';
+        }
+        html += '</div>';
+        box.innerHTML = html;
+      }
+      function itemRowHtml(row) {
+        const it = row.it, st = row.st;
+        const ico = st.state === "done" ? "✅" : st.state === "locked" ? "➖" : "⏳";
+        let val = "";
+        if (st.kind === "quest") {
+          const cls = st.state === "done" ? "done-txt" : st.state === "todo" ? "todo-txt" : "";
+          val = '<span class="' + cls + '">' + (st.state === "done" ? "완료" : st.state === "locked" ? "해당없음" : "미완료") + '</span>';
+        } else if (st.kind === "score") {
+          val = '기록 <span class="sc-mono">' + st.now + '</span> · <span class="' + (st.state === "done" ? "done-txt" : "todo-txt") + '">' + (st.state === "done" ? "완료" : "미완료") + '</span>';
+        } else if (st.kind === "check") {
+          val = '<span class="sc-mono">' + st.now + ' / ' + st.max + '</span> · <span class="' + (st.state === "done" ? "done-txt" : "todo-txt") + '">' + (st.state === "done" ? "완료" : "미완료") + '</span>';
+        } else {
+          const pct = st.max > 0 ? Math.max(0, Math.min(100, Math.round(st.now / st.max * 100))) : 0;
+          val = '<span class="sc-mini-bar"><i style="width:' + pct + '%"></i></span><span class="sc-mono">' + st.now + ' / ' + st.max + '</span>';
+        }
+        return '<div class="sc-item ' + st.state + '">' +
+          '<span class="sc-ico" aria-hidden="true">' + ico + '</span>' +
+          '<span class="sc-item-name">' + escS(it.content_name || "이름 없음") + '</span>' +
+          (row.reg ? "" : '<span class="sc-tag-unreg">미등록</span>') +
+          '<span class="sc-item-val">' + val + '</span>' +
+          '</div>';
+      }
+      function emptyItemsHtml(items) {
+        const has = Array.isArray(items) && items.length > 0;
+        if (has && sc.flt.undoneOnly) return '<div class="sc-empty-items">🎉 미완료 숙제가 없어요!</div>';
+        if (has && sc.flt.regOnly) return '<div class="sc-empty-items">인게임 스케줄러에 등록된 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.</div>';
+        return '<div class="sc-empty-items">표시할 숙제가 없어요.</div>';
+      }
+      function bossRowsHtml(info) {
+        const rows = info.list.filter(function (it) {
+          const reg = isReg(it);
+          if (sc.flt.regOnly && !reg) return false;
+          const done = String(it.complete_flag) === "true";
+          if (sc.flt.undoneOnly && done) return false;
+          return true;
+        });
+        if (!rows.length) return '<div class="sc-empty-items">' + (info.list.length ? (sc.flt.undoneOnly ? "🎉 미완료 보스 숙제가 없어요!" : "표시할 보스가 없어요.") : "등록된 보스 숙제가 없어요.") + '</div>';
+        return rows.map(function (it) {
+          const done = String(it.complete_flag) === "true";
+          const reg = isReg(it);
+          const diff = DIFF_KO[String(it.difficulty || "").toLowerCase()] || String(it.difficulty || "");
+          const cyc = CYCLE_KO[String(it.cycle || "")] || String(it.cycle || "");
+          return '<div class="sc-boss-item ' + (done ? "done" : "todo") + '">' +
+            '<span class="sc-ico" aria-hidden="true">' + (done ? "✅" : "⏳") + '</span>' +
+            '<span class="sc-item-name">' + escS(it.content_name || "이름 없음") + '</span>' +
+            '<span class="sc-boss-tags">' +
+              (diff ? '<span class="sc-boss-tag">' + escS(diff) + '</span>' : "") +
+              (cyc ? '<span class="sc-boss-tag">' + escS(cyc) + '</span>' : "") +
+              (!reg ? '<span class="sc-boss-tag">미등록</span>' : "") +
+            '</span>' +
+            '</div>';
+        }).join("");
+      }
+      function charCardHtml(e) {
+        const c = e.ch, rec = e.rec, err = e.err;
+        const main = !sc.sample && c.ocid === mainOcid();
+        const av = (typeof makeAvatar === "function" && typeof imgOfOcid === "function") ? makeAvatar(imgOfOcid(c.ocid), c.name, "sm").outerHTML : "";
+        const dateTag = sc.sample ? "샘플" : (sc.date ? shortDate(sc.date) + " (" + kstWeekday(sc.date) + ") 기록" : "오늘 실시간");
+        let html = '<div class="card sc-char-card" id="scCard-' + escS(c.ocid) + '" data-ocid="' + escS(c.ocid) + '">' +
+          '<div class="sc-cc-head"><div class="sc-cc-id">' + av +
+          '<div style="min-width:0;"><div class="sc-cc-nm">' + (main ? "⭐ " : "") + escS(c.name || "캐릭터") + (main ? '<span class="sc-cc-tag">대표</span>' : "") + '</div>' +
+          '<div class="sc-cc-meta">' + escS([c.world, c.cls, c.level ? "Lv." + c.level : ""].filter(Boolean).join(" · ") || "—") + '</div></div></div>' +
+          '<div class="sc-cc-right">' +
+          '<span class="sc-date-tag">' + escS(dateTag) + '</span>' +
+          (sc.sample ? "" : '<button type="button" class="api-main-btn" data-refresh="' + escS(c.ocid) + '" title="이 캐릭터 다시 불러오기" aria-label="' + escS(c.name || "캐릭터") + ' 다시 불러오기">↻</button>') +
+          '</div></div>';
+        if (err) {
+          html += '<div class="sc-err-box">⚠️ ' + escS(err) + '</div></div>';
+          return html;
+        }
+        if (!rec) {
+          html += '<div class="sc-empty">아직 불러오지 않았어요. <b>[🔄 선택 캐릭터 숙제 불러오기]</b>를 누르면 여기에 표시돼요.</div></div>';
+          return html;
+        }
+        const d = summarize(rec.daily_contents);
+        const w = summarize(rec.weekly_contents);
+        const b = bossInfo(rec);
+        const dRows = buildRows(rec.daily_contents);
+        const wRows = buildRows(rec.weekly_contents);
+        html += '<div class="sc-stats">' +
+          statBoxHtml("일일 숙제", d.done, d.total, "daily", "완료") +
+          statBoxHtml("주간 숙제", w.done, w.total, "weekly", "완료") +
+          statBoxHtml("주간 보스 처치", b.wc, b.wl, "boss", "처치") +
+          '</div>';
+        html += '<div class="sc-cols">' +
+          '<div class="sc-sec"><div class="sc-sec-head"><span>📅 일일 숙제</span><span class="sc-sec-n">' + d.done + ' / ' + d.total + ' 완료</span></div><div class="sc-items">' +
+          (dRows.length ? dRows.map(itemRowHtml).join("") : emptyItemsHtml(rec.daily_contents)) +
+          '</div></div>' +
+          '<div class="sc-sec"><div class="sc-sec-head"><span>🗓️ 주간 숙제</span><span class="sc-sec-n">' + w.done + ' / ' + w.total + ' 완료</span></div><div class="sc-items">' +
+          (wRows.length ? wRows.map(itemRowHtml).join("") : emptyItemsHtml(rec.weekly_contents)) +
+          '</div></div>' +
+          '</div>';
+        html += '<details class="sc-boss"' + (sc.flt.undoneOnly && b.list.length ? " open" : "") + '>' +
+          '<summary>👹 보스 숙제 <span class="sc-boss-sum">주간 처치 ' + b.wc + ' / ' + b.wl + (b.wlFallback ? ' (한도 기본값)' : '') + ' · 목록 완료 ' + b.cleared + ' / ' + b.total + '</span></summary>' +
+          '<div class="sc-boss-list">' + bossRowsHtml(b) + '</div></details>';
+        html += '</div>';
+        return html;
+      }
+      function renderResults(entries) {
+        const box = $("scResults");
+        if (!box) return;
+        if (!entries.length) {
+          const key = getApiKey && getApiKey();
+          box.innerHTML = '<div class="card" style="margin-top:12px;"><div class="sc-empty">' +
+            (key ? "조회할 캐릭터를 체크하고 <b>[🔄 선택 캐릭터 숙제 불러오기]</b>를 눌러 주세요." : "API 키를 저장하거나 <b>[🧪 샘플로 미리보기]</b>로 화면을 먼저 볼 수 있어요.") +
+            '</div></div>';
+          return;
+        }
+        let html = "";
+        if (sc.sample) html += '<div class="sc-sample-banner">🧪 샘플 데이터 미리보기 중 — 실제 캐릭터 기록이 아니에요. API 키를 저장하면 진짜 숙제 현황이 나와요.</div>';
+        entries.forEach(function (e) { html += charCardHtml(e); });
+        box.innerHTML = html;
+      }
+
+      /* ---- 조회 ---- */
+      function setMsg(text, kind) {
+        const box = $("scMsg");
+        if (!box) return;
+        box.textContent = text || "";
+        box.className = "api-msg" + (kind ? " " + kind : "");
+      }
+      function renderAll() {
+        const key = getApiKey && getApiKey();
+        const nokey = $("scNoKey");
+        if (nokey) nokey.hidden = !!key;
+        renderFilters();
+        renderQuick();
+        renderCharList();
+        refreshViews();
+      }
+      let scAutoTimer = null;
+      function scheduleAutoFetch(delay) {
+        if (scAutoTimer) clearTimeout(scAutoTimer);
+        scAutoTimer = setTimeout(function () { scAutoTimer = null; maybeAutoFetch(); }, delay === undefined ? 350 : delay);
+      }
+      function maybeAutoFetch() {
+        if (!(getApiKey && getApiKey()) || sc.busy || sc.sample || sc.netBlocked) return;
+        if (!sc.sel || !sc.sel.length) return;
+        const missing = activeChars().some(function (c) {
+          const k = dataKey(c.ocid);
+          return !sc.data[k] && !sc.err[k];
+        });
+        if (missing) fetchSelected(false);
+      }
+      async function fetchSelected(force, onlyOcid) {
+        const key = getApiKey && getApiKey();
+        if (!key) {
+          setMsg("API 키를 먼저 저장해 주세요. 🔑 넥슨 API 연동 탭에서 등록할 수 있어요.", "err");
+          return;
+        }
+        if (sc.busy) return;
+        if (sc.sample) sc.sample = false;
+        if (force) sc.netBlocked = false;
+        if (!onlyOcid) renderAll();
+        const all = activeChars().filter(function (c) { return !onlyOcid || c.ocid === onlyOcid; });
+        if (!all.length) { setMsg("조회할 캐릭터를 먼저 체크해 주세요.", "err"); return; }
+        const targets = all.filter(function (c) {
+          const k = dataKey(c.ocid);
+          return force || (!sc.data[k] && !sc.err[k]);
+        });
+        if (!targets.length) { renderAll(); return; }
+        sc.busy = true;
+        const btn = $("scFetchBtn");
+        if (btn) btn.disabled = true;
+        let ok = 0, fail = 0, firstFail = "", netBreak = false;
+        const dateQuery = sc.date ? "&date=" + encodeURIComponent(sc.date) : "";
+        try {
+          for (let i = 0; i < targets.length; i++) {
+            const c = targets[i];
+            const k = dataKey(c.ocid);
+            if (i > 0) await sleep(SC_GAP_MS);
+            setMsg("불러오는 중… " + (i + 1) + " / " + targets.length + " · " + (c.name || "캐릭터"), "busy");
+            try {
+              let data;
+              try {
+                data = await nexonGet("/scheduler/character-state?ocid=" + encodeURIComponent(c.ocid) + dateQuery, key);
+              } catch (e1) {
+                if (e1 && e1.status === 429) {
+                  await sleep(1400);
+                  data = await nexonGet("/scheduler/character-state?ocid=" + encodeURIComponent(c.ocid) + dateQuery, key);
+                } else { throw e1; }
+              }
+              sc.data[k] = { data: data || {}, at: Date.now() };
+              delete sc.err[k];
+              ok += 1;
+            } catch (e) {
+              const em = (e && e.message) ? e.message : "조회 실패";
+              if (!firstFail) firstFail = (c.name || "캐릭터") + " · " + em;
+              sc.err[k] = em;
+              delete sc.data[k];
+              fail += 1;
+              if (e && e.code === "NETWORK") { netBreak = true; break; }
+            }
+          }
+          if (netBreak) {
+            sc.netBlocked = true;
+            setMsg("넥슨 서버에 연결하지 못했어요. 브라우저에서 열었을 때만 API 호출이 돼요(앱 화면은 외부 통신이 막혀 있어요). 🧪 샘플로 미리보기를 눌러도 돼요.", "err");
+          } else if (ok && !fail) {
+            setMsg(ok + "명 숙제를 불러왔어요" + (sc.date ? " · " + sc.date + " 기록" : " · 오늘 실시간"), "ok");
+          } else if (ok) {
+            setMsg(ok + "명 불러옴 · " + fail + "명 조회 불가 (" + firstFail + ")", "err");
+          } else {
+            setMsg("불러오지 못했어요 · " + firstFail, "err");
+          }
+        } finally {
+          sc.busy = false;
+          if (btn) btn.disabled = false;
+          renderAll();
+          if (!netBreak) scheduleAutoFetch(150);
+        }
+      }
+      async function loadAccountChars() {
+        const key = getApiKey && getApiKey();
+        if (!key) return;
+        const btn = $("scApiListBtn");
+        if (btn) btn.disabled = true;
+        setMsg("계정 캐릭터 목록 불러오는 중…", "busy");
+        try {
+          const data = await nexonGet("/character/list", key);
+          apiState.chars = flattenAccount(data);
+          apiState.loaded = true;
+          apiState.sel = { normal: [], challengers: [] };
+          apiState.world = "all";
+          saveCachedChars();
+          if (sc.sel === null) sc.sel = defaultSelection();
+          writeJSON(SC_SEL, sc.sel || []);
+          setMsg("계정 캐릭터 " + apiState.chars.length + "명을 불러왔어요", "ok");
+          if (typeof renderApiChars === "function") renderApiChars();
+        } catch (e) {
+          setMsg((e && e.message) || "캐릭터 목록을 불러오지 못했어요", "err");
+        } finally {
+          if (btn) btn.disabled = false;
+          renderAll();
+          maybeAutoFetch();
+        }
+      }
+      function loadSample() {
+        sc.sample = true;
+        sc.netBlocked = false;
+        sampleCharDefs().forEach(function (c) {
+          sc.data["sample|" + c.ocid] = { data: sampleDataFor(c.ocid), at: Date.now() };
+          delete sc.err["sample|" + c.ocid];
+        });
+        setMsg("샘플 데이터로 미리보기 중이에요 (실제 캐릭터 기록이 아니에요)", "ok");
+        renderAll();
+      }
+
+      /* ---- 선택 / 즐겨찾기 ---- */
+      function toggleSel(ocid, on) {
+        ocid = String(ocid);
+        if (sc.sample) sc.sample = false;
+        if (sc.sel === null) sc.sel = [];
+        const at = sc.sel.indexOf(ocid);
+        if (on) {
+          if (at >= 0) return;
+          if (sc.sel.length >= SC_MAX_SEL) {
+            showToast("한 번에 " + SC_MAX_SEL + "명까지 볼 수 있어요", false);
+            renderCharList();
+            return;
+          }
+          sc.sel.push(ocid);
+        } else if (at >= 0) {
+          sc.sel.splice(at, 1);
+        }
+        writeJSON(SC_SEL, sc.sel);
+        renderQuick(); renderCharList(); refreshViews();
+        scheduleAutoFetch(450);
+      }
+      function toggleFav(ocid) {
+        ocid = String(ocid);
+        const at = sc.fav.indexOf(ocid);
+        if (at >= 0) sc.fav.splice(at, 1);
+        else sc.fav.push(ocid);
+        writeJSON(SC_FAV, sc.fav);
+        renderQuick(); renderCharList();
+      }
+      function applyQuick(kind) {
+        if (kind === "real") {
+          sc.sample = false;
+          setMsg("", "");
+          renderAll();
+          maybeAutoFetch();
+          return;
+        }
+        if (sc.sample) sc.sample = false;
+        if (sc.sel === null) sc.sel = [];
+        if (kind === "main") {
+          const m = mainOcid();
+          if (!m) { showToast("대표 캐릭터가 아직 없어요 (넥슨 API 연동 탭에서 ⭐로 지정할 수 있어요)", false); return; }
+          if (sc.sel.indexOf(m) < 0) {
+            if (sc.sel.length >= SC_MAX_SEL) { showToast("한 번에 " + SC_MAX_SEL + "명까지 볼 수 있어요", false); return; }
+            sc.sel.unshift(m);
+          }
+        } else if (kind === "calc") {
+          const ids = calcChars().map(function (c) { return c.ocid; });
+          const m = mainOcid();
+          const next = [];
+          if (m) next.push(m);
+          ids.forEach(function (id) { if (next.indexOf(id) < 0 && next.length < SC_MAX_SEL) next.push(id); });
+          if (!next.length) { showToast("계산기에 들어 있는 캐릭터가 없어요", false); return; }
+          sc.sel = next;
+        } else if (kind === "fav") {
+          const all = allChars();
+          const ids = sc.fav.filter(function (id) { return all.some(function (c) { return c.ocid === id; }); });
+          if (!ids.length) { showToast("즐겨찾기한 캐릭터가 없어요. 캐릭터 옆 ☆를 눌러 추가해요", false); return; }
+          sc.sel = ids.slice(0, SC_MAX_SEL);
+        } else if (kind === "clear") {
+          sc.sel = [];
+        }
+        writeJSON(SC_SEL, sc.sel);
+        renderQuick(); renderCharList(); refreshViews();
+        scheduleAutoFetch(350);
+      }
+
+      /* ---- 기준일 ---- */
+      function saveDate() {
+        try {
+          if (sc.date) localStorage.setItem(SC_DATE, sc.date);
+          else localStorage.removeItem(SC_DATE);
+        } catch (e) { }
+      }
+      function buildDateOptions() {
+        const sel = $("scDate");
+        if (!sel) return;
+        const today = kstDateStr(new Date());
+        let html = '<option value="">오늘 (' + shortDate(today) + ' ' + kstWeekday(today) + ') · 실시간</option>';
+        for (let i = 1; i <= 14; i++) {
+          const ds = shiftKstDate(today, -i);
+          html += '<option value="' + ds + '">' + shortDate(ds) + ' (' + kstWeekday(ds) + ')' + (i === 1 ? " · 어제" : " · " + i + "일 전") + '</option>';
+        }
+        sel.innerHTML = html;
+        if (sc.date && !sel.querySelector('option[value="' + sc.date + '"]')) { sc.date = ""; saveDate(); }
+        sel.value = sc.date;
+        sc.dateBuilt = true;
+      }
+
+      /* ---- 이벤트 ---- */
+      function bind() {
+        const charList = $("scCharList");
+        if (charList) {
+          charList.addEventListener("change", function (e) {
+            const cb = e.target;
+            if (!cb || !cb.dataset || !cb.dataset.sel) return;
+            toggleSel(cb.dataset.sel, cb.checked);
+          });
+          charList.addEventListener("click", function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest("[data-fav]") : null;
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            toggleFav(btn.getAttribute("data-fav"));
+          });
+        }
+        const quick = $("scQuick");
+        if (quick) {
+          quick.addEventListener("click", function (e) {
+            const b = e.target && e.target.closest ? e.target.closest("[data-quick]") : null;
+            if (!b) return;
+            applyQuick(b.getAttribute("data-quick"));
+          });
+        }
+        const search = $("scSearch");
+        if (search) {
+          search.addEventListener("input", function () {
+            sc.q = String(search.value || "");
+            renderCharList();
+          });
+        }
+        const dateSel = $("scDate");
+        if (dateSel) {
+          dateSel.addEventListener("change", function () {
+            sc.date = String(dateSel.value || "");
+            saveDate();
+            if (sc.sample) sc.sample = false;
+            sc.netBlocked = false;
+            renderAll();
+            scheduleAutoFetch(50);
+          });
+        }
+        const fetchBtn = $("scFetchBtn");
+        if (fetchBtn) fetchBtn.addEventListener("click", function () {
+          sc.netBlocked = false;
+          fetchSelected(true);
+        });
+        const sampleBtn = $("scSampleBtn");
+        if (sampleBtn) sampleBtn.addEventListener("click", loadSample);
+        const noKeySample = $("scNoKeySampleBtn");
+        if (noKeySample) noKeySample.addEventListener("click", loadSample);
+        const goApi = $("scGoApiBtn");
+        if (goApi) goApi.addEventListener("click", function () { setView("api"); });
+        const apiListBtn = $("scApiListBtn");
+        if (apiListBtn) apiListBtn.addEventListener("click", loadAccountChars);
+        const fltReg = $("scFltReg");
+        if (fltReg) fltReg.addEventListener("click", function () {
+          sc.flt.regOnly = !sc.flt.regOnly;
+          writeJSON(SC_FLT, sc.flt);
+          renderFilters(); refreshViews();
+        });
+        const fltUnd = $("scFltUndone");
+        if (fltUnd) fltUnd.addEventListener("click", function () {
+          sc.flt.undoneOnly = !sc.flt.undoneOnly;
+          writeJSON(SC_FLT, sc.flt);
+          renderFilters(); refreshViews();
+        });
+        const summary = $("scSummary");
+        if (summary) {
+          summary.addEventListener("click", function (e) {
+            const row = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
+            if (!row) return;
+            const card = document.getElementById("scCard-" + row.getAttribute("data-jump"));
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+        const results = $("scResults");
+        if (results) {
+          results.addEventListener("click", function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest("[data-refresh]") : null;
+            if (!btn) return;
+            sc.netBlocked = false;
+            fetchSelected(true, btn.getAttribute("data-refresh"));
+          });
+        }
+      }
+
+      /* ---- 뷰 열기 ---- */
+      window.renderSched = function () {
+        if (typeof getApiKey === "function" && getApiKey() && typeof apiState !== "undefined" && apiState && !apiState.loaded) {
+          try { if (typeof loadCachedChars === "function") loadCachedChars(); } catch (e) { }
+        }
+        if (sc.sel === null) {
+          sc.sel = defaultSelection();
+          writeJSON(SC_SEL, sc.sel);
+        }
+        if (!sc.dateBuilt) buildDateOptions();
+        renderAll();
+        maybeAutoFetch();
+      };
+
+      bind();
+      const schedView = document.getElementById("view-sched");
+      if (schedView && schedView.classList.contains("active")) window.renderSched();
     })();
   </script>
 
