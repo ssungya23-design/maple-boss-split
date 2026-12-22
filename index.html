@@ -801,6 +801,154 @@
       margin: 0 2px 14px;
     }
 
+    /* ===== 주간 결정 계산기: 챌린저스 안내 + 내 캐릭터 불러오기 ===== */
+    .cry-chal-note {
+      background: var(--gem-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+    .cry-chal-note b { color: var(--gem); font-weight: 700; }
+    .cry-import-card {
+      padding: 12px 14px 13px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .cry-import-card.folded { padding-bottom: 12px; }
+    .cry-import-head {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+      margin: 0 0 10px;
+    }
+    .cry-import-card.folded .cry-import-head { margin-bottom: 0; }
+    .cry-import-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .cry-import-count {
+      font-family: Pretendard, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cry-import-right { display: inline-flex; align-items: center; gap: 6px; }
+    .cry-import-body { display: block; }
+    .cry-import-card.folded .cry-import-body { display: none; }
+    .cry-import-nokey {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .cry-import-nokey[hidden] { display: none; }
+    .cry-import-nokey .cry-nk-tx { flex: 1 1 220px; min-width: 0; }
+    .cry-import-nokey b { display: block; font-size: 0.84rem; }
+    .cry-import-nokey span { display: block; margin-top: 2px; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+    .cry-import-main[hidden] { display: none; }
+    .cry-world-chips { margin-bottom: 4px; }
+    .cry-import-tools { display: flex; flex-direction: column; min-width: 0; }
+    .cry-import-searchrow { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .cry-import-searchrow input[type="search"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .cry-import-searchrow input[type="search"]:focus { border-color: var(--accent); background: var(--surface); }
+    .cry-import-searchrow .cry-refresh { flex: 0 0 auto; white-space: nowrap; min-height: 44px; font-size: 0.75rem; padding: 8px 10px; }
+    .cry-import-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 330px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 2px 2px 2px 1px;
+      scrollbar-width: thin;
+    }
+    .cry-char {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 7px 9px;
+      min-height: 52px;
+    }
+    .cry-char.on { border-color: var(--green); background: var(--green-soft); }
+    .cry-char-main { min-width: 0; flex: 1 1 auto; }
+    .cry-char-main b {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cry-char-main span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cry-add-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 64px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cry-add-btn:hover { background: var(--accent-soft); }
+    .cry-add-btn:active { transform: scale(0.98); }
+    .cry-add-btn.on {
+      border-color: transparent;
+      background: var(--surface);
+      color: var(--green);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+    .cry-add-btn:disabled { opacity: 0.55; cursor: default; border-color: var(--border); color: var(--muted); }
+    .cry-empty { font-size: 0.76rem; color: var(--muted); line-height: 1.5; padding: 8px 2px; }
+    .cry-import-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .cry-import-foot .api-msg { margin-top: 0; flex: 1 1 200px; }
+    .cry-import-note { margin: 8px 0 0; font-size: 0.68rem; line-height: 1.5; color: var(--muted); }
+    .cry-import-note b { color: var(--text); }
+    @media (max-width: 620px) {
+      .cry-import-card { padding: 11px 11px 12px; }
+      .cry-import-list { max-height: 300px; }
+    }
+
     .acc-card {
       background: linear-gradient(180deg, var(--gem-soft) 0%, var(--surface) 78%);
       border: 1px solid var(--border);
@@ -3870,7 +4018,7 @@
         <div class="wrap wide">
           <div class="view-head">
             <h1>💎 주간(계정) 결정 계산기</h1>
-            <p>캐릭터당 주간 12개 · 계정 90개(검은 마법사 포함) · 최대 10캐릭터 · 두 서버 합산</p>
+            <p>캐릭터당 주간 12개 · 서버별 계정 90개(일반·챌린저스 각각, 검은 마법사 포함) · 최대 10캐릭터</p>
           </div>
 
           <div class="calc-layout">
@@ -3880,6 +4028,10 @@
                 <button type="button" data-server="normal" class="active">일반 서버</button>
                 <button type="button" data-server="challengers">챌린저스 서버</button>
               </div>
+              <div class="cry-chal-note" id="cryChalNote" role="note">
+                <b>챌린저스 시즌5 보스 ‘단절의 집행자, 힐데’</b>는 결정석을 주지 않는 시즌 보스라 판매 목록·주간 12개 한도에서 제외됩니다.
+                <b>챌린저스 월드는 일반 월드와 계정 90개 한도를 따로 계산</b>해요(아래 서버 탭마다 각각 90개).
+              </div>
               <p class="tab-note">
                 2026-11-19 패치 이후 일반 월드와 챌린저스(특수) 월드는 <b>메이플 ID당 결정석 90개 한도가 각각 따로</b> 적용됩니다.
                 캐릭터마다 <b>주간 보스 12개</b>까지 판매할 수 있고, <b>검은 마법사 결정석은 이 12개와 별개</b>이지만
@@ -3887,6 +4039,42 @@
               </p>
 
               <div class="calc-mid">
+                <!-- 📥 내 캐릭터 불러오기 (넥슨 API 캐시/새로고침 → 주간 결정 계산기에 바로 추가) -->
+                <div class="card cry-import-card" id="cryImportCard">
+                  <div class="card-title cry-import-head">
+                    <span class="cry-import-title">📥 내 캐릭터 불러오기 <span class="cry-import-count" id="cryImportCount"></span></span>
+                    <span class="cry-import-right">
+                      <span class="api-status" id="cryImportStatus">키 없음</span>
+                      <button type="button" class="pill sc-fold" id="cryImportFold" aria-expanded="true" aria-controls="cryImportBody">접기 ▴</button>
+                    </span>
+                  </div>
+                  <div class="cry-import-body" id="cryImportBody">
+                    <div class="cry-import-nokey" id="cryImportNoKey">
+                      <div class="cry-nk-tx">
+                        <b>🔑 넥슨 API 키가 아직 없어요</b>
+                        <span>API 키를 저장하면 계정 캐릭터를 월드별로 골라 주간 결정 계산기에 바로 넣고, 인게임 스케줄러의 보스 등록·처치까지 반영해요.</span>
+                      </div>
+                      <button type="button" class="sp-btn primary" id="cryImportGoApi">🔑 넥슨 API 연동 탭으로 가기</button>
+                    </div>
+                    <div class="cry-import-main" id="cryImportMain" hidden>
+                      <div class="cry-import-tools">
+                        <div class="world-chips cry-world-chips" id="cryWorldChips" role="group" aria-label="보유 월드별로 보기"></div>
+                        <div class="cry-import-searchrow api-tools">
+                          <input id="crySearch" type="search" placeholder="캐릭터 이름 · 직업 검색" aria-label="캐릭터 이름·직업 검색" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                          <button type="button" class="sp-btn cry-refresh" id="cryRefreshBtn">🔄 새로고침</button>
+                        </div>
+                      </div>
+                      <div class="cry-import-list" id="cryImportList"></div>
+                      <div class="cry-import-foot">
+                        <span class="api-msg" id="cryImportMsg"></span>
+                      </div>
+                      <p class="cry-import-note">
+                        캐릭터를 추가하면 인게임 〈메이플 스케줄러〉에 <b>등록·처치된 주간 보스</b>를 넥슨 API에서 바로 읽어 반영해요.
+                        넥슨 API 호출은 <b>브라우저에서 열었을 때만</b> 되고, 앱 화면에서는 저장된 캐릭터 캐시로 추가돼요.
+                      </p>
+                    </div>
+                  </div>
+                </div>
                 <div id="charList"></div>
               </div>
             </div>
@@ -4010,7 +4198,7 @@
                   <span>전체 서버 합산</span>
                   <span class="server-pill">일반 + 챌린저스</span>
                 </div>
-                <div class="acc-k">두 서버 수령액 합계</div>
+                <div class="acc-k">두 서버 수령액 합계 (서버별 90개 한도 반영)</div>
                 <div class="combined-total" id="combinedTotal">0 메소</div>
                 <div class="combined-rows">
                   <div class="combined-row" id="combRowNormal">
@@ -4021,7 +4209,7 @@
                   </div>
                 </div>
                 <div class="combined-note" id="combinedNote">
-                  서버마다 90개 한도가 따로 적용된 금액을 더한 값이에요.
+                  각 서버 90개 한도를 따로 적용한 금액을 더했어요.
                 </div>
               </div>
 
@@ -6282,6 +6470,7 @@
         : "+ 캐릭터 추가 (" + chars.length + "/10)";
 
       refreshCrystal();
+      if (typeof renderCryImport === "function") renderCryImport();
     }
 
     function refreshCrystal() {
@@ -6616,7 +6805,7 @@
       if (combRowC) combRowC.classList.toggle("active", crystal.tab === "challengers");
       const combNote = document.getElementById("combinedNote");
       if (combNote) {
-        combNote.textContent = "서버마다 90개 한도가 따로 적용돼요 · 일반 " + normalStats.count +
+        combNote.textContent = "각 서버 90개 한도를 따로 적용한 금액을 더했어요 · 일반 " + normalStats.count +
           "개 + 챌린저스 " + chalStats.count + "개 (검마 포함)";
       }
 
@@ -6753,7 +6942,7 @@
     function applyStateToChar(ch, data) {
       const res = {
         matched: 0, cleared: 0, auto: [], capped: [], swapped: [], unknown: [],
-        daily: 0, bmPending: false, bmSkipped: false
+        daily: 0, hilde: 0, bmPending: false, bmSkipped: false
       };
       const list = Array.isArray(data && data.boss_contents) ? data.boss_contents : [];
       /* 이 캐릭터의 완료 표시는 스케줄러가 기준 (먼저 모두 내림) */
@@ -6775,6 +6964,11 @@
         /* 일일 보스(자쿰·매그너스·힐라 등)는 주간 12개 집계와 무관 — 통째로 건너뛴다 */
         if (kind === "daily") {
           if (bk && complete) res.daily += 1;
+          return;
+        }
+        /* 챌린저스 시즌5 보스 '단절의 집행자, 힐데' — 결정석 미지급 시즌 보스라 판매 목록·12개 한도에서 뺀다 */
+        if (/힐데/.test(String((item && item.content_name) || ""))) {
+          res.hilde += 1;
           return;
         }
         if (!bk) {
@@ -7153,6 +7347,7 @@
             dailyTotal += r.daily;
             log("note", nm, "일일 보스 " + r.daily + "개는 주간 집계에서 제외");
           }
+          if (r.hilde) log("note", nm, "힐데는 결정석 미지급 시즌 보스라 주간 집계에서 제외");
           if (r.unknown.length) log("skip", nm, "이 계산기에 없는 보스: " + r.unknown.join(", "));
         }
         saveChars("normal");
@@ -7759,6 +7954,7 @@
       }
       const delBtn = document.getElementById("apiDeleteBtn");
       if (delBtn) delBtn.disabled = !key;
+      if (typeof renderCryImport === "function") renderCryImport();
     }
 
     function renderApiView() {
@@ -7830,6 +8026,7 @@
         apiState.world = "all";
         saveCachedChars();
         renderApiChars();
+        if (typeof renderCryImport === "function") renderCryImport();
         apiMsg("apiMsg", "캐릭터 " + apiState.chars.length + "개를 불러왔어요", "ok");
         fetchMainChar({ force: true });
       } catch (e) {
@@ -8345,6 +8542,414 @@
         if (cached) mainState.info = cached;
       }
       renderMainChar();
+    })();
+
+    /* ============================================================
+       📥 주간 결정 계산기 — 내 캐릭터 불러오기
+       저장된 넥슨 API 키 + apiState 캐릭터 캐시(또는 새로고침)를 그대로 써서
+       월드 칩으로 고른 캐릭터를 계산기에 바로 추가하고,
+       인게임 scheduler/character-state의 boss_contents(등록·처치)를 반영한다.
+       ============================================================ */
+    const CRY_IMPORT_WORLD = CRY_PREFIX + "importWorld";
+    const CRY_IMPORT_FOLD = CRY_PREFIX + "importFold";
+    const cryImport = {
+      world: (function () { try { return localStorage.getItem(CRY_IMPORT_WORLD) || "all"; } catch (e) { return "all"; } })(),
+      q: "",
+      folded: (function () { try { return localStorage.getItem(CRY_IMPORT_FOLD) === "1"; } catch (e) { return false; } })(),
+      msg: "",
+      msgKind: "",
+      adding: {},
+      busy: false,
+      resetScroll: false
+    };
+
+    function cryImportEnsureCache() {
+      if (!getApiKey()) return;
+      if (!apiState.loaded) loadCachedChars();
+    }
+
+    function cryImportServer(c) {
+      if (c && (c.server === "normal" || c.server === "challengers")) return c.server;
+      return worldServer(c && c.world);
+    }
+
+    function cryImportFindCalc(c) {
+      const server = cryImportServer(c);
+      const list = crystal.chars[server] || [];
+      for (let i = 0; i < list.length; i++) {
+        if ((c.ocid && list[i].ocid === c.ocid) || (list[i].name || "") === (c.name || "")) {
+          return { server: server, ch: list[i] };
+        }
+      }
+      return null;
+    }
+
+    function cryImportWorlds() {
+      const map = {};
+      (apiState.chars || []).forEach(function (c) {
+        const w = String(c.world || "").trim() || "월드 미상";
+        map[w] = (map[w] || 0) + 1;
+      });
+      return Object.keys(map).map(function (w) { return { world: w, n: map[w] }; })
+        .sort(function (a, b) { return b.n - a.n || a.world.localeCompare(b.world, "ko"); });
+    }
+
+    function cryImportFiltered() {
+      const q = String(cryImport.q || "").trim().toLowerCase();
+      let list = (apiState.chars || []).slice();
+      if (cryImport.world !== "all") {
+        list = list.filter(function (c) { return (String(c.world || "").trim() || "월드 미상") === cryImport.world; });
+      }
+      if (q) {
+        list = list.filter(function (c) {
+          return (String(c.name || "") + " " + String(c.cls || "") + " " + String(c.world || "")).toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      list.sort(function (a, b) {
+        return (Number(b.level) || 0) - (Number(a.level) || 0) || String(a.name || "").localeCompare(String(b.name || ""), "ko");
+      });
+      return list;
+    }
+
+    function cryImportSetMsg(text, kind) {
+      cryImport.msg = String(text || "");
+      cryImport.msgKind = kind || "";
+      const box = document.getElementById("cryImportMsg");
+      if (box) {
+        box.textContent = cryImport.msg;
+        box.className = "api-msg" + (cryImport.msgKind ? " " + cryImport.msgKind : "");
+      }
+    }
+
+    function renderCryImportList() {
+      const box = document.getElementById("cryImportList");
+      if (!box) return;
+      const prevScroll = box.scrollTop;
+      const resetScroll = cryImport.resetScroll;
+      cryImport.resetScroll = false;
+      box.innerHTML = "";
+      if (!apiState.loaded) {
+        box.appendChild(el("div", "cry-empty", "계정 캐릭터 목록을 아직 불러오지 않았어요. 위의 ‘📥 캐릭터 목록 불러오기’를 눌러 주세요."));
+        return;
+      }
+      const all = apiState.chars || [];
+      if (!all.length) {
+        box.appendChild(el("div", "cry-empty", "이 계정에 캐릭터가 없어요."));
+        return;
+      }
+      const list = cryImportFiltered();
+      if (!list.length) {
+        box.appendChild(el("div", "cry-empty", "조건에 맞는 캐릭터가 없어요. 월드를 ‘전체’로 바꾸거나 검색어를 지워 보세요."));
+        return;
+      }
+      list.forEach(function (c) {
+        const server = cryImportServer(c);
+        const hit = cryImportFindCalc(c);
+        const adding = !!cryImport.adding[c.ocid];
+        const full = !hit && (crystal.chars[server] || []).length >= MAX_CHARS;
+        const row = el("div", "cry-char" + (hit ? " on" : ""));
+        row.appendChild(makeAvatar(imgOfOcid(c.ocid), c.name, "sm"));
+
+        const main = el("div", "cry-char-main");
+        main.appendChild(el("b", "", c.name || "캐릭터"));
+        main.appendChild(el("span", "", [c.world, c.cls, "Lv." + (Number(c.level) || 0)].filter(Boolean).join(" · ")));
+        row.appendChild(main);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cry-add-btn" + (hit ? " on" : "");
+        btn.dataset.cryOcid = String(c.ocid || "");
+        if (hit) {
+          btn.textContent = "✓ 등록됨 · 보기";
+          btn.title = "이미 계산기에 있어요 — 캐릭터 카드로 이동";
+        } else if (adding) {
+          btn.textContent = "확인 중…";
+          btn.disabled = true;
+          btn.title = "인게임 스케줄러에서 보스 정보를 확인하는 중";
+        } else if (full) {
+          btn.textContent = (server === "challengers" ? "챌린저스" : "일반") + " 10개 꽉 참";
+          btn.disabled = true;
+          btn.title = "서버당 캐릭터는 최대 " + MAX_CHARS + "개까지예요";
+        } else {
+          btn.textContent = "＋ 추가";
+          btn.title = (c.name || "캐릭터") + " 캐릭터를 주간 결정 계산기에 추가";
+        }
+        btn.addEventListener("click", function () {
+          if (hit) { cryFocusCalcChar(hit.server, hit.ch.id); return; }
+          if (btn.disabled) return;
+          cryAddFromApi(c);
+        });
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+      box.scrollTop = resetScroll ? 0 : prevScroll;
+    }
+
+    function renderCryImport() {
+      const card = document.getElementById("cryImportCard");
+      if (!card) return;
+      cryImportEnsureCache();
+      const key = getApiKey();
+      const status = document.getElementById("cryImportStatus");
+      const count = document.getElementById("cryImportCount");
+      const nokey = document.getElementById("cryImportNoKey");
+      const main = document.getElementById("cryImportMain");
+      const fold = document.getElementById("cryImportFold");
+
+      card.classList.toggle("folded", !!cryImport.folded);
+      if (fold) {
+        fold.textContent = cryImport.folded ? "펼치기 ▾" : "접기 ▴";
+        fold.setAttribute("aria-expanded", cryImport.folded ? "false" : "true");
+        fold.setAttribute("aria-label", cryImport.folded ? "캐릭터 불러오기 펼치기" : "캐릭터 불러오기 접기");
+      }
+
+      if (status) {
+        status.textContent = key ? (apiState.loaded ? "캐릭터 " + (apiState.chars || []).length + "명" : "키 저장됨") : "키 없음";
+        status.className = "api-status" + (key ? " on" : "");
+      }
+      if (count) {
+        const added = (crystal.chars.normal || []).length + (crystal.chars.challengers || []).length;
+        count.textContent = apiState.loaded ? "계산기 등록 " + added + "명" : "";
+      }
+      if (nokey) nokey.hidden = !!key;
+      if (main) main.hidden = !key;
+      if (!key) return;
+
+      const chips = document.getElementById("cryWorldChips");
+      if (chips) {
+        chips.innerHTML = "";
+        const worlds = cryImportWorlds();
+        if (cryImport.world !== "all" && !worlds.some(function (w) { return w.world === cryImport.world; })) {
+          cryImport.world = "all";
+        }
+        function chip(label, value, n) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "world-chip" + (cryImport.world === value ? " active" : "");
+          b.setAttribute("aria-pressed", cryImport.world === value ? "true" : "false");
+          b.dataset.cryWorld = value;
+          b.appendChild(document.createTextNode(label));
+          b.appendChild(el("span", "wc-n", "(" + n + ")"));
+          b.addEventListener("click", function () {
+            cryImport.world = value;
+            cryImport.resetScroll = true;
+            try { localStorage.setItem(CRY_IMPORT_WORLD, value); } catch (e) {}
+            renderCryImport();
+          });
+          chips.appendChild(b);
+        }
+        chip("전체", "all", (apiState.chars || []).length);
+        worlds.forEach(function (w) { chip(w.world, w.world, w.n); });
+      }
+
+      const search = document.getElementById("crySearch");
+      if (search && search.value !== cryImport.q) search.value = cryImport.q;
+
+      const refresh = document.getElementById("cryRefreshBtn");
+      if (refresh) {
+        refresh.textContent = apiState.loaded ? "🔄 새로고침" : "📥 캐릭터 목록 불러오기";
+        refresh.disabled = !!cryImport.busy;
+      }
+      const msgEl = document.getElementById("cryImportMsg");
+      if (msgEl) {
+        msgEl.textContent = cryImport.busy ? (cryImport.msg || "계정 캐릭터 목록 불러오는 중…") : cryImport.msg;
+        msgEl.className = "api-msg" + (cryImport.busy ? " busy" : (cryImport.msgKind ? " " + cryImport.msgKind : ""));
+      }
+      renderCryImportList();
+    }
+
+    function cryFocusCalcChar(server, id) {
+      crystal.tab = server === "challengers" ? "challengers" : "normal";
+      try { localStorage.setItem(CRY_PREFIX + "tab", crystal.tab); } catch (e) {}
+      crystal.active[crystal.tab] = id;
+      renderCrystal();
+      const card = document.querySelector('.char-card[data-id="' + id + '"]');
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function cryImportRefresh() {
+      const key = getApiKey();
+      if (!key) { renderCryImport(); return; }
+      if (cryImport.busy) return;
+      cryImport.busy = true;
+      cryImport.msg = "";
+      cryImport.msgKind = "";
+      renderCryImport();
+      try {
+        const data = await nexonGet("/character/list", key);
+        apiState.chars = flattenAccount(data);
+        apiState.loaded = true;
+        apiState.sel = { normal: [], challengers: [] };
+        apiState.world = "all";
+        saveCachedChars();
+        if (typeof renderApiChars === "function") renderApiChars();
+        cryImportSetMsg("계정 캐릭터 " + apiState.chars.length + "명을 불러왔어요", "ok");
+      } catch (e) {
+        cryImportSetMsg((e && e.message) ? e.message : "캐릭터 목록을 불러오지 못했어요", "err");
+      } finally {
+        cryImport.busy = false;
+        renderCryImport();
+      }
+    }
+
+    /* 스케줄러 boss_contents: 등록만 하고 아직 안 잡은 주간 보스도 계획에 넣는다 */
+    function applyRegisteredToChar(ch, data) {
+      const res = { added: [], capped: [], hilde: 0 };
+      const list = Array.isArray(data && data.boss_contents) ? data.boss_contents : [];
+      const seen = {};
+      list.forEach(function (item) {
+        if (!item) return;
+        const kind = cycleKind(item);
+        if (kind === "daily" || kind === "monthly") return;
+        if (String(item.registration_flag) !== "true") return;
+        if (/힐데/.test(String(item.content_name || ""))) { res.hilde += 1; return; }
+        const bk = matchBossKey(item.content_name);
+        if (!bk || bk === "blackMage") return;
+        const boss = BOSS_MAP[bk];
+        if (!boss || seen[bk]) return;
+        seen[bk] = true;
+        const d = normDiff(item.difficulty);
+        const validD = !!(d && boss.diffs.some(function (x) { return x[0] === d; }));
+        const cfg = ch.bosses[bk];
+        if (cfg) {
+          if (cfg.cleared !== true && validD) cfg.d = d;
+          return;
+        }
+        if (onBossKeys(ch).length >= CHAR_WEEKLY_LIMIT) { res.capped.push(boss.name); return; }
+        ch.bosses[bk] = { d: validD ? d : boss.diffs[0][0], p: 1, on: true, cleared: false };
+        res.added.push(boss.name);
+      });
+      capCharBosses(ch);
+      return res;
+    }
+
+    async function cryApplyScheduler(ch, c, server) {
+      const key = getApiKey();
+      const nm = ch.name || "캐릭터";
+      let ok = false, errTxt = "", r = null, reg = null;
+      try {
+        let data;
+        try {
+          data = await nexonGet("/scheduler/character-state?ocid=" + encodeURIComponent(c.ocid), key);
+        } catch (e1) {
+          if (e1 && e1.status === 429) {
+            await sleep(1400);
+            data = await nexonGet("/scheduler/character-state?ocid=" + encodeURIComponent(c.ocid), key);
+          } else { throw e1; }
+        }
+        r = applyStateToChar(ch, data);
+        reg = applyRegisteredToChar(ch, data);
+        ok = true;
+      } catch (e) {
+        errTxt = (e && e.message) ? e.message : "조회 실패";
+      }
+      delete cryImport.adding[c.ocid];
+      saveChars(server);
+
+      if (!ok) {
+        cryImportSetMsg(nm + " 추가됨 · 스케줄러 확인 실패(" + errTxt + ") — 나중에 🔄 API 동기화로 반영할 수 있어요", "err");
+        renderCrystal();
+        showToast(nm + " 추가됨 · 스케줄러 확인 실패", false, 5200);
+        renderCryImport();
+        return;
+      }
+
+      const bits = [];
+      if (r.cleared) bits.push("완료 " + r.cleared + "개");
+      if (r.auto.length) bits.push("자동 추가 " + r.auto.length + "개(" + r.auto.join(", ") + ")");
+      if (reg.added.length) bits.push("등록 " + reg.added.length + "개(" + reg.added.join(", ") + ")");
+      if (r.swapped.length) bits.push("12개 교체 " + r.swapped.map(function (s) { return s.out + " → " + s.in; }).join(", "));
+      if (r.bmPending) bits.push(BLACK_MAGE.name + " 선택 대기");
+      const cappedAll = reg.capped.concat(r.capped);
+      if (cappedAll.length) bits.push("12개 초과 제외 " + cappedAll.join(", "));
+      const hildeN = (r.hilde || 0) + (reg.hilde || 0);
+      if (hildeN) bits.push("힐데 " + hildeN + "개 제외(결정석 미지급)");
+      if (r.unknown.length) bits.push("이 계산기에 없는 보스 " + r.unknown.join(", "));
+      if (r.daily) bits.push("일일 보스 " + r.daily + "개 제외");
+
+      const detail = bits.length ? bits.join(" · ") : "스케줄러에 등록·처치된 주간 보스가 없어요";
+      cryImportSetMsg(nm + " 추가 · " + detail, bits.length ? "ok" : "");
+      renderCrystal();
+      showToast(nm + " 추가됨 · " + detail, false, bits.length ? 5200 : 3000);
+      renderCryImport();
+
+      /* 얼굴 이미지 캐시 (한 번만) */
+      if (!imgOf(ch)) {
+        fetchCharImages([ch]).then(function (n) {
+          if (n) { renderCrystal(); renderCryImport(); }
+        });
+      }
+      /* 검은 마법사 감지 시 선택창 */
+      if (pendingBmChars().length) openBmModal();
+    }
+
+    let cryAddChain = Promise.resolve();
+
+    function cryAddFromApi(c) {
+      const key = getApiKey();
+      const server = cryImportServer(c);
+      const hit = cryImportFindCalc(c);
+      if (hit) { cryFocusCalcChar(hit.server, hit.ch.id); return; }
+      const list = crystal.chars[server] || (crystal.chars[server] = []);
+      if (list.length >= MAX_CHARS) {
+        showToast((server === "challengers" ? "챌린저스" : "일반") + " 서버는 캐릭터가 최대 " + MAX_CHARS + "개까지예요", false);
+        return;
+      }
+      const ch = makeChar(c.name || "캐릭터");
+      ch.ocid = String(c.ocid || "");
+      ch.world = String(c.world || "");
+      ch.cls = String(c.cls || "");
+      ch.level = Number(c.level) || 0;
+      if (imgOfOcid(c.ocid)) ch.img = imgOfOcid(c.ocid);
+      list.push(ch);
+
+      /* 추가한 서버 탭으로 전환하고 카드를 펼쳐 보여 준다 */
+      crystal.tab = server;
+      try { localStorage.setItem(CRY_PREFIX + "tab", crystal.tab); } catch (e) {}
+      crystal.active[server] = ch.id;
+      saveChars(server);
+      renderCrystal();
+
+      if (!key) {
+        cryImportSetMsg("계산기에 추가했어요 (API 키가 없어 스케줄러 확인은 못 했어요)", "");
+        showToast((ch.name || "캐릭터") + " 추가됨", false);
+        return;
+      }
+      cryImport.adding[c.ocid] = true;
+      cryImport.msg = "스케줄러에서 보스 정보를 확인하는 중… (" + (ch.name || "캐릭터") + ")";
+      cryImport.msgKind = "busy";
+      renderCryImport();
+
+      cryAddChain = cryAddChain.then(
+        function () { return cryApplyScheduler(ch, c, server); },
+        function () { return cryApplyScheduler(ch, c, server); }
+      );
+    }
+
+    (function initCryImport() {
+      const fold = document.getElementById("cryImportFold");
+      if (fold) fold.addEventListener("click", function () {
+        cryImport.folded = !cryImport.folded;
+        try { localStorage.setItem(CRY_IMPORT_FOLD, cryImport.folded ? "1" : "0"); } catch (e) {}
+        renderCryImport();
+      });
+      const goApi = document.getElementById("cryImportGoApi");
+      if (goApi) goApi.addEventListener("click", function () { setView("api"); });
+      const search = document.getElementById("crySearch");
+      if (search) {
+        search.addEventListener("input", function () {
+          cryImport.q = String(search.value || "");
+          cryImport.resetScroll = true;
+          renderCryImportList();
+        });
+        search.addEventListener("search", function () {
+          cryImport.q = String(search.value || "");
+          cryImport.resetScroll = true;
+          renderCryImportList();
+        });
+      }
+      const refresh = document.getElementById("cryRefreshBtn");
+      if (refresh) refresh.addEventListener("click", function () { cryImportRefresh(); });
     })();
 
     /* ---- 이벤트 ---- */
@@ -13220,6 +13825,7 @@
           writeJSON(SC_SEL, sc.sel || []);
           setMsg("계정 캐릭터 " + apiState.chars.length + "명을 불러왔어요", "ok");
           if (typeof renderApiChars === "function") renderApiChars();
+          if (typeof renderCryImport === "function") renderCryImport();
         } catch (e) {
           setMsg((e && e.message) || "캐릭터 목록을 불러오지 못했어요", "err");
         } finally {
