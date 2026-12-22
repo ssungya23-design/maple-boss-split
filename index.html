@@ -1517,6 +1517,28 @@
     .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
     .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
 
+    /* 주간 결정 계산기 — 캐릭터 순서 이동 버튼 · 드래그 손잡이 */
+    .cry-ord { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+    .cry-mv {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 36px; min-height: 36px; padding: 0 4px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 9px; font-family: inherit; font-size: 0.74rem; font-weight: 800; line-height: 1;
+      cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .cry-mv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .cry-mv:active:not(:disabled) { background: var(--accent-soft); transform: translateY(1px); }
+    .cry-mv:disabled { opacity: 0.3; cursor: default; }
+    .cry-mv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cry-ord-hint { margin: 0 2px 8px; font-size: 0.7rem; font-weight: 600; color: var(--muted); line-height: 1.5; }
+    .cry-drag { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; cursor: grab; }
+    .cry-drag:active { cursor: grabbing; }
+    .cry-drag img { -webkit-user-drag: none; user-select: none; }
+    .cry-grip { flex: 0 0 auto; font-size: 0.9rem; line-height: 1; color: var(--muted); user-select: none; -webkit-user-select: none; letter-spacing: -3px; padding-right: 1px; }
+    .char-card.dragging { opacity: 0.45; }
+    .char-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    @media (hover: none), (pointer: coarse) { .cry-grip { display: none; } .cry-drag { cursor: default; } }
+
     .char-stat {
       flex: 1 1 100%;
       display: flex;
@@ -6098,10 +6120,12 @@
       return row;
     }
 
-    function buildCharCard(ch, idx) {
+    function buildCharCard(ch, idx, total) {
       const open = crystal.active[crystal.tab] === ch.id;
       const card = el("div", "card char-card");
       card.dataset.id = ch.id;
+      if (total === undefined) total = (crystal.chars[crystal.tab] || []).length;
+      const charLabel = ch.name || "캐릭터";
 
       const head = el("div", "char-head");
 
@@ -6197,18 +6221,51 @@
       }
       chev.addEventListener("click", flip);
       stat.addEventListener("click", flip);
-      /* 머리 영역 아무 데나 눌러도 펼치기/접기 (입력줄·버튼은 제외) */
+      /* 머리 영역 아무 데나 눌러도 펼치기/접기 (입력줄·버튼·순서 손잡이는 제외) */
       head.addEventListener("click", function (e) {
         const t = e.target;
         if (!t) return;
-        if (t.closest && t.closest("button, input, select, label, a")) return;
+        if (t.closest && t.closest("button, input, select, label, a, .cry-grip")) return;
         flip();
       });
 
+      /* 데스크톱 카드 헤더 드래그 앤 드롭 (⠿ 손잡이 + 캐릭터 얼굴) — 터치 기기에서는 손잡이를 숨김 */
+      const dragWrap = el("span", "cry-drag");
+      dragWrap.appendChild(makeAvatar(imgOf(ch), ch.name, ""));
+      if (total > 1) {
+        const grip = el("span", "cry-grip", "⠿");
+        grip.setAttribute("aria-hidden", "true");
+        dragWrap.insertBefore(grip, dragWrap.firstChild);
+        dragWrap.setAttribute("draggable", "true");
+        dragWrap.title = "끌어서 순서 바꾸기";
+      }
+
+      /* 순서 이동 버튼 (▲ / ▼) — 첫 카드는 ▲, 마지막 카드는 ▼ 비활성 */
+      let ord = null;
+      if (total > 1) {
+        ord = el("span", "cry-ord");
+        ord.setAttribute("role", "group");
+        ord.setAttribute("aria-label", charLabel + " 순서 이동");
+        [
+          { dir: -1, label: "위로 이동", glyph: "▲", disabled: idx <= 0 },
+          { dir: 1, label: "아래로 이동", glyph: "▼", disabled: idx >= total - 1 }
+        ].forEach(function (spec) {
+          const b = el("button", "cry-mv", spec.glyph);
+          b.type = "button";
+          b.dataset.cryMove = ch.id;
+          b.dataset.cryDir = String(spec.dir);
+          b.title = spec.label;
+          b.setAttribute("aria-label", charLabel + " " + spec.label);
+          if (spec.disabled) b.disabled = true;
+          ord.appendChild(b);
+        });
+      }
+
       head.appendChild(chev);
-      head.appendChild(makeAvatar(imgOf(ch), ch.name, ""));
+      head.appendChild(dragWrap);
       head.appendChild(nameIn);
       head.appendChild(badge);
+      if (ord) head.appendChild(ord);
       head.appendChild(dup);
       head.appendChild(del);
       head.appendChild(stat);
@@ -6454,8 +6511,11 @@
       if (crystal.active[crystal.tab] === undefined) {
         crystal.active[crystal.tab] = chars.length ? chars[0].id : null;
       }
+      if (chars.length > 1) {
+        list.appendChild(el("div", "cry-ord-hint", "↕ 카드 헤더(⠿)를 끌어서 놓거나 ▲ ▼ 버튼으로 캐릭터 순서를 바꿀 수 있어요. 바꾼 순서는 자동 저장돼요."));
+      }
       chars.forEach(function (ch, i) {
-        list.appendChild(buildCharCard(ch, i));
+        list.appendChild(buildCharCard(ch, i, chars.length));
       });
 
       const serverLabel = document.getElementById("rosterServer");
@@ -8960,6 +9020,108 @@
         renderCrystal();
       });
     });
+
+    /* ---- 캐릭터 순서 이동 (crystal.chars[server] 배열 순서를 직접 바꿔 저장 → 카드·현황 모두 같은 순서) ---- */
+    function moveCrystalChar(chId, dir) {
+      const chars = crystal.chars[crystal.tab] || [];
+      const from = chars.findIndex(function (c) { return c.id === chId; });
+      const to = from + (dir < 0 ? -1 : 1);
+      if (from < 0 || to < 0 || to >= chars.length) return false;
+      const item = chars.splice(from, 1)[0];
+      chars.splice(to, 0, item);
+      saveChars(crystal.tab);
+      renderCrystal();
+      return true;
+    }
+    function reorderCrystalChar(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) return false;
+      const chars = crystal.chars[crystal.tab] || [];
+      const from = chars.findIndex(function (c) { return c.id === fromId; });
+      const to = chars.findIndex(function (c) { return c.id === toId; });
+      if (from < 0 || to < 0) return false;
+      const item = chars.splice(from, 1)[0];
+      chars.splice(to, 0, item);
+      saveChars(crystal.tab);
+      renderCrystal();
+      return true;
+    }
+    function restoreCryMoveFocus(chId, dir) {
+      const list = document.getElementById("charList");
+      if (!list) return;
+      const btns = list.querySelectorAll("[data-cry-move]");
+      let target = null, alt = null;
+      for (let i = 0; i < btns.length; i++) {
+        const b = btns[i];
+        if (String(b.getAttribute("data-cry-move")) !== String(chId) || b.disabled) continue;
+        if (b.getAttribute("data-cry-dir") === String(dir)) { target = b; break; }
+        if (!alt) alt = b;
+      }
+      if (!target) target = alt;
+      if (target && target.focus) {
+        try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
+      }
+    }
+    (function bindCrystalOrderEvents() {
+      const list = document.getElementById("charList");
+      if (!list) return;
+      list.addEventListener("click", function (e) {
+        const mv = e.target && e.target.closest ? e.target.closest("[data-cry-move]") : null;
+        if (!mv || mv.disabled) return;
+        const chId = mv.getAttribute("data-cry-move");
+        const dir = Number(mv.getAttribute("data-cry-dir")) || 0;
+        if (moveCrystalChar(chId, dir)) restoreCryMoveFocus(chId, dir);
+      });
+      /* 카드 헤더(.cry-drag)를 끌어서 다른 카드에 놓으면 그 자리로 이동 (데스크톱 마우스) */
+      let dragId = null;
+      function clearDrag() {
+        Array.prototype.forEach.call(list.querySelectorAll(".char-card"), function (c) {
+          c.classList.remove("dragging", "drag-over");
+        });
+      }
+      list.addEventListener("dragstart", function (e) {
+        const handle = e.target && e.target.closest ? e.target.closest(".cry-drag") : null;
+        if (!handle || !handle.getAttribute("draggable")) return;
+        const card = handle.closest(".char-card");
+        if (!card) return;
+        const id = card.dataset.id || "";
+        if (!id) return;
+        dragId = id;
+        card.classList.add("dragging");
+        try {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", id);
+        } catch (err) {}
+      });
+      list.addEventListener("dragover", function (e) {
+        if (!dragId) return;
+        const card = e.target && e.target.closest ? e.target.closest(".char-card") : null;
+        if (!card) return;
+        e.preventDefault();
+        try { e.dataTransfer.dropEffect = "move"; } catch (err) {}
+        Array.prototype.forEach.call(list.querySelectorAll(".char-card.drag-over"), function (el) {
+          if (el !== card) el.classList.remove("drag-over");
+        });
+        if ((card.dataset.id || "") !== dragId) card.classList.add("drag-over");
+      });
+      list.addEventListener("dragleave", function (e) {
+        const card = e.target && e.target.closest ? e.target.closest(".char-card") : null;
+        if (card && !card.contains(e.relatedTarget)) card.classList.remove("drag-over");
+      });
+      list.addEventListener("drop", function (e) {
+        if (!dragId) return;
+        const card = e.target && e.target.closest ? e.target.closest(".char-card") : null;
+        if (!card) return;
+        e.preventDefault();
+        const from = dragId, to = card.dataset.id || "";
+        dragId = null;
+        clearDrag();
+        reorderCrystalChar(from, to);
+      });
+      list.addEventListener("dragend", function () {
+        dragId = null;
+        clearDrag();
+      });
+    })();
 
     document.getElementById("addCharBtn").addEventListener("click", function () {
       const chars = crystal.chars[crystal.tab];
