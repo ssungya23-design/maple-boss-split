@@ -13364,7 +13364,7 @@
               { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
             weekly_contents: [
-              { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+              { content_name: "[몬스터파크] 익스트림 몬스터파크에 도전해볼까나?", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
               { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "2" },
               { content_name: "[메이플 유니온] PC방 주간 드래곤 퇴치", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "0" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 7, max_count: 7, quest_state: "0" },
@@ -13394,7 +13394,7 @@
               { content_name: "일일 퀘스트: 카르시온", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" }
             ],
             weekly_contents: [
-              { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
+              { content_name: "[몬스터파크] 익스트림 몬스터파크에 도전해볼까나?", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
               { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
               { content_name: "[메이플 유니온] PC방 주간 드래곤 퇴치", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 4, max_count: 7, quest_state: "0" }
@@ -13416,7 +13416,7 @@
               { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
             ],
             weekly_contents: [
-              { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "false", now_count: 1, max_count: 1, quest_state: "0" },
+              { content_name: "[몬스터파크] 익스트림 몬스터파크에 도전해볼까나?", type: "contents", registration_flag: "false", now_count: 1, max_count: 1, quest_state: "0" },
               { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "1" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 2, max_count: 7, quest_state: "0" },
               { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 100, max_count: 0, quest_state: "0" },
@@ -13446,7 +13446,7 @@
             { content_name: "플래그 레이스", type: "contents", registration_flag: "false", now_count: 0, max_count: 1, quest_state: "0" }
           ],
           weekly_contents: [
-            { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+            { content_name: "[몬스터파크] 익스트림 몬스터파크에 도전해볼까나?", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
             { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
             { content_name: "[메이플 유니온] PC방 주간 드래곤 퇴치", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
             { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 3, max_count: 7, quest_state: "0" },
@@ -13616,7 +13616,9 @@
       }
       function isReg(it) { return String(it && it.registration_flag) === "true"; }
       /* 몬스터파크·메이플 유니온은 월드(서버) 공용, 에픽 던전은 메이플 ID(계정) 공용 숙제 → 캐릭터별 목록·집계에서 빼고 공용 숙제 카드에서 따로 보여 줌 */
-      function isMonsterPark(it) { return /몬스터파크/.test(String((it && it.content_name) || "")); }
+      /* 익스트림 몬스터파크("[몬스터파크] 익스트림 몬스터파크에 도전해볼까나?" 등)는 표시하지 않음 — 캐릭터별 목록·요약·월드별 숙제 모두에서 제외 */
+      function isExtremeMonsterPark(it) { return /익스트림\s*몬스터파[크커]|몬스터파[크커]\s*익스트림/.test(String((it && it.content_name) || "")); }
+      function isMonsterPark(it) { return /몬스터파[크커]/.test(String((it && it.content_name) || "")) && !isExtremeMonsterPark(it); }
       function isEpicDungeon(it) { return /에픽\s*던전|하이마운틴|앵글러\s*컴퍼니|악몽선경|아우룸\s*레기스/.test(String((it && it.content_name) || "")); }
       /* 에픽 던전 4종 고정 순서 — API 응답에 일부가 빠져 있어도 4종을 항상 보여 줌 */
       const EPIC_DUNGEONS = [
@@ -13627,7 +13629,7 @@
       ];
       function isUnionHw(it) { return /메이플\s*유니온/.test(String((it && it.content_name) || "")); }
       function isWorldHw(it) { return isMonsterPark(it) || isUnionHw(it); }
-      function isCommonHw(it) { return isWorldHw(it) || isEpicDungeon(it); }
+      function isCommonHw(it) { return isExtremeMonsterPark(it) || isWorldHw(it) || isEpicDungeon(it); }
       function summarize(items) {
         let total = 0, done = 0;
         (Array.isArray(items) ? items : []).forEach(function (it) {
@@ -13860,7 +13862,7 @@
           [["daily", e.rec.daily_contents], ["weekly", e.rec.weekly_contents]].forEach(function (pair) {
             const cycle = pair[0];
             (Array.isArray(pair[1]) ? pair[1] : []).forEach(function (it) {
-              if (!it || !isWorldHw(it)) return;
+              if (!it || !isWorldHw(it) || isExtremeMonsterPark(it)) return;
               if (isChallenger && isUnionHw(it)) return;
               if (nm && grp.chars.indexOf(nm) < 0) grp.chars.push(nm);
               const key = cycle + "|" + String(it.content_name || "숙제");
@@ -13926,25 +13928,14 @@
         const def = row.def, st = row.st;
         const stateCls = st.state === "done" ? "done" : "todo";
         const stateTxt = st.state === "done" ? "완료" : "미완료";
-        let valHtml = "";
-        if (!row.present) {
-          valHtml = '<span class="sc-mono">—</span>';
-        } else if (st.kind === "quest") {
-          valHtml = '<span class="sc-mono">' + stateTxt + '</span>';
-        } else if (Number(st.max) > 1) {
-          const pct = Math.max(0, Math.min(100, Math.round((Number(st.now) || 0) / Number(st.max) * 100)));
-          valHtml = '<span class="sc-park-gauge" aria-hidden="true"><i style="width:' + pct + '%"></i></span><span class="sc-mono">' + st.now + ' / ' + st.max + '</span>';
-        } else {
-          valHtml = '<span class="sc-mono">' + (Number(st.now) || 0) + ' / ' + (Number(st.max) || 1) + '</span>';
-        }
-        const tag = row.present
-          ? (row.reg ? "" : '<span class="sc-park-tag-unreg">미등록</span>')
-          : '<span class="sc-park-tag-unreg" title="넥슨 API 응답에 아직 포함되지 않았어요">미포함</span>';
-        return '<div class="sc-park-item ' + stateCls + '" data-epic-dungeon="' + escS(def.key) + '">' +
+        /* 숫자(now_count/max_count)는 넥슨 API가 스테이지 클리어 수를 내려줘 5 / 1처럼 보이므로 화면에는 완료/미완료 배지만 표시.
+           미포함·미등록 안내는 툴팁으로만 남김. */
+        let tip = "";
+        if (!row.present) tip = "넥슨 API 응답에 아직 포함되지 않았어요";
+        else if (!row.reg) tip = "인게임 스케줄러에 미등록된 항목이에요";
+        return '<div class="sc-park-item ' + stateCls + '" data-epic-dungeon="' + escS(def.key) + '"' + (tip ? ' title="' + escS(tip) + '"' : '') + '>' +
           '<span class="sc-park-tag weekly">주간</span>' +
           '<span class="sc-park-name">' + escS(def.name) + ' <span class="sc-epic-lv">' + escS(def.lv) + '</span></span>' +
-          tag +
-          '<span class="sc-park-val">' + valHtml + '</span>' +
           '<span class="sc-park-badge ' + stateCls + '">' + stateTxt + '</span>' +
           '</div>';
       }
@@ -13959,7 +13950,8 @@
         const max = Number(st.max) || 0;
         let valHtml = "";
         if (st.kind === "quest") {
-          valHtml = '<span class="sc-mono">' + (st.state === "done" ? "완료" : st.state === "locked" ? "해당없음" : "미완료") + '</span>';
+          /* 상태 문구(완료/미완료/해당없음)는 오른쪽 배지와 같은 내용이라 왼쪽에 중복 표시하지 않음 */
+          valHtml = "";
         } else if (st.kind === "score") {
           valHtml = '<span class="sc-mono">' + st.now + '</span>';
         } else {
@@ -13973,7 +13965,7 @@
           '<span class="sc-park-tag ' + row.cycle + '">' + (row.cycle === "daily" ? "일일" : "주간") + '</span>' +
           '<span class="sc-park-name">' + escS(it.content_name || "숙제") + '</span>' +
           (row.reg ? "" : '<span class="sc-park-tag-unreg">미등록</span>') +
-          '<span class="sc-park-val">' + valHtml + '</span>' +
+          (valHtml ? '<span class="sc-park-val">' + valHtml + '</span>' : "") +
           '<span class="sc-park-badge ' + stateCls + '">' + stateTxt + '</span>' +
           '</div>';
       }
