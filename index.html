@@ -3889,7 +3889,7 @@
     .sc-boss-tags { display: inline-flex; gap: 3px; flex: 0 0 auto; }
     .sc-boss-tag { font-size: 0.6rem; font-weight: 800; border-radius: 5px; padding: 1px 4px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
     .sc-err-box { font-size: 0.76rem; color: var(--danger); line-height: 1.5; }
-    /* 🏰 월드별 몬스터파크 (월드 공용 숙제) */
+    /* 🏰 월드별 숙제 (월드 공용 숙제: 몬스터파크 · 메이플 유니온) */
     .sc-park-card { margin-top: 12px; }
     .sc-park-note { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
     .sc-park-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -4653,7 +4653,7 @@
                 <button type="button" class="pill sc-filter" id="scFltUndone" aria-pressed="false">⏳ 미완료만 보기</button>
               </div>
 
-              <!-- 요약 카드 + 공용 숙제(계정 공용 에픽 던전 · 월드별 몬스터파크) -->
+              <!-- 요약 카드 + 공용 숙제(계정 공용 에픽 던전 · 월드별 숙제) -->
               <div id="scSummary"></div>
             </div>
 
@@ -13363,6 +13363,8 @@
             ],
             weekly_contents: [
               { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+              { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "2" },
+              { content_name: "[메이플 유니온] PC방 주간 드래곤 퇴치", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "0" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 7, max_count: 7, quest_state: "0" },
               { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
               { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
@@ -13392,6 +13394,7 @@
             ],
             weekly_contents: [
               { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "false", now_count: 1, max_count: 1, quest_state: "0" },
+              { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "false", now_count: 0, max_count: 0, quest_state: "1" },
               { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 2, max_count: 7, quest_state: "0" },
               { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 100, max_count: 0, quest_state: "0" },
               { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
@@ -13421,6 +13424,8 @@
           ],
           weekly_contents: [
             { content_name: "몬스터파크 익스트림", type: "contents", registration_flag: "true", now_count: 0, max_count: 1, quest_state: "0" },
+            { content_name: "[메이플 유니온] 주간 드래곤 퇴치", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "1" },
+            { content_name: "[메이플 유니온] PC방 주간 드래곤 퇴치", type: "quest", registration_flag: "true", now_count: 0, max_count: 0, quest_state: "0" },
             { content_name: "길드 콘텐츠", type: "contents", registration_flag: "true", now_count: 3, max_count: 7, quest_state: "0" },
             { content_name: "주간 미션 포인트", type: "contents", registration_flag: "true", now_count: 250, max_count: 0, quest_state: "0" },
             { content_name: "주간 에픽 던전", type: "contents", registration_flag: "true", now_count: 1, max_count: 1, quest_state: "0" },
@@ -13585,10 +13590,12 @@
         return { state: done ? "done" : "todo", kind: "gauge", label: done ? "완료" : "미완료", now: now, max: max };
       }
       function isReg(it) { return String(it && it.registration_flag) === "true"; }
-      /* 몬스터파크는 월드(서버) 공용, 에픽 던전은 메이플 ID(계정) 공용 숙제 → 캐릭터별 목록·집계에서 빼고 공용 숙제 카드에서 따로 보여 줌 */
+      /* 몬스터파크·메이플 유니온은 월드(서버) 공용, 에픽 던전은 메이플 ID(계정) 공용 숙제 → 캐릭터별 목록·집계에서 빼고 공용 숙제 카드에서 따로 보여 줌 */
       function isMonsterPark(it) { return /몬스터파크/.test(String((it && it.content_name) || "")); }
       function isEpicDungeon(it) { return /에픽\s*던전|하이마운틴|앵글러\s*컴퍼니|악몽선경/.test(String((it && it.content_name) || "")); }
-      function isCommonHw(it) { return isMonsterPark(it) || isEpicDungeon(it); }
+      function isUnionHw(it) { return /메이플\s*유니온/.test(String((it && it.content_name) || "")); }
+      function isWorldHw(it) { return isMonsterPark(it) || isUnionHw(it); }
+      function isCommonHw(it) { return isWorldHw(it) || isEpicDungeon(it); }
       function summarize(items) {
         let total = 0, done = 0;
         (Array.isArray(items) ? items : []).forEach(function (it) {
@@ -13797,11 +13804,25 @@
         return cNow > pNow ||
           (cNow === pNow && (cDone > pDone || (cDone === pDone && (cQs > pQs || (cQs === pQs && cand.at > prev.at)))));
       }
-      /* ---- 🏰 월드별 몬스터파크 (월드 공용 숙제) ---- */
+      /* ---- 🏰 월드별 숙제 (월드 공용 숙제: 몬스터파크 · 메이플 유니온) ---- */
       function entryWorldName(e) {
         return String((e.rec && e.rec.world_name) || (e.ch && e.ch.world) || "").trim() || "월드 미상";
       }
-      function monsterParkGroups(entries) {
+      /* 월드 공용 숙제 병합 우선순위: 완료(done) > 미완료(todo) > 해당없음(locked), 같은 상태면 now_count 최댓값 → quest_state → 최신 조회 */
+      function worldStateRank(st) {
+        return st && st.state === "done" ? 3 : st && st.state === "todo" ? 2 : 1;
+      }
+      function mergeWorldBetter(prev, cand) {
+        const pr = worldStateRank(prev.st), cr = worldStateRank(cand.st);
+        if (cr !== pr) return cr > pr;
+        const pNow = Number(prev.it.now_count) || 0, cNow = Number(cand.it.now_count) || 0;
+        if (cNow !== pNow) return cNow > pNow;
+        const pQs = String(prev.it.quest_state === undefined || prev.it.quest_state === null ? "" : prev.it.quest_state);
+        const cQs = String(cand.it.quest_state === undefined || cand.it.quest_state === null ? "" : cand.it.quest_state);
+        if (cQs !== pQs) return cQs > pQs;
+        return cand.at > prev.at;
+      }
+      function worldHwGroups(entries) {
         const worlds = {};
         entries.forEach(function (e) {
           if (!e.rec) return;
@@ -13811,16 +13832,16 @@
           [["daily", e.rec.daily_contents], ["weekly", e.rec.weekly_contents]].forEach(function (pair) {
             const cycle = pair[0];
             (Array.isArray(pair[1]) ? pair[1] : []).forEach(function (it) {
-              if (!it || !isMonsterPark(it)) return;
+              if (!it || !isWorldHw(it)) return;
               if (nm && grp.chars.indexOf(nm) < 0) grp.chars.push(nm);
-              const key = cycle + "|" + String(it.content_name || "몬스터파크");
+              const key = cycle + "|" + String(it.content_name || "숙제");
               const st = contentState(it);
               const cand = { cycle: cycle, it: it, st: st, reg: isReg(it), at: Number(e.at) || 0 };
               const prev = grp.items[key];
               if (!prev) { grp.items[key] = cand; return; }
-              // 같은 월드의 여러 캐릭터 값 병합: now_count 최댓값 → 완료 우선 → 최신 조회
+              // 같은 월드의 여러 캐릭터 값 병합: 완료 우선 → now_count 최댓값 → 등록 여부 합집합(하나라도 등록이면 등록)
               const anyReg = prev.reg || cand.reg;
-              if (mergeBetter(prev, cand)) { cand.reg = anyReg; grp.items[key] = cand; }
+              if (mergeWorldBetter(prev, cand)) { cand.reg = anyReg; grp.items[key] = cand; }
               else { prev.reg = anyReg; }
             });
           });
@@ -13858,6 +13879,8 @@
       }
       function parkSort(a, b) {
         if (a.cycle !== b.cycle) return a.cycle === "daily" ? -1 : 1;
+        const au = isUnionHw(a.it) ? 1 : 0, bu = isUnionHw(b.it) ? 1 : 0;
+        if (au !== bu) return au - bu;
         return String(a.it.content_name || "").localeCompare(String(b.it.content_name || ""), "ko");
       }
       function parkItemHtml(row) {
@@ -13877,15 +13900,15 @@
         const stateCls = st.state === "done" ? "done" : "todo";
         return '<div class="sc-park-item ' + stateCls + '">' +
           '<span class="sc-park-tag ' + row.cycle + '">' + (row.cycle === "daily" ? "일일" : "주간") + '</span>' +
-          '<span class="sc-park-name">' + escS(it.content_name || "몬스터파크") + '</span>' +
+          '<span class="sc-park-name">' + escS(it.content_name || "숙제") + '</span>' +
           (row.reg ? "" : '<span class="sc-park-tag-unreg">미등록</span>') +
           '<span class="sc-park-val">' + valHtml + '</span>' +
           '<span class="sc-park-badge ' + stateCls + '">' + stateTxt + '</span>' +
           '</div>';
       }
-      function monsterParkCardHtml(entries) {
+      function worldHwCardHtml(entries) {
         // 조회된 모든 월드를 항상 함께 표시한다. 서버 필터 칩(sc.world)은 캐릭터 고르기용이라 여기서는 쓰지 않음.
-        const groups = monsterParkGroups(entries);
+        const groups = worldHwGroups(entries);
         const hasRaw = groups.some(function (g) { return Object.keys(g.items).length > 0; });
         if (!hasRaw) return "";
         let shown = 0, hiddenByFltr = 0, hiddenByRegOnly = 0;
@@ -13920,17 +13943,17 @@
           body = '<div class="sc-park-grid">' + groupsHtml + '</div>';
         } else if (hiddenByFltr > 0) {
           body = '<div class="sc-empty">' + (sc.flt.undoneOnly
-            ? "🎉 미완료 몬스터파크가 없어요!"
-            : "인게임 스케줄러에 등록된 몬스터파크 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.") + '</div>';
+            ? "🎉 미완료 숙제가 없어요!"
+            : "인게임 스케줄러에 등록된 숙제 항목이 없어요. 위에서 <b>등록 항목만</b>을 끄면 전체 목록을 볼 수 있어요.") + '</div>';
         } else {
-          body = '<div class="sc-empty">표시할 몬스터파크 항목이 없어요.</div>';
+          body = '<div class="sc-empty">표시할 숙제 항목이 없어요.</div>';
         }
         const hiddenNote = hiddenByRegOnly > 0
           ? '<div class="sc-park-hidden-note">미등록으로 숨겨진 월드 ' + hiddenByRegOnly + "개 · <b>등록 항목만</b> 해제 시 표시</div>"
           : "";
         return '<div class="card sc-park-card">' +
           '<div class="card-title">' +
-            '<span>🏰 월드별 몬스터파크 <span class="badge">' + shown + '개 월드</span></span>' +
+            '<span>🏰 월드별 숙제 <span class="badge">' + shown + '개 월드</span></span>' +
             '<span class="sc-park-note">월드 공용 숙제 · 캐릭터별 집계에서 제외</span>' +
           '</div>' +
           body +
@@ -14018,7 +14041,7 @@
         }).join("") + '</div>';
         html += '</div>';
         html += epicDungeonCardHtml(ready);
-        html += monsterParkCardHtml(ready);
+        html += worldHwCardHtml(ready);
         box.innerHTML = html;
       }
       function itemRowHtml(row) {
@@ -14050,11 +14073,14 @@
         const raw = Array.isArray(rawItems) ? rawItems : [];
         const hasEpic = raw.some(isEpicDungeon);
         const hasPark = raw.some(isMonsterPark);
+        const hasUnion = raw.some(isUnionHw);
         // 공용 숙제만 있어서 캐릭터별 항목이 비어 있는 경우: 공용 카드 안내와 함께 왜 비어 보이는지 짧게 덧붙임
         const apiNote = '<div class="sc-empty-items sc-empty-items-note">넥슨 API 응답에 다른 숙제가 없어요. 인게임 메이플 스케줄러에 숙제를 등록하면 함께 불러와요.</div>';
-        if (hasEpic && hasPark) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용, 🏰 몬스터파크는 월드 공용 숙제라 위 공용 숙제 카드에서 따로 보여 줘요.</div>' + apiNote;
+        if (hasEpic && (hasPark || hasUnion)) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용, 🏰 몬스터파크·메이플 유니온은 월드 공용 숙제라 위 공용 숙제 카드에서 따로 보여 줘요.</div>' + apiNote;
         if (hasEpic) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용 숙제라 위 <b>계정 공용 · 에픽 던전</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
-        if (hasPark) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
+        if (hasPark && hasUnion) return '<div class="sc-empty-items">🏰 몬스터파크·메이플 유니온은 월드 공용 숙제라 위 <b>월드별 숙제</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
+        if (hasPark) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 숙제</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
+        if (hasUnion) return '<div class="sc-empty-items">🏰 메이플 유니온은 월드 공용 숙제라 위 <b>월드별 숙제</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
         return '<div class="sc-empty-items">표시할 숙제가 없어요.</div>';
       }
       function charCardHtml(e, idx, total) {
@@ -14085,7 +14111,7 @@
           html += '<div class="sc-empty">아직 불러오지 않았어요. <b>[🔄 선택 캐릭터 숙제 불러오기]</b>를 누르면 여기에 표시돼요.</div></div>';
           return html;
         }
-        // 몬스터파크(월드 공용)·에픽 던전(계정 공용)은 공용 숙제 → 캐릭터 카드 목록·요약 수치에서 제외
+        // 몬스터파크·메이플 유니온(월드 공용)·에픽 던전(계정 공용)은 공용 숙제 → 캐릭터 카드 목록·요약 수치에서 제외
         const dailyItems = (Array.isArray(rec.daily_contents) ? rec.daily_contents : []).filter(function (it) { return it && !isCommonHw(it); });
         const weeklyItems = (Array.isArray(rec.weekly_contents) ? rec.weekly_contents : []).filter(function (it) { return it && !isCommonHw(it); });
         const d = summarize(dailyItems);
