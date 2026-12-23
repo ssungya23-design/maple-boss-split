@@ -3876,6 +3876,7 @@
     .sc-mini-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
     .sc-mono { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 700; color: var(--text); }
     .sc-empty-items { font-size: 0.72rem; color: var(--muted); line-height: 1.5; padding: 6px 2px; }
+    .sc-empty-items.sc-empty-items-note { padding-top: 0; }
     .sc-boss { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
     .sc-boss > summary { cursor: pointer; font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
     .sc-boss > summary::-webkit-details-marker { display: none; }
@@ -4648,7 +4649,7 @@
               <!-- 보기 필터 -->
               <div class="card sc-filter-bar" id="scFilterBar" hidden>
                 <span class="sc-filter-lb">보기</span>
-                <button type="button" class="pill sc-filter" id="scFltReg" aria-pressed="true">✅ 인게임 스케줄러 등록 항목만</button>
+                <button type="button" class="pill sc-filter" id="scFltReg" aria-pressed="false">✅ 인게임 스케줄러 등록 항목만</button>
                 <button type="button" class="pill sc-filter" id="scFltUndone" aria-pressed="false">⏳ 미완료만 보기</button>
               </div>
 
@@ -13268,7 +13269,8 @@
       const SC_NS = "maple_boss_split_v1:sched:";
       const SC_SEL = SC_NS + "sel";
       const SC_FAV = SC_NS + "fav";
-      const SC_FLT = SC_NS + "filters";
+      /* v2: 기본값을 '인게임 스케줄러 등록 항목만' 꺼짐으로 바꾸면서 저장 키를 새로 씀(예전 기본값 true로 저장된 값 무시) */
+      const SC_FLT = SC_NS + "filters_v2";
       const SC_DATE = SC_NS + "date";
       const SC_WORLD = SC_NS + "world";
       const SC_PICK = SC_NS + "pickFold";
@@ -13314,7 +13316,7 @@
       const sc = {
         sel: readJSON(SC_SEL, null),
         fav: readJSON(SC_FAV, []),
-        flt: readJSON(SC_FLT, { regOnly: true, undoneOnly: false }),
+        flt: readJSON(SC_FLT, { regOnly: false, undoneOnly: false }),
         q: "",
         world: (function () { try { return localStorage.getItem(SC_WORLD) || "all"; } catch (e) { return "all"; } })(),
         pickCollapsed: (function () { try { return localStorage.getItem(SC_PICK) === "1"; } catch (e) { return false; } })(),
@@ -13335,8 +13337,8 @@
       if (!Array.isArray(sc.sel)) sc.sel = null;
       if (!Array.isArray(sc.fav)) sc.fav = [];
       if (!Array.isArray(sc.order)) sc.order = [];
-      if (!sc.flt || typeof sc.flt !== "object") sc.flt = { regOnly: true, undoneOnly: false };
-      if (sc.flt.regOnly === undefined) sc.flt.regOnly = true;
+      if (!sc.flt || typeof sc.flt !== "object") sc.flt = { regOnly: false, undoneOnly: false };
+      if (sc.flt.regOnly === undefined) sc.flt.regOnly = false;
       if (sc.flt.undoneOnly === undefined) sc.flt.undoneOnly = false;
 
       /* ---- 샘플 데이터 (키 없이 미리보기) ---- */
@@ -14048,9 +14050,11 @@
         const raw = Array.isArray(rawItems) ? rawItems : [];
         const hasEpic = raw.some(isEpicDungeon);
         const hasPark = raw.some(isMonsterPark);
-        if (hasEpic && hasPark) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용, 🏰 몬스터파크는 월드 공용 숙제라 위 공용 숙제 카드에서 따로 보여 줘요.</div>';
-        if (hasEpic) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용 숙제라 위 <b>계정 공용 · 에픽 던전</b> 카드에서 따로 보여 줘요.</div>';
-        if (hasPark) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>';
+        // 공용 숙제만 있어서 캐릭터별 항목이 비어 있는 경우: 공용 카드 안내와 함께 왜 비어 보이는지 짧게 덧붙임
+        const apiNote = '<div class="sc-empty-items sc-empty-items-note">넥슨 API 응답에 다른 숙제가 없어요. 인게임 메이플 스케줄러에 숙제를 등록하면 함께 불러와요.</div>';
+        if (hasEpic && hasPark) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용, 🏰 몬스터파크는 월드 공용 숙제라 위 공용 숙제 카드에서 따로 보여 줘요.</div>' + apiNote;
+        if (hasEpic) return '<div class="sc-empty-items">👤 에픽 던전은 계정 공용 숙제라 위 <b>계정 공용 · 에픽 던전</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
+        if (hasPark) return '<div class="sc-empty-items">🏰 몬스터파크는 월드 공용 숙제라 위 <b>월드별 몬스터파크</b> 카드에서 따로 보여 줘요.</div>' + apiNote;
         return '<div class="sc-empty-items">표시할 숙제가 없어요.</div>';
       }
       function charCardHtml(e, idx, total) {
