@@ -5255,19 +5255,35 @@
         pctAlert.style.display = "none";
       }
 
-      let denom = 0;
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+      // 타서버 · 관세 본인부담(self): 파티장은 그 파티원 지분만큼만 지출하고,
+      // 관세(t)는 등록가를 낮춰 파티원이 부담한다(본인 경매장 수수료 f도 본인 부담).
+      // 이 지출을 먼저 떼고, 남은 분배금을 파티장 + 비-self 파티원끼리 N빵한다.
+      let sumSelfLeaderCost = 0;
+      const selfLeaderCosts = weights.map((w, i) => {
+        const m = state.members[i];
+        if (m.isLeader || m.tariffMode !== "self") return 0;
+        const leaderCost = totalWeight > 0 ? Math.floor(distributable * (w / totalWeight)) : 0;
+        sumSelfLeaderCost += leaderCost;
+        return leaderCost;
+      });
+
+      const remDistributable = Math.max(0, distributable - sumSelfLeaderCost);
+
+      let remDenom = 0;
       state.members.forEach((m, i) => {
         const w = weights[i];
         if (m.isLeader) {
-          denom += w;
-        } else {
+          remDenom += w;
+        } else if (m.tariffMode !== "self") {
           const f = m.recvFee;
           const t = m.tariffMode === "shared" ? state.tariffRate : 0;
-          denom += (w * (1 + t)) / (1 - f);
+          remDenom += (w * (1 + t)) / (1 - f);
         }
       });
 
-      const unitNet = denom > 0 ? distributable / denom : 0;
+      const unitNet = remDenom > 0 ? remDistributable / remDenom : 0;
       const results = [];
       let totalTariffPaid = 0;
       let totalLeaderCostAndKeep = 0;
@@ -5285,8 +5301,11 @@
           let leaderCost = 0;
 
           if (m.tariffMode === "self") {
-            leaderCost = Math.floor((unitNet * w) / (1 - f));
+            leaderCost = selfLeaderCosts[i];
             listPrice = Math.floor(leaderCost / (1 + t));
+            // 게임 관세는 등록가의 10%를 반올림해 붙으므로, 파티장 구매총액이 leaderCost를
+            // 넘지 않는 선에서 1메소 더 올릴 수 있으면 올린다 (예: 199,999,999 → 181,818,181).
+            if (listPrice > 0 && listPrice + 1 + Math.round((listPrice + 1) * t) <= leaderCost) listPrice += 1;
             tariff = leaderCost - listPrice;
           } else {
             const targetRecv = unitNet * w;
