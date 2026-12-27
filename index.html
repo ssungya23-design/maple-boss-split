@@ -10844,6 +10844,31 @@
           }
         } catch (e) {}
         ml.upd = loadUpd();
+        /* 2027년 1월 PC방 15시간 + 다조 플랜 기본 일정 (최초 1회 자동 등록 · 수정/삭제 가능) */
+        try {
+          var pcSeedKey = ML_KEY + "seed_pcbang_202701";
+          if (!localStorage.getItem(pcSeedKey)) {
+            var pcPlan = [
+              { ds: "2027-01-01", id: "pcbang_20270101", tag: "event", title: "🎮 PC방 90분 (평일 1/3)", time: "자유 (90분)", memo: "다조 10개 + 탐험 코인 1,200개" },
+              { ds: "2027-01-02", id: "pcbang_20270102", tag: "event", title: "🎮 PC방 밤 3시간 (토+일)", time: "22:30~01:30", memo: "23:59 전 토요일 보상 수령 필수! 주말 다조 30개 + 부스터 12개 (낮 90분×2도 OK)" },
+              { ds: "2027-01-08", id: "pcbang_20270108", tag: "event", title: "🎮 PC방 90분 (평일 2/3)", time: "자유 (90분)", memo: "다조 10개 + 탐험 코인 1,200개" },
+              { ds: "2027-01-09", id: "pcbang_20270109", tag: "event", title: "🎮 PC방 밤 3시간 (토+일)", time: "22:30~01:30", memo: "23:59 전 토요일 보상 수령 필수! 주말 다조 30개 + 부스터 12개" },
+              { ds: "2027-01-15", id: "pcbang_20270115", tag: "event", title: "🎮 PC방 90분 (평일 3/3)", time: "자유 (90분)", memo: "다조 10개 + 탐험 코인 1,200개 (누적 15시간 달성 구간!)" },
+              { ds: "2027-01-16", id: "pcbang_20270116", tag: "event", title: "🎮 PC방 밤 3시간 (토+일)", time: "22:30~01:30", memo: "23:59 전 토요일 보상 수령 필수! 주말 다조 30개 + 부스터 12개" },
+              { ds: "2027-01-20", id: "pcbang_20270120", tag: "event", title: "⚠️ PC방 기프트샵 마감", time: "~23:59", memo: "프리미엄 기프트샵 & 추가 경험치 +50% 종료" },
+              { ds: "2027-01-21", id: "pcbang_20270121", tag: "event", title: "⏰ PC방 접속보상 마감", time: "~23:59", memo: "15시간 자석펫·검은 양 세트 수령 마감" }
+            ];
+            pcPlan.forEach(function (ev) {
+              var cur = dayEvents(ev.ds);
+              var exists = cur.some(function (x) { return x.id === ev.id; });
+              if (!exists) {
+                cur.push({ id: ev.id, tag: ev.tag, title: ev.title, time: ev.time, memo: ev.memo });
+                saveEvtDay(ev.ds, cur);
+              }
+            });
+            localStorage.setItem(pcSeedKey, "1");
+          }
+        } catch (e) {}
 
         var now = new Date();
         ml.year = now.getFullYear();
