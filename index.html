@@ -2334,7 +2334,8 @@
       padding: 2px 6px;
       white-space: nowrap;
     }
-    .stat-clear.off { color: var(--muted); background: var(--surface-2); }
+    .stat-clear.prog { color: var(--warn); background: var(--warn-soft); }
+    .stat-clear.off { color: var(--danger); background: rgba(220, 38, 38, 0.11); }
 
     /* ===== 계정 요약: 클리어 수익 ===== */
     .clear-summary {
@@ -6988,8 +6989,11 @@
 
         const clearStat = card.querySelector('[data-role="clearstat"]');
         if (clearStat) {
+          const isZero = b.clearCnt === 0;
+          const isProg = b.clearCnt > 0 && b.clearCnt < b.planCnt;
           clearStat.textContent = b.planCnt ? "✔ " + b.clearCnt + "/" + b.planCnt + " 클리어" : "";
-          clearStat.classList.toggle("off", b.clearCnt === 0);
+          clearStat.classList.toggle("off", isZero);
+          clearStat.classList.toggle("prog", isProg);
           clearStat.style.display = b.planCnt ? "" : "none";
           clearStat.title = "이번 주 클리어 " + b.clearCnt + "개 / 계획 " + b.planCnt + "개";
         }
