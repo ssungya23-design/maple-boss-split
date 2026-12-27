@@ -638,7 +638,22 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-icon { font-size: 1.5rem; line-height: 1; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .brand-name {
       font-family: "Do Hyeon", Pretendard, sans-serif;
@@ -3927,7 +3942,7 @@
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <span class="brand-icon">🍁</span>
+        <span class="brand-icon"><img src="icon-192.png" alt="본캐" /></span>
         <div>
           <div class="brand-name">메이플 계산기</div>
           <div class="brand-sub">보스 분배금 · 주간 결정</div>
