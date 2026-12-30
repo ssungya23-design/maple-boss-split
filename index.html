@@ -1236,6 +1236,20 @@
 
     .roster-list { display: flex; flex-direction: column; gap: 5px; }
 
+    .roster-sec {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 2px 1px;
+    }
+    .roster-sec.chal {
+      margin-top: 6px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      color: var(--gem);
+    }
+    .roster-empty.small { padding: 3px 2px 2px; font-size: 0.72rem; }
+
     .roster-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -2210,7 +2224,8 @@
       color: var(--text);
       white-space: nowrap;
     }
-    #combChal { white-space: normal; text-align: right; }
+    .combined-row > span:first-child { white-space: nowrap; flex: 0 0 auto; }
+    #combChal { white-space: normal; text-align: right; min-width: 0; }
     #combChal .season-add, #combinedTotal .season-add { display: inline-block; }
     .combined-row.active { color: var(--gem); }
     .combined-row.active b { color: var(--gem); }
@@ -4312,7 +4327,7 @@
               <div class="card roster-card">
                 <div class="card-title">
                   <span>본캐 · 부캐 현황</span>
-                  <span class="server-pill" id="rosterServer">일반 서버</span>
+                  <span class="server-pill" id="rosterServer">전체 서버</span>
                 </div>
                 <div class="roster-list" id="rosterList"></div>
                 <button type="button" class="add-btn" id="addCharBtn">+ 캐릭터 추가 (0/10)</button>
@@ -5844,9 +5859,10 @@
       return { on: false, d: "hard", p: 1, cleared: false, decided: "", pending: null };
     }
 
-    /* 시즌 보스 · 힐데 — diff: "none" | "normal" | "hard" | "extreme", done: 이번 주 처치 완료 */
+    /* 시즌 보스 · 힐데 — diff: "none" | "normal" | "hard" | "extreme", done: 이번 주 처치 완료,
+       man: 사용자가 난이도를 직접 고른 경우 true (API 동기화로 난이도를 덮어쓰지 않는다) */
     function newHilde() {
-      return { diff: "none", done: false };
+      return { diff: "none", done: false, man: false };
     }
 
     function hildeValidDiff(d) {
@@ -5967,10 +5983,54 @@
         const h = raw.hilde;
         ch.hilde = {
           diff: hildeValidDiff(h.diff || h.d || "none"),
-          done: h.done === true || h.cleared === true
+          done: h.done === true || h.cleared === true,
+          man: h.man === true
         };
       }
       return ch;
+    }
+
+    /* 시즌 보스 힐데 설정은 캐릭터 목록(큰 JSON)과 별도로 캐릭터마다 작은 키에도 저장한다.
+       목록 전체 저장이 실패해도(저장 공간 부족 등) 난이도 선택이 새로고침 후 유지되도록. */
+    function hildeStoreKey(server, ch) {
+      const id = (ch && ch.ocid) ? ("ocid:" + ch.ocid) : ("id:" + ((ch && ch.id) ? ch.id : ""));
+      return CRY_PREFIX + "hilde:" + server + ":" + id;
+    }
+    function readHildeStore(server, ch) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(hildeStoreKey(server, ch)));
+        if (raw && typeof raw === "object") {
+          return {
+            diff: hildeValidDiff(raw.diff || raw.d || "none"),
+            done: raw.done === true,
+            man: raw.man === true
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+    function writeHildeStores(server, chars) {
+      const keep = {};
+      (chars || []).forEach(function (ch) {
+        if (!ch) return;
+        try {
+          const k = hildeStoreKey(server, ch);
+          keep[k] = true;
+          const h = ch.hilde || newHilde();
+          localStorage.setItem(k, JSON.stringify({
+            diff: hildeValidDiff(h.diff),
+            done: h.done === true,
+            man: h.man === true
+          }));
+        } catch (e) {}
+      });
+      try {
+        const pre = CRY_PREFIX + "hilde:" + server + ":";
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf(pre) === 0 && !keep[k]) localStorage.removeItem(k);
+        }
+      } catch (e) {}
     }
 
     function loadChars(server) {
@@ -5983,6 +6043,11 @@
           if (capped) {
             try { localStorage.setItem(CRY_PREFIX + server, JSON.stringify(chars)); } catch (e) {}
           }
+          /* 캐릭터별 힐데 키가 있으면 그 값을 우선 적용 */
+          chars.forEach(function (ch) {
+            const h = readHildeStore(server, ch);
+            if (h) ch.hilde = h;
+          });
           return chars;
         }
       } catch (e) {}
@@ -5999,8 +6064,26 @@
     };
 
     function saveChars(server) {
-      localStorage.setItem(CRY_PREFIX + server, JSON.stringify(crystal.chars[server]));
-      markSaved();
+      const chars = crystal.chars[server] || [];
+      writeHildeStores(server, chars);
+      try {
+        localStorage.setItem(CRY_PREFIX + server, JSON.stringify(chars));
+        markSaved();
+        return true;
+      } catch (e) {
+        /* 저장 공간이 꽉 차면 이미지 캐시와 중복되는 얼굴 이미지(ch.img)를 빼고 다시 시도 */
+        try {
+          localStorage.setItem(CRY_PREFIX + server, JSON.stringify(chars, function (k, v) {
+            if (k === "img" && v && this && this.ocid && imgCache[this.ocid] === v) return undefined;
+            return v;
+          }));
+          markSaved();
+          return true;
+        } catch (e2) {
+          showToast("브라우저 저장 공간이 부족해 변경을 저장하지 못했어요", false, 5200);
+          return false;
+        }
+      }
     }
 
     function findChar(id) {
@@ -6640,6 +6723,7 @@
       });
       dSel.addEventListener("change", function () {
         h.diff = hildeValidDiff(dSel.value);
+        h.man = true;   /* 직접 고른 난이도 — API 동기화로 바뀌지 않게 표시 */
         if (h.diff === "none") h.done = false;
         saveChars(crystal.tab);
         renderCrystal();
@@ -6655,7 +6739,7 @@
       clearBtn.title = "이번 주 " + HILDE.name + " 처치 완료 표시";
       clearBtn.setAttribute("aria-pressed", "false");
       clearBtn.addEventListener("click", function () {
-        if (h.diff === "none") h.diff = "normal";
+        if (h.diff === "none") { h.diff = "normal"; h.man = true; }
         h.done = !(h.done === true);
         saveChars(crystal.tab);
         refreshCrystal();
@@ -6745,7 +6829,7 @@
 
       const serverLabel = document.getElementById("rosterServer");
       if (serverLabel) {
-        serverLabel.textContent = crystal.tab === "challengers" ? "챌린저스 서버" : "일반 서버";
+        serverLabel.textContent = "전체 서버";
       }
 
       const addBtn = document.getElementById("addCharBtn");
@@ -7057,17 +7141,42 @@
         }
       });
 
-      /* 본캐 · 부캐 현황 (오른쪽 패널) */
+      /* 본캐 · 부캐 현황 (오른쪽 패널) — 일반 서버 + 챌린저스 서버 등록 캐릭터 전부.
+         일반 서버를 위쪽에, 챌린저스 서버는 맨 아래 별도 구역으로 모은다. */
       const roster = document.getElementById("rosterList");
       if (roster) {
         roster.innerHTML = "";
         const activeId = crystal.active[crystal.tab];
-        chars.forEach(function (ch) {
-          const b = byChar[ch.id];
+        /* 서버별 캐릭터 소계(선택 개수·90개 한도 반영 금액·검마) */
+        function rosterSummary(server) {
+          const list = crystal.chars[server] || [];
+          const out = {};
+          list.forEach(function (ch) {
+            out[ch.id] = { selCnt: 0, bm: 0, bmOn: false, bmCounted: false, bmParty: 1, totalAll: 0 };
+          });
+          const st = (server === crystal.tab) ? stats : limitStats(server);
+          st.ranked.forEach(function (c) {
+            const b = out[c.chId];
+            if (!b) return;
+            if (c.kind === "bm") {
+              b.bm = c.value; b.bmOn = true; b.bmParty = c.party || 1; b.bmCounted = !!c.counted;
+              return;
+            }
+            b.selCnt += 1;
+            if (c.counted) b.totalAll += c.value;
+          });
+          list.forEach(function (ch) {
+            const b = out[ch.id];
+            if (b.bmOn && b.bmCounted) b.totalAll += b.bm;
+          });
+          return out;
+        }
+        function rosterRow(server, ch, b) {
           const row = document.createElement("button");
           row.type = "button";
-          row.className = "roster-row" + (ch.id === activeId ? " active" : "");
+          row.className = "roster-row" + (server === crystal.tab && ch.id === activeId ? " active" : "");
           row.dataset.id = ch.id;
+          row.dataset.server = server;
 
           const name = el("span", "roster-name", ch.name || "캐릭터");
           const who = el("span", "roster-who");
@@ -7083,13 +7192,32 @@
           row.appendChild(cnt);
           row.appendChild(money);
           row.appendChild(bm);
-          row.title = (ch.name || "캐릭터") + " · 주간 " + b.selCnt + "/" + CHAR_WEEKLY_LIMIT +
+          row.title = (server === "challengers" ? "챌린저스 서버 · " : "일반 서버 · ") + (ch.name || "캐릭터") +
+            " · 주간 " + b.selCnt + "/" + CHAR_WEEKLY_LIMIT +
             "개 · " + fmtNum(b.totalAll) + " 메소" + (b.bmOn ? " (검마 " + (b.bmParty || 1) + "인 " + fmtNum(b.bm) + " 포함)" : "");
-          row.addEventListener("click", function () { focusChar(ch.id); });
-          roster.appendChild(row);
-        });
-        if (!chars.length) {
+          /* 다른 서버 캐릭터를 누르면 그 서버 탭으로 전환하고 해당 카드로 이동 */
+          row.addEventListener("click", function () { cryFocusCalcChar(server, ch.id); });
+          return row;
+        }
+        const normalList = crystal.chars.normal || [];
+        const chalList = crystal.chars.challengers || [];
+        if (!normalList.length && !chalList.length) {
           roster.appendChild(el("div", "roster-empty", "캐릭터를 추가해 보세요."));
+        } else {
+          const byNormal = rosterSummary("normal");
+          const byChal = rosterSummary("challengers");
+          roster.appendChild(el("div", "roster-sec", "일반 서버"));
+          if (normalList.length) {
+            normalList.forEach(function (ch) { roster.appendChild(rosterRow("normal", ch, byNormal[ch.id])); });
+          } else {
+            roster.appendChild(el("div", "roster-empty small", "등록된 일반 서버 캐릭터가 없어요."));
+          }
+          roster.appendChild(el("div", "roster-sec chal", "챌린저스 서버"));
+          if (chalList.length) {
+            chalList.forEach(function (ch) { roster.appendChild(rosterRow("challengers", ch, byChal[ch.id])); });
+          } else {
+            roster.appendChild(el("div", "roster-empty small", "등록된 챌린저스 서버 캐릭터가 없어요."));
+          }
         }
       }
 
@@ -7444,8 +7572,11 @@
       if (res.hilde > 0) {
         const h = ch.hilde || (ch.hilde = newHilde());
         h.done = res.hildeDone === true;
-        if (res.hildeDiff) h.diff = res.hildeDiff;
-        if (h.done && h.diff === "none") h.diff = "normal";
+        /* 사용자가 직접 고른 난이도(man)는 유지 — 자동으로 채워진 값만 API 난이도로 갱신 */
+        if (h.man !== true) {
+          if (res.hildeDiff) h.diff = res.hildeDiff;
+          if (h.done && h.diff === "none") h.diff = "normal";
+        }
       }
       return res;
     }
@@ -9188,7 +9319,7 @@
           const hd = normDiff(item.difficulty);
           if (hd === "normal" || hd === "hard" || hd === "extreme") {
             const h = ch.hilde || (ch.hilde = newHilde());
-            if (h.diff === "none" || (!h.done && hildeRank(hd) > hildeRank(h.diff))) h.diff = hd;
+            if (h.man !== true && (h.diff === "none" || (!h.done && hildeRank(hd) > hildeRank(h.diff)))) h.diff = hd;
           }
           res.hilde = 1;
           return;
