@@ -4038,7 +4038,21 @@
     .lb-meso-line b { color: var(--text); font-family: "JetBrains Mono", monospace; }
     .lb-meso-line .full { color: var(--green); font-weight: 800; }
 
-    /* ③ 운영자의 보상 체크리스트 */
+    /* ③ 보상 · 이벤트 체크 (썬데이 메이플 배너 + 체크리스트) */
+    .lb-sun { display: flex; align-items: flex-start; gap: 4px 8px; padding: 6px 8px 6px 10px; margin-bottom: 6px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); min-width: 0; }
+    .lb-sun-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .lb-sun-top { display: flex; align-items: baseline; gap: 5px 6px; flex-wrap: wrap; min-width: 0; }
+    .lb-sun-date { flex: 0 0 auto; font-family: "JetBrains Mono", monospace; font-size: 0.7rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .lb-sun-title { font-size: 0.8rem; font-weight: 800; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; }
+    .lb-sun-sum { font-size: 0.69rem; color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
+    .lb-sun-side { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
+    .lb-sun-link { display: inline-flex; align-items: center; font-size: 0.66rem; font-weight: 800; color: var(--accent); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 2px 6px; white-space: nowrap; text-decoration: none; line-height: 1.3; }
+    .lb-sun-link:hover { border-color: var(--accent); }
+    .lb-sun-edit { flex: 0 0 auto; width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 0.78rem; cursor: pointer; font-family: inherit; line-height: 1; padding: 0; }
+    .lb-sun-edit:hover { background: var(--surface); color: var(--accent); }
+    .lb-sun-editrow { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; }
+    .lb-sun-editrow input { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 0.74rem; padding: 4px 7px; }
+    .lb-sun-editrow .lb-mini-btn { padding: 4px 8px; font-size: 0.7rem; }
     .lb-rw-list { display: flex; flex-direction: column; gap: 4px; }
     .lb-rw-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); min-width: 0; }
     .lb-rw-row.done { background: var(--surface-2); }
@@ -4048,6 +4062,8 @@
     .lb-rw-row.done .lb-rw-label { color: var(--muted); text-decoration: line-through; }
     .lb-rw-del { flex: 0 0 auto; width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 0.85rem; cursor: pointer; font-family: inherit; line-height: 1; }
     .lb-rw-del:hover { background: var(--surface-2); color: var(--danger); }
+    .lb-rw-link { flex: 0 0 auto; display: inline-flex; align-items: center; font-size: 0.62rem; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 3px 6px; white-space: nowrap; text-decoration: none; line-height: 1.2; }
+    .lb-rw-link:hover { text-decoration: underline; }
     .lb-rw-add { display: flex; gap: 6px; margin-top: 6px; }
     .lb-rw-add input { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 0.8rem; padding: 6px 9px; }
     .lb-rw-add .lb-mini-btn { padding: 6px 11px; }
@@ -4200,16 +4216,17 @@
                 <div class="lb-card-title"><span>⏰ D-day · 리셋 타이머</span><span class="lb-sub" id="lbTodayLabel"></span></div>
                 <div id="lbDdayBody"></div>
               </div>
-              <!-- ③ 운영자의 보상 등 수령 체크리스트 (D-day · 리셋 타이머 바로 아래) -->
+              <!-- ③ 보상 · 이벤트 체크 (이번 주 썬데이 메이플 배너 + 체크리스트 · D-day · 리셋 타이머 바로 아래) -->
               <div class="card lb-card" id="lbRewardCard">
-                <div class="lb-card-title"><span>🎁 운영자의 보상 체크리스트</span><span class="badge" id="lbRewardCount">0/0 완료</span></div>
+                <div class="lb-card-title"><span>🎁 보상 · 이벤트 체크</span><span class="badge" id="lbRewardCount">0/0 완료</span></div>
+                <div class="lb-sun" id="lbSundayBanner"></div>
                 <div class="lb-rw-list" id="lbRewardList"></div>
                 <div class="lb-rw-add">
                   <input id="lbRewardInput" type="text" placeholder="새 항목 추가 (예: 챌린저스 길드 보상)" aria-label="보상 항목 추가" maxlength="60" autocomplete="off" />
                   <button type="button" class="lb-mini-btn primary" id="lbRewardAddBtn">+ 추가</button>
                 </div>
                 <div class="lb-rw-foot">
-                  <span class="lb-rw-note">매주 목요일 00:00 주간 보스·보상 리셋 기준 · 체크 상태는 이 브라우저에 저장돼요</span>
+                  <span class="lb-rw-note">체크 상태는 이 브라우저에 저장돼요 · 매주 목요일 00:00 리셋</span>
                   <button type="button" class="pill" id="lbRewardResetBtn">체크 일괄 초기화</button>
                 </div>
               </div>
@@ -10063,11 +10080,21 @@
        - ① 대표 캐릭터  ② D-day·리셋 타이머  ③ 운영자의 보상 체크리스트
        - ④ 이번 주 결정·수익·보스 요약  ⑤ 오늘·주간 숙제 한눈에
        ============================================================ */
-    const LOBBY_REWARDS_KEY = STORAGE_PREFIX + "lobby_rewards";
+    /* 이번 주 썬데이 메이플 요약 — 매주 금요일 공식 공지 확인 후 이 상수만 교체하면 로비 배너에 바로 반영돼요 */
+    const DEFAULT_SUNDAY_MAPLE = {
+      date: "2027.01.03 (일)",
+      title: "스페셜 썬데이 메이플 — 미라클 타임",
+      summary: "잠재·에디·큐브·소울 승급 확률 2배 (골드·실버·브론즈 에디 천장 미적용)",
+      link: "https://maplestory.nexon.com/News/Event/1454"
+    };
+    /* 기본 항목이 바뀌어 저장 키 버전을 올림(v2) — 이전 5항목(PC방 등)은 무시하고 새 기본 3항목이 보여요 */
+    const LOBBY_REWARDS_KEY = STORAGE_PREFIX + "lobby_rewards_v2";
+    const LOBBY_SUNDAY_KEY = STORAGE_PREFIX + "lobby_sunday_v1";
     const LOBBY_SCHED_CACHE_KEY = STORAGE_PREFIX + "sched:lobby_cache_v1";
     const LB_ML_PREFIX = "mapleMesoLog.v1:";
     const LB_DOW = ["일", "월", "화", "수", "목", "금", "토"];
     let lobbyRewards = null;
+    let lobbySundayEditing = false;
     let lobbyCpBusy = false;
     let lobbyCpTriedOcid = "";
     let lobbyCpTriedAt = 0;
@@ -10153,15 +10180,64 @@
       return { lv: lv, base: base, n: n, limit: lbDailyLimit(lv) };
     }
 
-    /* ---- ③ 운영자의 보상 체크리스트 (새 저장 키) ---- */
+    /* ---- ③ 보상 · 이벤트 체크 (v2 저장 키: PC방 항목 제외, 보스 파티 체크 없음) ---- */
     function lobbyDefaultRewards() {
       return [
-        { id: "rw_op", text: "운영자의 보상(점검·사과 보상) 받기", done: false },
-        { id: "rw_pc_week", text: "프리미엄 PC방 주간 보상(90분 접속)", done: false },
-        { id: "rw_pc_total", text: "프리미엄 PC방 누적 보상(15시간)", done: false },
-        { id: "rw_event", text: "이벤트 주간 출석·코인샵 보상", done: false },
-        { id: "rw_sunday", text: "일요일 썬데이 메이플 혜택", done: false }
+        { id: "rw_op", text: "점검 사과보상 받기", done: false, link: "https://maplestory.nexon.com/News/Notice" },
+        { id: "rw_winter", text: "윈터 파워업 보약 · 이벤트 주간 보상", done: false },
+        { id: "rw_monthly", text: "월간 한도 체크 (검마 · 월간 코인샵)", done: false }
       ];
+    }
+    /* ---- 이번 주 썬데이 메이플 배너 (DEFAULT_SUNDAY_MAPLE + ✏️ 한 줄 직접 수정) ---- */
+    function lobbySundayCustom() {
+      try {
+        const v = localStorage.getItem(LOBBY_SUNDAY_KEY);
+        return v && v.trim() ? v.trim() : "";
+      } catch (e) { return ""; }
+    }
+    function lobbySaveSunday() {
+      const inp = document.getElementById("lbSundayInput");
+      if (!inp) return;
+      const v = String(inp.value || "").trim();
+      try {
+        if (v) localStorage.setItem(LOBBY_SUNDAY_KEY, v);
+        else localStorage.removeItem(LOBBY_SUNDAY_KEY);
+      } catch (e) {}
+      lobbySundayEditing = false;
+      lbRenderSunday();
+      showToast(v ? "썬데이 메이플 한 줄 메모를 저장했어요" : "썬데이 메이플 기본값으로 되돌렸어요", false);
+    }
+    function lbRenderSunday() {
+      const box = document.getElementById("lbSundayBanner");
+      if (!box) return;
+      const d = DEFAULT_SUNDAY_MAPLE;
+      const custom = lobbySundayCustom();
+      if (lobbySundayEditing) {
+        const seed = custom || (d.title + " — " + d.summary);
+        box.innerHTML =
+          '<div class="lb-sun-main">' +
+            '<div class="lb-sun-top"><span class="lb-sun-date">🗓 ' + lbEsc(d.date) + '</span><span class="lb-sun-sum">한 줄 직접 수정 (비우고 저장하면 기본값 복원)</span></div>' +
+            '<div class="lb-sun-editrow">' +
+              '<input id="lbSundayInput" type="text" maxlength="140" autocomplete="off" aria-label="썬데이 메이플 한 줄 수정" value="' + lbEsc(seed) + '" />' +
+              '<button type="button" class="lb-mini-btn primary" id="lbSundaySaveBtn">저장</button>' +
+              '<button type="button" class="lb-mini-btn" id="lbSundayCancelBtn">취소</button>' +
+            '</div>' +
+          '</div>';
+        const inp = document.getElementById("lbSundayInput");
+        if (inp) { inp.focus(); inp.select(); }
+        return;
+      }
+      const link = /^https?:\/\//i.test(d.link || "") ? d.link : "";
+      box.innerHTML =
+        '<div class="lb-sun-main">' +
+          '<div class="lb-sun-top"><span class="lb-sun-date">🗓 ' + lbEsc(d.date) + '</span>' +
+            '<span class="lb-sun-title">' + lbEsc(custom || d.title) + '</span></div>' +
+          (custom ? '' : '<div class="lb-sun-sum">' + lbEsc(d.summary) + '</div>') +
+        '</div>' +
+        '<div class="lb-sun-side">' +
+          (link ? '<a class="lb-sun-link" href="' + lbEsc(link) + '" target="_blank" rel="noopener noreferrer">공지 ↗</a>' : '') +
+          '<button type="button" class="lb-sun-edit" id="lbSundayEditBtn" aria-label="썬데이 메이플 한 줄 직접 수정" title="직접 수정">✏️</button>' +
+        '</div>';
     }
     function lobbyLoadRewards() {
       if (lobbyRewards) return lobbyRewards;
@@ -10175,7 +10251,7 @@
         lobbyRewards = arr.filter(function (x) {
           return x && typeof x === "object" && typeof x.text === "string";
         }).map(function (x) {
-          return { id: String(x.id || uid()), text: String(x.text), done: x.done === true };
+          return { id: String(x.id || uid()), text: String(x.text), done: x.done === true, link: typeof x.link === "string" ? x.link : "" };
         });
       } else {
         lobbyRewards = lobbyDefaultRewards();
@@ -10240,9 +10316,11 @@
         return;
       }
       box.innerHTML = list.map(function (it) {
+        const link = (typeof it.link === "string" && /^https?:\/\//i.test(it.link)) ? it.link : "";
         return '<div class="lb-rw-row' + (it.done ? ' done' : '') + '">' +
           '<button type="button" class="lb-rw-check' + (it.done ? ' on' : '') + '" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" data-rw-toggle="' + lbEsc(it.id) + '" aria-label="' + lbEsc(it.text) + ' 완료 표시">✓</button>' +
           '<button type="button" class="lb-rw-label" data-rw-toggle="' + lbEsc(it.id) + '">' + lbEsc(it.text) + '</button>' +
+          (link ? '<a class="lb-rw-link" href="' + lbEsc(link) + '" target="_blank" rel="noopener noreferrer" aria-label="' + lbEsc(it.text) + ' 넥슨 공지 열기">공지</a>' : '') +
           '<button type="button" class="lb-rw-del" data-rw-del="' + lbEsc(it.id) + '" aria-label="' + lbEsc(it.text) + ' 삭제" title="삭제">×</button>' +
           '</div>';
       }).join("");
@@ -10554,6 +10632,8 @@
 
     function renderLobby() {
       if (!document.getElementById("view-lobby")) return;
+      lobbySundayEditing = false;
+      lbRenderSunday();
       lbRenderMain();
       lbRenderDday();
       lbRenderRewards();
@@ -10578,15 +10658,25 @@
         if (!t || !t.closest) return;
         const go = t.closest("[data-go]");
         if (go) { const v = go.getAttribute("data-go"); if (v) { setView(v); return; } }
+        const sunEdit = t.closest("#lbSundayEditBtn");
+        if (sunEdit) { lobbySundayEditing = true; lbRenderSunday(); return; }
+        const sunSave = t.closest("#lbSundaySaveBtn");
+        if (sunSave) { lobbySaveSunday(); return; }
+        const sunCancel = t.closest("#lbSundayCancelBtn");
+        if (sunCancel) { lobbySundayEditing = false; lbRenderSunday(); return; }
         const tg = t.closest("[data-rw-toggle]");
         if (tg) { lobbyToggleReward(tg.getAttribute("data-rw-toggle")); return; }
         const del = t.closest("[data-rw-del]");
         if (del) { lobbyDeleteReward(del.getAttribute("data-rw-del")); return; }
       });
       root.addEventListener("keydown", function (e) {
-        if (e.key !== "Enter" && e.key !== " ") return;
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
         const elx = e.target;
         if (!elx || !elx.getAttribute) return;
+        if (elx.id === "lbSundayInput") {
+          if (e.key === "Enter") { e.preventDefault(); lobbySaveSunday(); return; }
+          if (e.key === "Escape") { e.preventDefault(); lobbySundayEditing = false; lbRenderSunday(); return; }
+        }
         if (elx.getAttribute("role") === "link") {
           e.preventDefault();
           setView(elx.getAttribute("data-go") || "crystal");
