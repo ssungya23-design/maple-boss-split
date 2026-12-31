@@ -3972,12 +3972,13 @@
     .brand .brand-sub { display: block; }
 
     /* ================= 🏠 로비 대시보드 ================= */
-    .lb-wrap { max-width: 1180px; }
-    .lb-head { margin-bottom: 14px; }
-    .lb-head h1 { margin: 0; font-family: "Do Hyeon", Pretendard, sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .lb-head p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
-    .lb-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
-    .lb-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    /* 한 화면 압축(2026-12-31): 헤더·카드 여백·줄간격을 조여 1920×1080(뷰포트 ~945px) · 1440×900 에서도 스크롤 없이 ①~⑤가 보이게 */
+    .lb-wrap { max-width: 1180px; padding-top: 10px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .lb-head { margin-bottom: 8px; }
+    .lb-head h1 { margin: 0; font-family: "Do Hyeon", Pretendard, sans-serif; font-size: 1.24rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lb-head p { margin: 1px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .lb-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+    .lb-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     @media (min-width: 820px) {
       .lb-grid { grid-template-columns: 1fr 1fr; }
       .lb-col-full { grid-column: 1 / -1; }
@@ -3991,122 +3992,132 @@
     #lbRewardCard { order: 3; }
     #lbSumCard { order: 4; }
     #lbHomeCard { order: 5; }
-    .lb-card { min-width: 0; }
-    .lb-card-title { font-size: 0.95rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
-    .lb-sub { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
-    .lb-empty { font-size: 0.82rem; color: var(--muted); line-height: 1.55; background: var(--surface-2); border-radius: 10px; padding: 12px; }
+    .lb-card { min-width: 0; padding: 11px 13px; }
+    .lb-card-title { font-size: 0.9rem; font-weight: 800; margin: 0 0 7px; display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; line-height: 1.3; }
+    .lb-sub { font-size: 0.69rem; font-weight: 600; color: var(--muted); }
+    .lb-empty { font-size: 0.78rem; color: var(--muted); line-height: 1.45; background: var(--surface-2); border-radius: 9px; padding: 8px 10px; }
     .lb-empty b { color: var(--text); }
-    .lb-empty span { display: block; margin-top: 3px; font-size: 0.76rem; }
+    .lb-empty span { display: block; margin-top: 2px; font-size: 0.73rem; }
 
     /* ① 대표 캐릭터 */
-    .lb-char { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .lb-avatar { flex: 0 0 auto; width: 68px; height: 68px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 1.7rem; }
+    .lb-char { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lb-avatar { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; }
     .lb-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(2.6); transform-origin: 50% 46%; }
     .lb-char-info { min-width: 0; flex: 1 1 auto; }
-    .lb-char-name { font-size: 1.06rem; font-weight: 800; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
-    .lb-char-name .lb-world { font-size: 0.7rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 7px; }
-    .lb-char-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
-    .lb-char-stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .lb-stat { font-size: 0.74rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 4px 8px; }
+    .lb-char-name { font-size: 1rem; font-weight: 800; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
+    .lb-char-name .lb-world { font-size: 0.68rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 6px; }
+    .lb-char-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .lb-char-stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .lb-stat { font-size: 0.72rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 7px; padding: 3px 7px; }
     .lb-stat b { color: var(--text); font-family: "JetBrains Mono", monospace; font-weight: 700; margin-left: 4px; }
-    .lb-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-    .lb-mini-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.76rem; font-weight: 700; padding: 7px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+    .lb-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .lb-mini-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.74rem; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
     .lb-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
     .lb-mini-btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); }
     .lb-mini-btn.primary:hover { color: var(--accent-text); filter: brightness(1.06); }
 
     /* ② D-day · 리셋 타이머 */
-    .lb-dday-list { display: flex; flex-direction: column; gap: 8px; }
-    .lb-dd-row { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
-    .lb-dd-badge { flex: 0 0 auto; min-width: 52px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 0.82rem; font-weight: 800; padding: 5px 8px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
+    .lb-dday-list { display: flex; flex-direction: column; gap: 5px; }
+    .lb-dd-row { display: flex; align-items: center; gap: 9px; background: var(--surface-2); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+    .lb-dd-badge { flex: 0 0 auto; min-width: 46px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 0.77rem; font-weight: 800; padding: 4px 7px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
     .lb-dd-badge.bm { background: var(--bm-soft); color: var(--bm); }
     .lb-dd-badge.soon { background: var(--danger); color: #ffffff; }
-    .lb-dd-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-    .lb-dd-tx b { font-size: 0.86rem; font-weight: 800; }
-    .lb-dd-tx span { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
-    .lb-dd-sub { font-size: 0.74rem; font-weight: 800; color: var(--muted); margin: 12px 0 6px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .lb-ev-list { display: flex; flex-direction: column; gap: 5px; }
-    .lb-ev-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); min-width: 0; }
+    .lb-dd-tx { min-width: 0; display: flex; flex-direction: column; gap: 0; }
+    .lb-dd-tx b { font-size: 0.82rem; font-weight: 800; line-height: 1.3; }
+    .lb-dd-tx span { font-size: 0.69rem; color: var(--muted); line-height: 1.3; }
+    .lb-dd-sub { font-size: 0.7rem; font-weight: 800; color: var(--muted); margin: 7px 0 4px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .lb-ev-list { display: flex; flex-direction: column; gap: 3px; }
+    .lb-ev-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); min-width: 0; }
     .lb-ev-row.today { border-color: var(--accent); background: var(--accent-soft); }
-    .lb-ev-date { flex: 0 0 auto; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .lb-ev-date { flex: 0 0 auto; font-size: 0.68rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .lb-ev-row.today .lb-ev-date { color: var(--accent); }
     .lb-ev-dd { display: inline-block; margin-left: 4px; font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--accent); }
-    .lb-ev-title { flex: 1 1 auto; min-width: 0; font-size: 0.79rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lb-ev-time { flex: 0 0 auto; font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
-    .lb-meso-line { margin-top: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lb-ev-title { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-ev-time { flex: 0 0 auto; font-size: 0.65rem; color: var(--muted); white-space: nowrap; }
+    .lb-meso-line { margin-top: 4px; font-size: 0.72rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .lb-meso-line b { color: var(--text); font-family: "JetBrains Mono", monospace; }
     .lb-meso-line .full { color: var(--green); font-weight: 800; }
 
     /* ③ 운영자의 보상 체크리스트 */
-    .lb-rw-list { display: flex; flex-direction: column; gap: 6px; }
-    .lb-rw-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; }
+    .lb-rw-list { display: flex; flex-direction: column; gap: 4px; }
+    .lb-rw-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); min-width: 0; }
     .lb-rw-row.done { background: var(--surface-2); }
-    .lb-rw-check { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); color: transparent; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; line-height: 1; }
+    .lb-rw-check { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--border); background: var(--surface); color: transparent; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; line-height: 1; }
     .lb-rw-check.on { background: var(--green); border-color: var(--green); color: #ffffff; }
-    .lb-rw-label { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.35; padding: 6px 2px; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
+    .lb-rw-label { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.25; padding: 3px 2px; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
     .lb-rw-row.done .lb-rw-label { color: var(--muted); text-decoration: line-through; }
-    .lb-rw-del { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.95rem; cursor: pointer; font-family: inherit; line-height: 1; }
+    .lb-rw-del { flex: 0 0 auto; width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 0.85rem; cursor: pointer; font-family: inherit; line-height: 1; }
     .lb-rw-del:hover { background: var(--surface-2); color: var(--danger); }
-    .lb-rw-add { display: flex; gap: 6px; margin-top: 10px; }
-    .lb-rw-add input { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 0.84rem; padding: 9px 10px; }
-    .lb-rw-add .lb-mini-btn { padding: 9px 12px; }
-    .lb-rw-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .lb-rw-note { font-size: 0.7rem; color: var(--muted); line-height: 1.45; }
+    .lb-rw-add { display: flex; gap: 6px; margin-top: 6px; }
+    .lb-rw-add input { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 0.8rem; padding: 6px 9px; }
+    .lb-rw-add .lb-mini-btn { padding: 6px 11px; }
+    .lb-rw-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; margin-top: 6px; }
+    .lb-rw-note { font-size: 0.66rem; color: var(--muted); line-height: 1.4; }
+    .lb-rw-foot .pill { padding: 4px 10px; font-size: 0.7rem; }
 
     /* ④ 이번 주 결정 · 수익 · 보스 요약 */
     .lb-clickable { cursor: pointer; transition: border-color 0.12s ease; }
     .lb-clickable:hover { border-color: var(--accent); }
     .lb-clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .lb-sum-total { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .lb-sum-total .k { font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
-    .lb-sum-total .v { font-family: "JetBrains Mono", monospace; font-size: 1.28rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+    .lb-sum-total { background: var(--surface-2); border-radius: 10px; padding: 8px 11px; margin-bottom: 7px; }
+    .lb-sum-total .k { font-size: 0.7rem; color: var(--muted); margin-bottom: 1px; }
+    .lb-sum-total .v { font-family: "JetBrains Mono", monospace; font-size: 1.14rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
     .lb-sum-total .season-add, .lb-srv-box .season-add { font-family: Pretendard, sans-serif; margin-left: 4px; white-space: nowrap; }
     .lb-sum-total .season-add { font-size: 0.76rem; }
     .lb-srv-box .season-add { font-size: 0.68rem; }
-    .lb-sum-total .s { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
-    .lb-sum-servers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .lb-sum-total .s { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+    .lb-sum-servers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 7px; }
     @media (max-width: 420px) { .lb-sum-servers { grid-template-columns: 1fr; } }
-    .lb-srv-box { background: var(--surface-2); border-radius: 10px; padding: 9px 10px; min-width: 0; }
-    .lb-srv-box .k { font-size: 0.72rem; color: var(--muted); }
-    .lb-srv-box .v { font-family: "JetBrains Mono", monospace; font-size: 0.98rem; font-weight: 800; margin-top: 2px; }
-    .lb-srv-box .s { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-    .lb-sum-lines { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    .lb-srv-box { background: var(--surface-2); border-radius: 9px; padding: 6px 9px; min-width: 0; }
+    .lb-srv-box .k { font-size: 0.68rem; color: var(--muted); }
+    .lb-srv-box .v { font-family: "JetBrains Mono", monospace; font-size: 0.88rem; font-weight: 800; margin-top: 1px; }
+    .lb-srv-box .s { font-size: 0.68rem; color: var(--muted); margin-top: 1px; line-height: 1.35; }
+    .lb-sum-lines { display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; color: var(--muted); margin-bottom: 7px; }
     .lb-sum-lines b { color: var(--text); }
-    .lb-charlist { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
-    .lb-charrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.75rem; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); min-width: 0; }
+    .lb-charlist { display: flex; flex-direction: column; gap: 3px; margin-top: 0; }
+    .lb-charrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.72rem; padding: 3px 7px; border-radius: 7px; background: var(--surface-2); min-width: 0; }
     .lb-charrow .nm { font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
-    .lb-charrow .sv { font-size: 0.62rem; font-weight: 800; border-radius: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent); }
+    .lb-charrow .sv { font-size: 0.6rem; font-weight: 800; border-radius: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent); }
     .lb-charrow .sv.chal { background: var(--blue-soft); color: var(--blue); }
-    .lb-charrow .mt { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
-    .lb-link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; background: var(--accent-soft); color: var(--accent); font-size: 0.8rem; font-weight: 800; padding: 8px 12px; border-radius: 9px; }
+    .lb-charrow .mt { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
+    .lb-link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 800; padding: 6px 10px; border-radius: 8px; }
 
     /* ⑤ 오늘 · 주간 숙제 한눈에 */
-    .lb-home-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
-    .lb-hw-sec { margin-bottom: 10px; }
-    .lb-hw-h { font-size: 0.74rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; display: block; }
-    .lb-epic-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
-    .lb-epic { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border-radius: 9px; background: var(--surface-2); font-size: 0.76rem; font-weight: 700; min-width: 0; }
+    .lb-home-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.69rem; color: var(--muted); margin-bottom: 6px; }
+    .lb-hw-sec { margin-bottom: 6px; }
+    .lb-hw-h { font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; display: block; }
+    .lb-epic-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; }
+    .lb-epic { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); font-size: 0.72rem; font-weight: 700; min-width: 0; }
     .lb-epic .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lb-badge { flex: 0 0 auto; font-size: 0.64rem; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
     .lb-badge.done { background: var(--green-soft); color: var(--green); }
     .lb-badge.todo { background: var(--warn-soft); color: var(--warn); }
     .lb-badge.off { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
-    .lb-world-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
-    .lb-world { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface); min-width: 0; }
-    .lb-world-h { font-size: 0.8rem; font-weight: 800; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
-    .lb-world-h span { font-size: 0.66rem; font-weight: 600; color: var(--muted); }
-    .lb-hw-items { display: flex; flex-direction: column; gap: 4px; }
-    .lb-hw-item { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.74rem; padding: 5px 7px; border-radius: 8px; background: var(--surface-2); min-width: 0; }
+    .lb-world-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; }
+    .lb-world { border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; background: var(--surface); min-width: 0; }
+    .lb-world-h { font-size: 0.76rem; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+    .lb-world-h span { font-size: 0.64rem; font-weight: 600; color: var(--muted); }
+    .lb-hw-items { display: flex; flex-direction: column; gap: 3px; }
+    .lb-hw-item { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.7rem; padding: 3px 6px; border-radius: 7px; background: var(--surface-2); min-width: 0; }
     .lb-hw-item .nm { flex: 1 1 90px; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
     .lb-hw-item.done .nm { color: var(--muted); }
-    .lb-hw-item .num { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
-    .lb-chars-hw { display: flex; flex-wrap: wrap; gap: 6px; }
-    .lb-chw { display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); }
+    .lb-hw-item .num { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+    .lb-chars-hw { display: flex; flex-wrap: wrap; gap: 4px; }
+    .lb-chw { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; padding: 3px 7px; border-radius: 7px; background: var(--surface-2); }
     .lb-chw b { font-weight: 800; }
-    .lb-chw .mt { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--muted); }
-    .lb-home-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .lb-go-sched { font-size: 0.88rem; padding: 11px 16px; }
-    .lb-offline { font-size: 0.74rem; font-weight: 700; color: var(--warn); }
+    .lb-chw .mt { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--muted); }
+    .lb-home-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .lb-go-sched { font-size: 0.78rem; padding: 7px 12px; }
+    .lb-offline { font-size: 0.7rem; font-weight: 700; color: var(--warn); }
+
+    /* ⑤는 데스크톱에서 본문 옆에 버튼을 둬 높이를 줄인다 (모바일은 기존처럼 본문 아래) */
+    @media (min-width: 820px) {
+      #lbHomeCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+      #lbHomeCard > .lb-card-title { grid-column: 1 / -1; }
+      #lbHomeCard > #lbHomeBody { grid-column: 1; min-width: 0; }
+      #lbHomeCard > .lb-home-foot { grid-column: 2; margin-top: 0; align-self: center; }
+      #lbHomeBody .lb-empty span { display: inline; margin-top: 0; }
+    }
 
   </style>
 </head>
@@ -4176,7 +4187,20 @@
                 <div class="lb-card-title"><span>⭐ 대표 캐릭터</span><span class="lb-sub" id="lbMainSub"></span></div>
                 <div id="lbMainBody"></div>
               </div>
-              <!-- ③ 운영자의 보상 등 수령 체크리스트 -->
+              <!-- ④ 이번 주 결정 · 수익 · 보스 요약 -->
+              <div class="card lb-card lb-clickable" id="lbSumCard" data-go="crystal" role="link" tabindex="0" aria-label="주간(계정) 결정 계산기로 이동">
+                <div class="lb-card-title"><span>💎 이번 주 결정 · 수익 · 보스 요약</span><span class="lb-sub" id="lbSumSub"></span></div>
+                <div id="lbSumBody"></div>
+                <span class="lb-link-btn">주간 결정 보기 →</span>
+              </div>
+            </div>
+            <div class="lb-col">
+              <!-- ② D-day · 리셋 타이머 -->
+              <div class="card lb-card" id="lbDdayCard">
+                <div class="lb-card-title"><span>⏰ D-day · 리셋 타이머</span><span class="lb-sub" id="lbTodayLabel"></span></div>
+                <div id="lbDdayBody"></div>
+              </div>
+              <!-- ③ 운영자의 보상 등 수령 체크리스트 (D-day · 리셋 타이머 바로 아래) -->
               <div class="card lb-card" id="lbRewardCard">
                 <div class="lb-card-title"><span>🎁 운영자의 보상 체크리스트</span><span class="badge" id="lbRewardCount">0/0 완료</span></div>
                 <div class="lb-rw-list" id="lbRewardList"></div>
@@ -4188,19 +4212,6 @@
                   <span class="lb-rw-note">매주 목요일 00:00 주간 보스·보상 리셋 기준 · 체크 상태는 이 브라우저에 저장돼요</span>
                   <button type="button" class="pill" id="lbRewardResetBtn">체크 일괄 초기화</button>
                 </div>
-              </div>
-            </div>
-            <div class="lb-col">
-              <!-- ② D-day · 리셋 타이머 -->
-              <div class="card lb-card" id="lbDdayCard">
-                <div class="lb-card-title"><span>⏰ D-day · 리셋 타이머</span><span class="lb-sub" id="lbTodayLabel"></span></div>
-                <div id="lbDdayBody"></div>
-              </div>
-              <!-- ④ 이번 주 결정 · 수익 · 보스 요약 -->
-              <div class="card lb-card lb-clickable" id="lbSumCard" data-go="crystal" role="link" tabindex="0" aria-label="주간(계정) 결정 계산기로 이동">
-                <div class="lb-card-title"><span>💎 이번 주 결정 · 수익 · 보스 요약</span><span class="lb-sub" id="lbSumSub"></span></div>
-                <div id="lbSumBody"></div>
-                <span class="lb-link-btn">주간 결정 보기 →</span>
               </div>
             </div>
             <div class="lb-col lb-col-full">
