@@ -3951,18 +3951,165 @@
     .sc-park-hidden-note { margin-top: 8px; font-size: 0.7rem; font-weight: 600; color: var(--muted); line-height: 1.45; }
     .sc-park-hidden-note b { color: var(--text); font-weight: 800; }
 
+    /* ===== 🏠 로비: 사이드바 브랜드(로비 이동 버튼) ===== */
+    .brand {
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      font-family: inherit;
+      color: inherit;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      transition: background 0.12s ease;
+    }
+    .brand:hover .brand-name { color: var(--accent); }
+    .brand.active .brand-name { color: var(--accent); }
+    .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .brand .brand-txt { display: block; min-width: 0; }
+    .brand .brand-name { display: block; }
+    .brand .brand-sub { display: block; }
+
+    /* ================= 🏠 로비 대시보드 ================= */
+    .lb-wrap { max-width: 1180px; }
+    .lb-head { margin-bottom: 14px; }
+    .lb-head h1 { margin: 0; font-family: "Do Hyeon", Pretendard, sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lb-head p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
+    .lb-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 820px) {
+      .lb-grid { grid-template-columns: 1fr 1fr; }
+      .lb-span2 { grid-column: 1 / -1; }
+    }
+    .lb-card { min-width: 0; }
+    .lb-card-title { font-size: 0.95rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
+    .lb-sub { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+    .lb-empty { font-size: 0.82rem; color: var(--muted); line-height: 1.55; background: var(--surface-2); border-radius: 10px; padding: 12px; }
+    .lb-empty b { color: var(--text); }
+    .lb-empty span { display: block; margin-top: 3px; font-size: 0.76rem; }
+
+    /* ① 대표 캐릭터 */
+    .lb-char { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .lb-avatar { flex: 0 0 auto; width: 68px; height: 68px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 1.7rem; }
+    .lb-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(2.6); transform-origin: 50% 46%; }
+    .lb-char-info { min-width: 0; flex: 1 1 auto; }
+    .lb-char-name { font-size: 1.06rem; font-weight: 800; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
+    .lb-char-name .lb-world { font-size: 0.7rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 7px; }
+    .lb-char-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .lb-char-stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .lb-stat { font-size: 0.74rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 4px 8px; }
+    .lb-stat b { color: var(--text); font-family: "JetBrains Mono", monospace; font-weight: 700; margin-left: 4px; }
+    .lb-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .lb-mini-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.76rem; font-weight: 700; padding: 7px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+    .lb-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-mini-btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); }
+    .lb-mini-btn.primary:hover { color: var(--accent-text); filter: brightness(1.06); }
+
+    /* ② D-day · 리셋 타이머 */
+    .lb-dday-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-dd-row { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+    .lb-dd-badge { flex: 0 0 auto; min-width: 52px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 0.82rem; font-weight: 800; padding: 5px 8px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
+    .lb-dd-badge.bm { background: var(--bm-soft); color: var(--bm); }
+    .lb-dd-badge.soon { background: var(--danger); color: #ffffff; }
+    .lb-dd-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .lb-dd-tx b { font-size: 0.86rem; font-weight: 800; }
+    .lb-dd-tx span { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+    .lb-dd-sub { font-size: 0.74rem; font-weight: 800; color: var(--muted); margin: 12px 0 6px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .lb-ev-list { display: flex; flex-direction: column; gap: 5px; }
+    .lb-ev-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); min-width: 0; }
+    .lb-ev-row.today { border-color: var(--accent); background: var(--accent-soft); }
+    .lb-ev-date { flex: 0 0 auto; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .lb-ev-row.today .lb-ev-date { color: var(--accent); }
+    .lb-ev-dd { display: inline-block; margin-left: 4px; font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--accent); }
+    .lb-ev-title { flex: 1 1 auto; min-width: 0; font-size: 0.79rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-ev-time { flex: 0 0 auto; font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+    .lb-meso-line { margin-top: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lb-meso-line b { color: var(--text); font-family: "JetBrains Mono", monospace; }
+    .lb-meso-line .full { color: var(--green); font-weight: 800; }
+
+    /* ③ 운영자의 보상 체크리스트 */
+    .lb-rw-list { display: flex; flex-direction: column; gap: 6px; }
+    .lb-rw-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; }
+    .lb-rw-row.done { background: var(--surface-2); }
+    .lb-rw-check { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); color: transparent; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; line-height: 1; }
+    .lb-rw-check.on { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .lb-rw-label { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.35; padding: 6px 2px; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
+    .lb-rw-row.done .lb-rw-label { color: var(--muted); text-decoration: line-through; }
+    .lb-rw-del { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.95rem; cursor: pointer; font-family: inherit; line-height: 1; }
+    .lb-rw-del:hover { background: var(--surface-2); color: var(--danger); }
+    .lb-rw-add { display: flex; gap: 6px; margin-top: 10px; }
+    .lb-rw-add input { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 0.84rem; padding: 9px 10px; }
+    .lb-rw-add .lb-mini-btn { padding: 9px 12px; }
+    .lb-rw-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .lb-rw-note { font-size: 0.7rem; color: var(--muted); line-height: 1.45; }
+
+    /* ④ 이번 주 결정 · 수익 · 보스 요약 */
+    .lb-clickable { cursor: pointer; transition: border-color 0.12s ease; }
+    .lb-clickable:hover { border-color: var(--accent); }
+    .lb-clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lb-sum-total { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .lb-sum-total .k { font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+    .lb-sum-total .v { font-family: "JetBrains Mono", monospace; font-size: 1.28rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+    .lb-sum-total .season-add, .lb-srv-box .season-add { font-family: Pretendard, sans-serif; margin-left: 4px; white-space: nowrap; }
+    .lb-sum-total .season-add { font-size: 0.76rem; }
+    .lb-srv-box .season-add { font-size: 0.68rem; }
+    .lb-sum-total .s { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+    .lb-sum-servers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 420px) { .lb-sum-servers { grid-template-columns: 1fr; } }
+    .lb-srv-box { background: var(--surface-2); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+    .lb-srv-box .k { font-size: 0.72rem; color: var(--muted); }
+    .lb-srv-box .v { font-family: "JetBrains Mono", monospace; font-size: 0.98rem; font-weight: 800; margin-top: 2px; }
+    .lb-srv-box .s { font-size: 0.72rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .lb-sum-lines { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    .lb-sum-lines b { color: var(--text); }
+    .lb-charlist { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+    .lb-charrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.75rem; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); min-width: 0; }
+    .lb-charrow .nm { font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+    .lb-charrow .sv { font-size: 0.62rem; font-weight: 800; border-radius: 5px; padding: 1px 5px; background: var(--accent-soft); color: var(--accent); }
+    .lb-charrow .sv.chal { background: var(--blue-soft); color: var(--blue); }
+    .lb-charrow .mt { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
+    .lb-link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; background: var(--accent-soft); color: var(--accent); font-size: 0.8rem; font-weight: 800; padding: 8px 12px; border-radius: 9px; }
+
+    /* ⑤ 오늘 · 주간 숙제 한눈에 */
+    .lb-home-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+    .lb-hw-sec { margin-bottom: 10px; }
+    .lb-hw-h { font-size: 0.74rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; display: block; }
+    .lb-epic-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+    .lb-epic { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border-radius: 9px; background: var(--surface-2); font-size: 0.76rem; font-weight: 700; min-width: 0; }
+    .lb-epic .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-badge { flex: 0 0 auto; font-size: 0.64rem; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+    .lb-badge.done { background: var(--green-soft); color: var(--green); }
+    .lb-badge.todo { background: var(--warn-soft); color: var(--warn); }
+    .lb-badge.off { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .lb-world-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .lb-world { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface); min-width: 0; }
+    .lb-world-h { font-size: 0.8rem; font-weight: 800; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+    .lb-world-h span { font-size: 0.66rem; font-weight: 600; color: var(--muted); }
+    .lb-hw-items { display: flex; flex-direction: column; gap: 4px; }
+    .lb-hw-item { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.74rem; padding: 5px 7px; border-radius: 8px; background: var(--surface-2); min-width: 0; }
+    .lb-hw-item .nm { flex: 1 1 90px; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .lb-hw-item.done .nm { color: var(--muted); }
+    .lb-hw-item .num { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+    .lb-chars-hw { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lb-chw { display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); }
+    .lb-chw b { font-weight: 800; }
+    .lb-chw .mt { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--muted); }
+    .lb-home-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .lb-go-sched { font-size: 0.88rem; padding: 11px 16px; }
+    .lb-offline { font-size: 0.74rem; font-weight: 700; color: var(--warn); }
+
   </style>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
+      <button type="button" class="brand" id="brandHome" aria-label="로비로 이동" title="로비로 이동">
         <span class="brand-icon"><img src="icon-192.png" alt="본캐" /></span>
-        <div>
-          <div class="brand-name">메이플 계산기</div>
-          <div class="brand-sub">보스 분배금 · 주간 결정</div>
-        </div>
-      </div>
+        <span class="brand-txt">
+          <span class="brand-name">메이플 계산기</span>
+          <span class="brand-sub">보스 분배금 · 주간 결정</span>
+        </span>
+      </button>
       <div class="side-main" id="sideMain" title="대표 캐릭터">
         <span class="sm-av" id="smAv">⭐</span>
         <span class="sm-tx">
@@ -4005,8 +4152,57 @@
         <span class="top-main" id="topMain"></span>
       </div>
 
+      <!-- ================= 🏠 로비 ================= -->
+      <section class="view active" id="view-lobby">
+        <div class="wrap lb-wrap">
+          <div class="view-head lb-head">
+            <h1>🏠 메이플 계산기 로비</h1>
+            <p id="lbGreet">오늘의 메이플 현황을 한눈에 모았어요</p>
+          </div>
+          <div class="lb-grid">
+            <!-- ① 대표 캐릭터 -->
+            <div class="card lb-card" id="lbMainCard">
+              <div class="lb-card-title"><span>⭐ 대표 캐릭터</span><span class="lb-sub" id="lbMainSub"></span></div>
+              <div id="lbMainBody"></div>
+            </div>
+            <!-- ② D-day · 리셋 타이머 -->
+            <div class="card lb-card" id="lbDdayCard">
+              <div class="lb-card-title"><span>⏰ D-day · 리셋 타이머</span><span class="lb-sub" id="lbTodayLabel"></span></div>
+              <div id="lbDdayBody"></div>
+            </div>
+            <!-- ③ 운영자의 보상 등 수령 체크리스트 -->
+            <div class="card lb-card" id="lbRewardCard">
+              <div class="lb-card-title"><span>🎁 운영자의 보상 체크리스트</span><span class="badge" id="lbRewardCount">0/0 완료</span></div>
+              <div class="lb-rw-list" id="lbRewardList"></div>
+              <div class="lb-rw-add">
+                <input id="lbRewardInput" type="text" placeholder="새 항목 추가 (예: 챌린저스 길드 보상)" aria-label="보상 항목 추가" maxlength="60" autocomplete="off" />
+                <button type="button" class="lb-mini-btn primary" id="lbRewardAddBtn">+ 추가</button>
+              </div>
+              <div class="lb-rw-foot">
+                <span class="lb-rw-note">매주 목요일 00:00 주간 보스·보상 리셋 기준 · 체크 상태는 이 브라우저에 저장돼요</span>
+                <button type="button" class="pill" id="lbRewardResetBtn">체크 일괄 초기화</button>
+              </div>
+            </div>
+            <!-- ④ 이번 주 결정 · 수익 · 보스 요약 -->
+            <div class="card lb-card lb-clickable" id="lbSumCard" data-go="crystal" role="link" tabindex="0" aria-label="주간(계정) 결정 계산기로 이동">
+              <div class="lb-card-title"><span>💎 이번 주 결정 · 수익 · 보스 요약</span><span class="lb-sub" id="lbSumSub"></span></div>
+              <div id="lbSumBody"></div>
+              <span class="lb-link-btn">주간 결정 보기 →</span>
+            </div>
+            <!-- ⑤ 오늘 · 주간 숙제 한눈에 + 스케줄러 바로 가기 -->
+            <div class="card lb-card lb-span2" id="lbHomeCard">
+              <div class="lb-card-title"><span>📋 오늘 · 주간 숙제 한눈에</span><span class="lb-sub" id="lbHomeSub"></span></div>
+              <div id="lbHomeBody"></div>
+              <div class="lb-home-foot">
+                <button type="button" class="sp-btn primary lb-go-sched" id="lbGoSched" data-go="sched">📋 메이플 스케줄러로 바로 가기 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= 보스 분배금 계산기 ================= -->
-      <section class="view active" id="view-split">
+      <section class="view" id="view-split">
         <div class="wrap">
           <header>
             <div class="title-box">
@@ -5533,6 +5729,7 @@
        공통: 사이드바 메뉴 / 뷰 전환
        ============================================================ */
     const VIEW_TITLE = {
+      lobby: "로비",
       split: "보스 분배금 계산기",
       crystal: "주간(계정) 결정 계산기",
       mesolog: "메이플 일정표",
@@ -5563,10 +5760,17 @@
       document.querySelectorAll(".nav-item").forEach((b) => {
         b.classList.toggle("active", b.dataset.view === v);
       });
+      const brandBtn = document.getElementById("brandHome");
+      if (brandBtn) {
+        brandBtn.classList.toggle("active", v === "lobby");
+        if (v === "lobby") brandBtn.setAttribute("aria-current", "page");
+        else brandBtn.removeAttribute("aria-current");
+      }
       document.getElementById("topbarTitle").textContent = VIEW_TITLE[v];
-      localStorage.setItem(STORAGE_PREFIX + "view", v);
+      try { localStorage.setItem(STORAGE_PREFIX + "view", v); } catch (e) {}
       closeDrawer();
       window.scrollTo({ top: 0, behavior: "auto" });
+      if (v === "lobby" && typeof renderLobby === "function") renderLobby();
       if (v === "api") renderApiView();
       if (v === "mesolog" && typeof window.renderMesoLog === "function") window.renderMesoLog();
       if (v === "sched" && typeof window.renderSched === "function") window.renderSched();
@@ -8025,6 +8229,7 @@
           : "목록에서 ☆를 누르면 대표 캐릭터를 바꿀 수 있어요 · 외형·길드는 넥슨 API에서 가져옵니다";
       }
       renderMainBadges(info);
+      if (typeof lbRefreshIfActive === "function") lbRefreshIfActive();
     }
 
     function setMainChar(c) {
@@ -9826,10 +10031,556 @@
       });
     })();
 
+    /* ============================================================
+       🏠 로비 대시보드
+       - ① 대표 캐릭터  ② D-day·리셋 타이머  ③ 운영자의 보상 체크리스트
+       - ④ 이번 주 결정·수익·보스 요약  ⑤ 오늘·주간 숙제 한눈에
+       ============================================================ */
+    const LOBBY_REWARDS_KEY = STORAGE_PREFIX + "lobby_rewards";
+    const LOBBY_SCHED_CACHE_KEY = STORAGE_PREFIX + "sched:lobby_cache_v1";
+    const LB_ML_PREFIX = "mapleMesoLog.v1:";
+    const LB_DOW = ["일", "월", "화", "수", "목", "금", "토"];
+    let lobbyRewards = null;
+    let lobbyCpBusy = false;
+    let lobbyCpTriedOcid = "";
+    let lobbyCpTriedAt = 0;
+
+    function lbEsc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    /* KST 기준 날짜 · 시각 */
+    function lbKstParts(ms) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date(ms == null ? Date.now() : ms));
+      const o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      return {
+        y: Number(o.year), m: Number(o.month), d: Number(o.day),
+        hh: o.hour === "24" ? "00" : o.hour, mm: o.minute,
+        dateStr: o.year + "-" + o.month + "-" + o.day
+      };
+    }
+    function lbWeekday(y, m, d) { return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
+    function lbKstMidnightMs(y, m, d) { return Date.UTC(y, m - 1, d, 0, 0, 0) - 9 * 3600 * 1000; }
+    function lbDayDiff(fy, fm, fd, ty, tm, td) {
+      return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000);
+    }
+    function lbDdayText(diff) { return diff <= 0 ? "D-DAY" : "D-" + diff; }
+    function lbFmtRemain(ms) {
+      let min = Math.max(0, Math.ceil(ms / 60000));
+      const d = Math.floor(min / 1440); min -= d * 1440;
+      const h = Math.floor(min / 60); min -= h * 60;
+      const parts = [];
+      if (d > 0) parts.push(d + "일");
+      if (h > 0) parts.push(h + "시간");
+      if (min > 0 && d === 0) parts.push(min + "분");
+      return parts.join(" ") || "곧";
+    }
+
+    /* ---- 메이플 일정표(localStorage) ---- */
+    function lbMesoLogEvents() {
+      const out = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          const pre = LB_ML_PREFIX + "evt:";
+          if (!k || k.indexOf(pre) !== 0) continue;
+          const ds = k.slice(pre.length);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) continue;
+          let list = [];
+          try { list = JSON.parse(localStorage.getItem(k)) || []; } catch (e) { list = []; }
+          if (!Array.isArray(list)) continue;
+          list.forEach(function (ev, idx) {
+            if (!ev || !ev.title) return;
+            out.push({ date: ds, idx: idx, title: String(ev.title), time: String(ev.time || ""), memo: String(ev.memo || "") });
+          });
+        }
+      } catch (e) {}
+      out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.idx - b.idx; });
+      return out;
+    }
+
+    function lbDailyLimit(lv) {
+      lv = Math.max(1, Math.min(300, Math.floor(Number(lv) || 1)));
+      if (lv <= 99) return 20000000;
+      if (lv <= 199) return 40000000;
+      if (lv <= 259) return 80000000 + Math.floor((lv - 200) / 5) * 5000000;
+      return 150000000 + Math.floor((lv - 260) / 5) * 10000000;
+    }
+    function lbTodayMeso(dateStr) {
+      let lv = 280;
+      try {
+        const cfg = JSON.parse(localStorage.getItem(LB_ML_PREFIX + "cfg"));
+        if (cfg && Number(cfg.level)) lv = Number(cfg.level);
+      } catch (e) {}
+      let base = 0, n = 0;
+      try {
+        const list = JSON.parse(localStorage.getItem(LB_ML_PREFIX + "day:" + dateStr));
+        if (Array.isArray(list)) list.forEach(function (s) { if (s) { base += Number(s.base) || 0; n += 1; } });
+      } catch (e) {}
+      return { lv: lv, base: base, n: n, limit: lbDailyLimit(lv) };
+    }
+
+    /* ---- ③ 운영자의 보상 체크리스트 (새 저장 키) ---- */
+    function lobbyDefaultRewards() {
+      return [
+        { id: "rw_op", text: "운영자의 보상(점검·사과 보상) 받기", done: false },
+        { id: "rw_pc_week", text: "프리미엄 PC방 주간 보상(90분 접속)", done: false },
+        { id: "rw_pc_total", text: "프리미엄 PC방 누적 보상(15시간)", done: false },
+        { id: "rw_event", text: "이벤트 주간 출석·코인샵 보상", done: false },
+        { id: "rw_sunday", text: "일요일 썬데이 메이플 혜택", done: false }
+      ];
+    }
+    function lobbyLoadRewards() {
+      if (lobbyRewards) return lobbyRewards;
+      let arr = null;
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOBBY_REWARDS_KEY));
+        if (Array.isArray(raw)) arr = raw;
+        else if (raw && Array.isArray(raw.items)) arr = raw.items;
+      } catch (e) {}
+      if (Array.isArray(arr)) {
+        lobbyRewards = arr.filter(function (x) {
+          return x && typeof x === "object" && typeof x.text === "string";
+        }).map(function (x) {
+          return { id: String(x.id || uid()), text: String(x.text), done: x.done === true };
+        });
+      } else {
+        lobbyRewards = lobbyDefaultRewards();
+      }
+      return lobbyRewards;
+    }
+    function lobbySaveRewards() {
+      try { localStorage.setItem(LOBBY_REWARDS_KEY, JSON.stringify(lobbyRewards || [])); } catch (e) {}
+    }
+    function lobbyToggleReward(id) {
+      const list = lobbyLoadRewards();
+      let it = null;
+      for (let i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) { it = list[i]; break; }
+      if (!it) return;
+      it.done = !it.done;
+      lobbySaveRewards();
+      lbRenderRewards();
+    }
+    function lobbyAddReward() {
+      const input = document.getElementById("lbRewardInput");
+      if (!input) return;
+      const text = String(input.value || "").trim();
+      if (!text) { input.focus(); showToast("추가할 항목을 입력해 주세요", false); return; }
+      const list = lobbyLoadRewards();
+      list.push({ id: uid(), text: text, done: false });
+      lobbySaveRewards();
+      input.value = "";
+      lbRenderRewards();
+      showToast("보상 항목을 추가했어요", false);
+    }
+    function lobbyDeleteReward(id) {
+      const list = lobbyLoadRewards();
+      const next = list.filter(function (x) { return String(x.id) !== String(id); });
+      if (next.length === list.length) return;
+      lobbyRewards = next;
+      lobbySaveRewards();
+      lbRenderRewards();
+    }
+    function lobbyResetRewards() {
+      const list = lobbyLoadRewards();
+      if (!list.some(function (x) { return x.done; })) {
+        showToast("초기화할 체크가 없어요", false);
+        return;
+      }
+      list.forEach(function (x) { x.done = false; });
+      lobbySaveRewards();
+      lbRenderRewards();
+      showToast("체크를 모두 초기화했어요", false);
+    }
+    function lbRenderRewards() {
+      const list = lobbyLoadRewards();
+      const box = document.getElementById("lbRewardList");
+      const cnt = document.getElementById("lbRewardCount");
+      if (!box) return;
+      const doneN = list.filter(function (x) { return x.done; }).length;
+      if (cnt) {
+        cnt.textContent = doneN + "/" + list.length + " 완료";
+        cnt.style.opacity = doneN === list.length && list.length > 0 ? "0.75" : "";
+      }
+      if (!list.length) {
+        box.innerHTML = '<div class="lb-empty">항목이 없어요. 아래 입력칸에서 새 항목을 추가해 보세요.</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (it) {
+        return '<div class="lb-rw-row' + (it.done ? ' done' : '') + '">' +
+          '<button type="button" class="lb-rw-check' + (it.done ? ' on' : '') + '" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" data-rw-toggle="' + lbEsc(it.id) + '" aria-label="' + lbEsc(it.text) + ' 완료 표시">✓</button>' +
+          '<button type="button" class="lb-rw-label" data-rw-toggle="' + lbEsc(it.id) + '">' + lbEsc(it.text) + '</button>' +
+          '<button type="button" class="lb-rw-del" data-rw-del="' + lbEsc(it.id) + '" aria-label="' + lbEsc(it.text) + ' 삭제" title="삭제">×</button>' +
+          '</div>';
+      }).join("");
+    }
+
+    /* ---- ① 대표 캐릭터 ---- */
+    function lbMainInfo() {
+      let info = null;
+      try {
+        if (typeof mainState !== "undefined" && mainState && mainState.info && mainState.info.name) info = mainState.info;
+      } catch (e) {}
+      if (!info || !info.name) {
+        const c = getCachedMainInfo();
+        if (c && c.name) info = c;
+      }
+      if (!info || !info.name) {
+        let list = null;
+        try { list = JSON.parse(localStorage.getItem(API_CACHE_STORE) || "null"); } catch (e) {}
+        if (!Array.isArray(list) && typeof apiState !== "undefined" && apiState.loaded) list = apiState.chars;
+        if (Array.isArray(list) && list.length) {
+          const top = list.slice().sort(function (a, b) { return (Number(b.level) || 0) - (Number(a.level) || 0); })[0];
+          if (top) {
+            info = {
+              ocid: top.ocid, name: top.name || "캐릭터", world: top.world || "",
+              level: Number(top.level) || 0, cls: top.cls || "", guild: "", img: ""
+            };
+          }
+        }
+      }
+      if (info && !info.img && info.ocid) {
+        const im = imgOfOcid(info.ocid);
+        if (im) info = Object.assign({}, info, { img: im });
+      }
+      return info && info.name ? info : null;
+    }
+    function lbMaybeFetchCp(info) {
+      if (lobbyCpBusy || !info || !info.ocid) return;
+      const key = typeof getApiKey === "function" ? getApiKey() : "";
+      if (!key) return;
+      const cpAt = Number(info.cpAt) || 0;
+      if (info.cp && cpAt && Date.now() - cpAt < 12 * 3600 * 1000) return;
+      if (lobbyCpTriedOcid === info.ocid && Date.now() - lobbyCpTriedAt < 30 * 60 * 1000) return;
+      lobbyCpBusy = true;
+      lobbyCpTriedOcid = info.ocid;
+      lobbyCpTriedAt = Date.now();
+      nexonGet("/character/stat?ocid=" + encodeURIComponent(info.ocid), key).then(function (data) {
+        let cp = 0;
+        (Array.isArray(data && data.final_stat) ? data.final_stat : []).forEach(function (e) {
+          if (!e) return;
+          if (String(e.stat_name || "").trim() === "전투력") {
+            cp = Number(String(e.stat_value == null ? "" : e.stat_value).replace(/,/g, "")) || 0;
+          }
+        });
+        if (!(cp > 0)) return;
+        const cached = getCachedMainInfo();
+        if (cached && cached.ocid === info.ocid) { cached.cp = cp; cached.cpAt = Date.now(); cacheMainInfo(cached); }
+        try {
+          if (typeof mainState !== "undefined" && mainState && mainState.info && mainState.info.ocid === info.ocid) {
+            mainState.info.cp = cp; mainState.info.cpAt = Date.now();
+          }
+        } catch (e) {}
+      }).catch(function () {}).then(function () {
+        lobbyCpBusy = false;
+        lbRefreshIfActive();
+      });
+    }
+    function lbRenderMain() {
+      const body = document.getElementById("lbMainBody");
+      const sub = document.getElementById("lbMainSub");
+      if (!body) return;
+      const info = lbMainInfo();
+      if (!info) {
+        if (sub) sub.textContent = "미등록";
+        body.innerHTML = '<div class="lb-empty"><b>아직 대표 캐릭터가 없어요.</b><span>넥슨 API 키를 등록하면 대표 캐릭터 외형·전투력이 여기에 표시돼요.</span></div>' +
+          '<div class="lb-actions"><button type="button" class="lb-mini-btn primary" data-go="api">🔑 API 등록</button></div>';
+        return;
+      }
+      if (sub) sub.textContent = "";
+      const meta = [info.level ? "Lv." + info.level : "", info.cls || "", info.guild ? "길드 " + info.guild : ""].filter(Boolean).join(" · ");
+      const cpTxt = info.cp ? fmtCompact(info.cp) : "—";
+      body.innerHTML =
+        '<div class="lb-char">' +
+          '<span class="lb-avatar" id="lbMainAvatar">' + (info.img ? '<img alt="" src="' + lbEsc(info.img) + '" />' : "🍁") + '</span>' +
+          '<div class="lb-char-info">' +
+            '<div class="lb-char-name">' + lbEsc(info.name) + (info.world ? '<span class="lb-world">' + lbEsc(info.world) + '</span>' : "") + '</div>' +
+            (meta ? '<div class="lb-char-meta">' + lbEsc(meta) + '</div>' : "") +
+            '<div class="lb-char-stats"><span class="lb-stat">전투력<b>' + lbEsc(cpTxt) + '</b></span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lb-actions">' +
+          '<button type="button" class="lb-mini-btn" data-go="spec">⚔️ 스펙업 효율 보기</button>' +
+          '<button type="button" class="lb-mini-btn" data-go="api">대표 캐릭터 변경</button>' +
+        '</div>';
+      const av = document.getElementById("lbMainAvatar");
+      if (av) {
+        const img = av.querySelector("img");
+        if (img) img.addEventListener("error", function () { av.innerHTML = ""; av.textContent = "🍁"; });
+      }
+      lbMaybeFetchCp(info);
+    }
+
+    /* ---- ② D-day · 리셋 타이머 ---- */
+    function lbRenderDday() {
+      const body = document.getElementById("lbDdayBody");
+      const todayEl = document.getElementById("lbTodayLabel");
+      if (!body) return;
+      const nowMs = Date.now();
+      const k = lbKstParts(nowMs);
+      const dow = lbWeekday(k.y, k.m, k.d);
+      if (todayEl) todayEl.textContent = "오늘 " + k.m + "/" + k.d + " (" + LB_DOW[dow] + ")";
+
+      /* 다음 목요일 00:00 KST 주간 보스 초기화 (목요일 당일이면 다음 주 목요일) */
+      let delta = (4 - dow + 7) % 7;
+      if (delta === 0) delta = 7;
+      const thuMs = lbKstMidnightMs(k.y, k.m, k.d + delta);
+
+      /* 다음 달 1일 00:00 KST 검은 마법사 마감 */
+      let ny = k.y, nm = k.m + 1;
+      if (nm > 12) { nm = 1; ny += 1; }
+      const bmMs = lbKstMidnightMs(ny, nm, 1);
+      const dim = new Date(Date.UTC(k.y, k.m, 0)).getUTCDate();
+      const bmDiff = dim - k.d;
+      const bmLabel = ny + "년 " + nm + "월 1일 00:00 마감";
+
+      const events = lbMesoLogEvents().filter(function (ev) { return ev.date >= k.dateStr; });
+      const shown = events.slice(0, 5);
+      let evHtml = "";
+      if (!shown.length) {
+        evHtml = '<div class="lb-empty">등록된 다가오는 일정이 없어요.<span>📅 메이플 일정표에서 일정을 추가해 보세요.</span></div>';
+      } else {
+        evHtml = shown.map(function (ev) {
+          const p = ev.date.split("-").map(Number);
+          const dd = lbDayDiff(k.y, k.m, k.d, p[0], p[1], p[2]);
+          const wd = LB_DOW[lbWeekday(p[0], p[1], p[2])];
+          const tip = ev.title + (ev.time ? " · " + ev.time : "") + (ev.memo ? " · " + ev.memo : "");
+          return '<div class="lb-ev-row' + (dd <= 0 ? " today" : "") + '">' +
+            '<span class="lb-ev-date">' + p[1] + '/' + p[2] + ' (' + wd + ')<span class="lb-ev-dd">' + lbDdayText(dd) + '</span></span>' +
+            '<span class="lb-ev-title" title="' + lbEsc(tip) + '">' + lbEsc(ev.title) + '</span>' +
+            (ev.time ? '<span class="lb-ev-time">' + lbEsc(ev.time) + '</span>' : "") +
+            '</div>';
+        }).join("");
+        if (events.length > shown.length) {
+          evHtml += '<div class="lb-sub" style="margin-top:4px;">외 ' + (events.length - shown.length) + '개 일정 더 있음</div>';
+        }
+      }
+
+      const meso = lbTodayMeso(k.dateStr);
+      let mesoHtml = "";
+      if (meso.base > 0) {
+        const pct = meso.limit > 0 ? Math.round(meso.base / meso.limit * 1000) / 10 : 0;
+        const full = meso.base >= meso.limit;
+        mesoHtml = '<div class="lb-meso-line">💮 오늘 메제 <b>' + lbEsc(fmtCompact(meso.base)) + ' / ' + lbEsc(fmtCompact(meso.limit)) + '</b> (' + pct + '%)' +
+          (full ? ' <span class="full">100% 달성 💮</span>' : "") + '</div>';
+      } else {
+        mesoHtml = '<div class="lb-meso-line">💮 오늘 메제 <b>기록 없음</b> · 일정표에서 기록할 수 있어요</div>';
+      }
+
+      body.innerHTML =
+        '<div class="lb-dday-list">' +
+          '<div class="lb-dd-row"><span class="lb-dd-badge' + (delta <= 1 ? ' soon' : '') + '">' + lbDdayText(delta) + '</span>' +
+            '<div class="lb-dd-tx"><b>주간 보스 초기화</b><span>매주 목요일 00:00 · ' + lbEsc(lbFmtRemain(thuMs - nowMs)) + ' 남음</span></div></div>' +
+          '<div class="lb-dd-row"><span class="lb-dd-badge bm' + (bmDiff <= 1 ? ' soon' : '') + '">' + lbDdayText(bmDiff) + '</span>' +
+            '<div class="lb-dd-tx"><b>검은 마법사 마감</b><span>' + lbEsc(bmLabel) + ' · ' + lbEsc(lbFmtRemain(bmMs - nowMs)) + ' 남음</span></div></div>' +
+        '</div>' +
+        '<div class="lb-dd-sub"><span>📅 다가오는 일정</span><span>' + shown.length + ' / ' + events.length + '</span></div>' +
+        '<div class="lb-ev-list">' + evHtml + '</div>' +
+        mesoHtml;
+    }
+
+    /* ---- ④ 이번 주 결정 · 수익 · 보스 요약 ---- */
+    function lbRenderSummary() {
+      const body = document.getElementById("lbSumBody");
+      const sub = document.getElementById("lbSumSub");
+      if (!body) return;
+      const nStats = limitStats("normal");
+      const cStats = limitStats("challengers");
+      const hilde = hildeStats("challengers");
+      const base = nStats.total + cStats.total;
+      const total = base + hilde.total;
+      let bmOn = 0, bmCleared = 0;
+      ["normal", "challengers"].forEach(function (srv) {
+        (crystal.chars[srv] || []).forEach(function (ch) {
+          if (ch.monthly && ch.monthly.on === true) {
+            bmOn += 1;
+            if (ch.monthly.cleared === true) bmCleared += 1;
+          }
+        });
+      });
+      if (sub) sub.textContent = hilde.total > 0 ? "힐데 포함" : "";
+      function cntTxt(st) {
+        if (st.count > WEEKLY_LIMIT) return WEEKLY_LIMIT + " / " + WEEKLY_LIMIT + "개 반영";
+        return st.count + " / " + WEEKLY_LIMIT + "개";
+      }
+      let charRows = "";
+      ["normal", "challengers"].forEach(function (srv) {
+        const chars = crystal.chars[srv] || [];
+        const st = srv === "normal" ? nStats : cStats;
+        const valByCh = {};
+        st.ranked.forEach(function (c) { if (c.counted) valByCh[c.chId] = (valByCh[c.chId] || 0) + c.value; });
+        chars.forEach(function (ch) {
+          let planned = 0, cleared = 0;
+          Object.keys(ch.bosses || {}).forEach(function (bk) {
+            const cfg = ch.bosses[bk];
+            if (!cfg || cfg.on === false) return;
+            planned += 1;
+            if (cfg.cleared === true) cleared += 1;
+          });
+          if (ch.monthly && ch.monthly.on === true) {
+            planned += 1;
+            if (ch.monthly.cleared === true) cleared += 1;
+          }
+          const hOn = !!(ch.hilde && hildeValidDiff(ch.hilde.diff) !== "none");
+          const money = valByCh[ch.id] || 0;
+          charRows += '<div class="lb-charrow">' +
+            '<span class="sv' + (srv === "challengers" ? " chal" : "") + '">' + (srv === "normal" ? "일반" : "챌린저스") + '</span>' +
+            '<span class="nm">' + lbEsc(ch.name || "캐릭터") + '</span>' +
+            '<span>클리어 <b>' + cleared + '/' + planned + '</b></span>' +
+            (hOn ? '<span>힐데 ' + (ch.hilde.done === true ? "✓" : "·") + '</span>' : "") +
+            '<span class="mt">' + lbEsc(money > 0 ? fmtEokMan(money) : "0") + '</span>' +
+            '</div>';
+        });
+      });
+      const hildeLine = hilde.total > 0
+        ? '<div>🎁 챌린저스 시즌보스 힐데 <b>' + lbEsc(hildeLabel(hilde.diff)) + ' + ' + lbEsc(fmtEokMan(hilde.total)) + '</b> ' + (hilde.done > 0 ? "· 클리어 ✓" : "· 미클리어") + '</div>'
+        : '<div>🎁 챌린저스 시즌보스 힐데 · <b>미설정</b></div>';
+      body.innerHTML =
+        '<div class="lb-sum-total">' +
+          '<div class="k">이번 주 예상 총수익 (서버별 90개 한도 반영)</div>' +
+          '<div class="v" title="' + lbEsc(fmtNum(total) + " 메소") + '">' + lbEsc(fmtEokMan(base) || "0") +
+            (hilde.total > 0 ? '<span class="season-add">+ 힐데 ' + lbEsc(fmtEokMan(hilde.total)) + '</span>' : "") + '</div>' +
+          '<div class="s">' + (hilde.total > 0
+            ? '결정석 ' + lbEsc(fmtEokMan(base)) + ' + 힐데 ' + lbEsc(fmtEokMan(hilde.total)) + ' = ' + lbEsc(fmtEokMan(total)) + ' 메소'
+            : '결정석 ' + lbEsc(fmtNum(base)) + ' 메소') + '</div>' +
+        '</div>' +
+        '<div class="lb-sum-servers">' +
+          '<div class="lb-srv-box"><div class="k">일반 서버</div><div class="v">' + cntTxt(nStats) + '</div><div class="s">' + lbEsc(fmtEokMan(nStats.total)) + ' 메소' +
+            (nStats.count > WEEKLY_LIMIT ? ' · 선택 ' + nStats.count + '개 중 90개' : "") + '</div></div>' +
+          '<div class="lb-srv-box"><div class="k">챌린저스 서버</div><div class="v">' + cntTxt(cStats) + '</div><div class="s">' + lbEsc(fmtEokMan(cStats.total)) + ' 메소' +
+            (hilde.total > 0 ? '<span class="season-add">+ 힐데 ' + lbEsc(fmtEokMan(hilde.total)) + '</span>' : "") +
+            (cStats.count > WEEKLY_LIMIT ? ' · 선택 ' + cStats.count + '개 중 90개' : "") + '</div></div>' +
+        '</div>' +
+        '<div class="lb-sum-lines">' +
+          '<div>🌑 검은 마법사 ' + (bmOn > 0 ? '<b>' + bmCleared + ' / ' + bmOn + '명 클리어</b>' : '<b>설정 없음</b>') + '</div>' +
+          hildeLine +
+          (charRows ? '<div class="lb-charlist">' + charRows + '</div>' : '<div>등록된 캐릭터가 없어요.</div>') +
+        '</div>';
+    }
+
+    /* ---- ⑤ 오늘 · 주간 숙제 한눈에 (스케줄러가 저장한 요약 캐시) ---- */
+    function lbSchedCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOBBY_SCHED_CACHE_KEY));
+        if (raw && typeof raw === "object" && Array.isArray(raw.epic)) return raw;
+      } catch (e) {}
+      return null;
+    }
+    function lbRenderHome() {
+      const body = document.getElementById("lbHomeBody");
+      const sub = document.getElementById("lbHomeSub");
+      if (!body) return;
+      const cache = lbSchedCache();
+      if (!cache) {
+        if (sub) sub.textContent = "";
+        body.innerHTML = '<div class="lb-empty"><b>메이플 스케줄러에서 새로고침하면 여기에 요약돼요.</b><span>에픽 던전 4종 · 월드별 숙제(몬스터파크·유니온) · 오늘 미접속 캐릭터까지 한눈에 보여요.</span></div>';
+        return;
+      }
+      const k = lbKstParts();
+      const at = lbKstParts(Number(cache.at) || Date.now());
+      const when = (cache.day === k.dateStr ? "오늘" : (cache.day ? cache.day.slice(5).replace("-", "/") : "")) + " " + at.hh + ":" + at.mm + " 기준";
+      if (sub) sub.textContent = when + (cache.dateLabel ? " · 기준일 " + cache.dateLabel : "");
+      let html = '<div class="lb-home-meta"><span>' + lbEsc(when) + '</span><span>· 캐릭터 ' + (Number(cache.total) || 0) + '명</span>' +
+        (cache.offline && cache.offline.length ? '<span class="lb-offline">오늘 미접속 ' + cache.offline.length + '명</span>' : "") +
+        '</div>';
+      if (cache.epic && cache.epic.length) {
+        const doneN = cache.epic.filter(function (e) { return e.state === "done"; }).length;
+        html += '<div class="lb-hw-sec"><span class="lb-hw-h">👤 계정 공용 · 에픽 던전 (' + doneN + '/' + cache.epic.length + ' 완료)</span><div class="lb-epic-row">' +
+          cache.epic.map(function (e) {
+            const done = e.state === "done";
+            const nm = String(e.name || "").replace(/^에픽\s*던전\s*:\s*/, "");
+            return '<div class="lb-epic"><span class="nm" title="' + lbEsc(e.name || "") + '">' + lbEsc(nm) + '</span><span class="lb-badge ' + (done ? "done" : "todo") + '">' + (done ? "완료" : "미완료") + '</span></div>';
+          }).join("") + '</div></div>';
+      }
+      if (cache.worlds && cache.worlds.length) {
+        html += '<div class="lb-hw-sec"><span class="lb-hw-h">🏰 월드별 숙제 (월드 공용)</span><div class="lb-world-grid">' +
+          cache.worlds.map(function (g) {
+            return '<div class="lb-world"><div class="lb-world-h">' + lbEsc(g.world || "월드 미상") + '<span>' + (g.chars > 1 ? "캐릭터 " + g.chars + "명 병합" : "1명 기준") + '</span></div><div class="lb-hw-items">' +
+              (Array.isArray(g.items) ? g.items : []).map(function (it) {
+                const st = it.state === "done" ? "done" : it.state === "locked" ? "off" : "todo";
+                const stTxt = st === "done" ? "완료" : st === "off" ? "해당없음" : "미완료";
+                const nm = String(it.name || "숙제").replace(/^\[[^\]]*\]\s*/, "");
+                const hasMax = Number(it.max) > 0 && it.state !== "locked";
+                const num = hasMax ? '<span class="num">' + (Number(it.now) || 0) + ' / ' + Number(it.max) + '</span>' : (st === "done" ? '<span class="num">✓</span>' : "");
+                return '<div class="lb-hw-item ' + st + '"><span class="nm">' + lbEsc(nm) + '</span>' + num + '<span class="lb-badge ' + st + '">' + stTxt + '</span></div>';
+              }).join("") +
+            '</div></div>';
+          }).join("") + '</div></div>';
+      }
+      if (cache.chars && cache.chars.length) {
+        html += '<div class="lb-hw-sec"><span class="lb-hw-h">🧑 캐릭터별 숙제</span><div class="lb-chars-hw">' +
+          cache.chars.map(function (c) {
+            return '<span class="lb-chw"><b>' + lbEsc(c.name || "캐릭터") + '</b><span class="mt">일일 ' + (Number(c.dailyDone) || 0) + '/' + (Number(c.dailyTotal) || 0) + ' · 주간 ' + (Number(c.weeklyDone) || 0) + '/' + (Number(c.weeklyTotal) || 0) + '</span></span>';
+          }).join("") + '</div></div>';
+      }
+      if (cache.offline && cache.offline.length) {
+        html += '<div class="lb-offline">⚠️ 오늘 미접속·조회 불가: ' + lbEsc(cache.offline.map(function (o) { return (o && o.name) || "캐릭터"; }).join(", ")) + '</div>';
+      }
+      body.innerHTML = html;
+    }
+
+    function renderLobby() {
+      if (!document.getElementById("view-lobby")) return;
+      lbRenderMain();
+      lbRenderDday();
+      lbRenderRewards();
+      lbRenderSummary();
+      lbRenderHome();
+    }
+    function lbRefreshIfActive() {
+      if (!window.__lobbyReady) return;
+      const v = document.getElementById("view-lobby");
+      if (!v || !v.classList.contains("active")) return;
+      lbRenderMain();
+      lbRenderDday();
+      lbRenderSummary();
+      lbRenderHome();
+    }
+
+    (function initLobby() {
+      const root = document.getElementById("view-lobby");
+      if (!root) return;
+      root.addEventListener("click", function (e) {
+        const t = e.target;
+        if (!t || !t.closest) return;
+        const go = t.closest("[data-go]");
+        if (go) { const v = go.getAttribute("data-go"); if (v) { setView(v); return; } }
+        const tg = t.closest("[data-rw-toggle]");
+        if (tg) { lobbyToggleReward(tg.getAttribute("data-rw-toggle")); return; }
+        const del = t.closest("[data-rw-del]");
+        if (del) { lobbyDeleteReward(del.getAttribute("data-rw-del")); return; }
+      });
+      root.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const elx = e.target;
+        if (!elx || !elx.getAttribute) return;
+        if (elx.getAttribute("role") === "link") {
+          e.preventDefault();
+          setView(elx.getAttribute("data-go") || "crystal");
+        }
+      });
+      const addBtn = document.getElementById("lbRewardAddBtn");
+      const input = document.getElementById("lbRewardInput");
+      if (addBtn) addBtn.addEventListener("click", lobbyAddReward);
+      if (input) input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); lobbyAddReward(); } });
+      const resetBtn = document.getElementById("lbRewardResetBtn");
+      if (resetBtn) resetBtn.addEventListener("click", lobbyResetRewards);
+      const brand = document.getElementById("brandHome");
+      if (brand) brand.addEventListener("click", function () { setView("lobby"); });
+      window.__lobbyReady = true;
+      setInterval(function () { if (!document.hidden) lbRefreshIfActive(); }, 60000);
+    })();
+
     /* ---- 시작 ---- */
     renderApiBits();
     renderCrystal();
-    setView(localStorage.getItem(STORAGE_PREFIX + "view") || "split");
+    setView("lobby");
   </script>
 
   <script>
@@ -13456,6 +14207,7 @@
       const SC_WORLD = SC_NS + "world";
       const SC_PICK = SC_NS + "pickFold";
       const SC_ORDER = SC_NS + "order";
+      const SC_LOBBY_CACHE = SC_NS + "lobby_cache_v1";
       const SC_MAX_SEL = 8;
       const SC_GAP_MS = 300;
 
@@ -14004,6 +14756,49 @@
           return { ch: c, rec: rec, err: err, at: cell ? Number(cell.at) || 0 : 0 };
         });
       }
+      /* 로비 '오늘·주간 숙제 한눈에'용 요약 캐시 (새 키 · 샘플 데이터는 저장하지 않음) */
+      function saveLobbySnapshot() {
+        if (sc.sample) return;
+        try {
+          const entries = buildEntries();
+          const ready = entries.filter(function (e) { return e.rec; });
+          const failed = entries.filter(function (e) { return !e.rec && e.err; });
+          if (!ready.length) return;
+          function countHw(items) {
+            let done = 0, total = 0;
+            (Array.isArray(items) ? items : []).forEach(function (it) {
+              if (!it || isCommonHw(it)) return;
+              const st = contentState(it);
+              if (st.state === "locked") return;
+              total += 1;
+              if (st.state === "done") done += 1;
+            });
+            return { done: done, total: total };
+          }
+          const epic = epicDungeonSlots(ready).map(function (s) {
+            return { key: s.def.key, name: s.def.name, lv: s.def.lv, state: s.st.state === "done" ? "done" : "todo", present: !!s.present };
+          });
+          const worlds = worldHwGroups(ready).map(function (g) {
+            const items = Object.keys(g.items).map(function (k) {
+              const r = g.items[k];
+              return { cycle: r.cycle, name: r.it.content_name || "숙제", state: r.st.state, now: Number(r.st.now) || 0, max: Number(r.st.max) || 0 };
+            });
+            return { world: g.world, chars: g.chars.length, items: items };
+          }).filter(function (g) { return g.items.length > 0; });
+          const chars = ready.map(function (e) {
+            const nm = String(e.ch.name || (e.rec && e.rec.character_name) || "캐릭터");
+            const d = countHw(e.rec.daily_contents);
+            const w = countHw(e.rec.weekly_contents);
+            return { ocid: String(e.ch.ocid || ""), name: nm, world: entryWorldName(e), dailyDone: d.done, dailyTotal: d.total, weeklyDone: w.done, weeklyTotal: w.total };
+          });
+          const offline = failed.map(function (e) { return { name: String(e.ch.name || "캐릭터"), err: String(e.err || "") }; });
+          writeJSON(SC_LOBBY_CACHE, {
+            at: Date.now(), day: kstDateStr(new Date()), dateLabel: sc.date || "", total: ready.length,
+            epic: epic, worlds: worlds, chars: chars, offline: offline
+          });
+          if (typeof lbRefreshIfActive === "function") lbRefreshIfActive();
+        } catch (e) { }
+      }
       function refreshViews() {
         const entries = buildEntries();
         const anyReady = entries.some(function (e) { return e.rec || e.err; });
@@ -14536,6 +15331,7 @@
           if (btn) btn.disabled = false;
           if (ok > 0) autoFoldPick();
           renderAll();
+          saveLobbySnapshot();
           if (!netBreak) scheduleAutoFetch(150);
         }
       }
