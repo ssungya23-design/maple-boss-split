@@ -3977,10 +3977,20 @@
     .lb-head h1 { margin: 0; font-family: "Do Hyeon", Pretendard, sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .lb-head p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
     .lb-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .lb-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     @media (min-width: 820px) {
       .lb-grid { grid-template-columns: 1fr 1fr; }
-      .lb-span2 { grid-column: 1 / -1; }
+      .lb-col-full { grid-column: 1 / -1; }
     }
+    @media (max-width: 819px) {
+      .lb-col { display: contents; }
+    }
+    /* 모바일(1열)에서는 ①→②→③→④→⑤ 순서로 보이게 */
+    #lbMainCard { order: 1; }
+    #lbDdayCard { order: 2; }
+    #lbRewardCard { order: 3; }
+    #lbSumCard { order: 4; }
+    #lbHomeCard { order: 5; }
     .lb-card { min-width: 0; }
     .lb-card-title { font-size: 0.95rem; font-weight: 800; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
     .lb-sub { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
@@ -4160,41 +4170,47 @@
             <p id="lbGreet">오늘의 메이플 현황을 한눈에 모았어요</p>
           </div>
           <div class="lb-grid">
-            <!-- ① 대표 캐릭터 -->
-            <div class="card lb-card" id="lbMainCard">
-              <div class="lb-card-title"><span>⭐ 대표 캐릭터</span><span class="lb-sub" id="lbMainSub"></span></div>
-              <div id="lbMainBody"></div>
-            </div>
-            <!-- ② D-day · 리셋 타이머 -->
-            <div class="card lb-card" id="lbDdayCard">
-              <div class="lb-card-title"><span>⏰ D-day · 리셋 타이머</span><span class="lb-sub" id="lbTodayLabel"></span></div>
-              <div id="lbDdayBody"></div>
-            </div>
-            <!-- ③ 운영자의 보상 등 수령 체크리스트 -->
-            <div class="card lb-card" id="lbRewardCard">
-              <div class="lb-card-title"><span>🎁 운영자의 보상 체크리스트</span><span class="badge" id="lbRewardCount">0/0 완료</span></div>
-              <div class="lb-rw-list" id="lbRewardList"></div>
-              <div class="lb-rw-add">
-                <input id="lbRewardInput" type="text" placeholder="새 항목 추가 (예: 챌린저스 길드 보상)" aria-label="보상 항목 추가" maxlength="60" autocomplete="off" />
-                <button type="button" class="lb-mini-btn primary" id="lbRewardAddBtn">+ 추가</button>
+            <div class="lb-col">
+              <!-- ① 대표 캐릭터 -->
+              <div class="card lb-card" id="lbMainCard">
+                <div class="lb-card-title"><span>⭐ 대표 캐릭터</span><span class="lb-sub" id="lbMainSub"></span></div>
+                <div id="lbMainBody"></div>
               </div>
-              <div class="lb-rw-foot">
-                <span class="lb-rw-note">매주 목요일 00:00 주간 보스·보상 리셋 기준 · 체크 상태는 이 브라우저에 저장돼요</span>
-                <button type="button" class="pill" id="lbRewardResetBtn">체크 일괄 초기화</button>
+              <!-- ③ 운영자의 보상 등 수령 체크리스트 -->
+              <div class="card lb-card" id="lbRewardCard">
+                <div class="lb-card-title"><span>🎁 운영자의 보상 체크리스트</span><span class="badge" id="lbRewardCount">0/0 완료</span></div>
+                <div class="lb-rw-list" id="lbRewardList"></div>
+                <div class="lb-rw-add">
+                  <input id="lbRewardInput" type="text" placeholder="새 항목 추가 (예: 챌린저스 길드 보상)" aria-label="보상 항목 추가" maxlength="60" autocomplete="off" />
+                  <button type="button" class="lb-mini-btn primary" id="lbRewardAddBtn">+ 추가</button>
+                </div>
+                <div class="lb-rw-foot">
+                  <span class="lb-rw-note">매주 목요일 00:00 주간 보스·보상 리셋 기준 · 체크 상태는 이 브라우저에 저장돼요</span>
+                  <button type="button" class="pill" id="lbRewardResetBtn">체크 일괄 초기화</button>
+                </div>
               </div>
             </div>
-            <!-- ④ 이번 주 결정 · 수익 · 보스 요약 -->
-            <div class="card lb-card lb-clickable" id="lbSumCard" data-go="crystal" role="link" tabindex="0" aria-label="주간(계정) 결정 계산기로 이동">
-              <div class="lb-card-title"><span>💎 이번 주 결정 · 수익 · 보스 요약</span><span class="lb-sub" id="lbSumSub"></span></div>
-              <div id="lbSumBody"></div>
-              <span class="lb-link-btn">주간 결정 보기 →</span>
+            <div class="lb-col">
+              <!-- ② D-day · 리셋 타이머 -->
+              <div class="card lb-card" id="lbDdayCard">
+                <div class="lb-card-title"><span>⏰ D-day · 리셋 타이머</span><span class="lb-sub" id="lbTodayLabel"></span></div>
+                <div id="lbDdayBody"></div>
+              </div>
+              <!-- ④ 이번 주 결정 · 수익 · 보스 요약 -->
+              <div class="card lb-card lb-clickable" id="lbSumCard" data-go="crystal" role="link" tabindex="0" aria-label="주간(계정) 결정 계산기로 이동">
+                <div class="lb-card-title"><span>💎 이번 주 결정 · 수익 · 보스 요약</span><span class="lb-sub" id="lbSumSub"></span></div>
+                <div id="lbSumBody"></div>
+                <span class="lb-link-btn">주간 결정 보기 →</span>
+              </div>
             </div>
-            <!-- ⑤ 오늘 · 주간 숙제 한눈에 + 스케줄러 바로 가기 -->
-            <div class="card lb-card lb-span2" id="lbHomeCard">
-              <div class="lb-card-title"><span>📋 오늘 · 주간 숙제 한눈에</span><span class="lb-sub" id="lbHomeSub"></span></div>
-              <div id="lbHomeBody"></div>
-              <div class="lb-home-foot">
-                <button type="button" class="sp-btn primary lb-go-sched" id="lbGoSched" data-go="sched">📋 메이플 스케줄러로 바로 가기 →</button>
+            <div class="lb-col lb-col-full">
+              <!-- ⑤ 오늘 · 주간 숙제 한눈에 + 스케줄러 바로 가기 -->
+              <div class="card lb-card" id="lbHomeCard">
+                <div class="lb-card-title"><span>📋 오늘 · 주간 숙제 한눈에</span><span class="lb-sub" id="lbHomeSub"></span></div>
+                <div id="lbHomeBody"></div>
+                <div class="lb-home-foot">
+                  <button type="button" class="sp-btn primary lb-go-sched" id="lbGoSched" data-go="sched">📋 메이플 스케줄러로 바로 가기 →</button>
+                </div>
               </div>
             </div>
           </div>
@@ -10448,7 +10464,7 @@
             (hilde.total > 0 ? '<span class="season-add">+ 힐데 ' + lbEsc(fmtEokMan(hilde.total)) + '</span>' : "") + '</div>' +
           '<div class="s">' + (hilde.total > 0
             ? '결정석 ' + lbEsc(fmtEokMan(base)) + ' + 힐데 ' + lbEsc(fmtEokMan(hilde.total)) + ' = ' + lbEsc(fmtEokMan(total)) + ' 메소'
-            : '결정석 ' + lbEsc(fmtNum(base)) + ' 메소') + '</div>' +
+            : '결정석 ' + lbEsc(fmtEokMan(base)) + ' 메소') + '</div>' +
         '</div>' +
         '<div class="lb-sum-servers">' +
           '<div class="lb-srv-box"><div class="k">일반 서버</div><div class="v">' + cntTxt(nStats) + '</div><div class="s">' + lbEsc(fmtEokMan(nStats.total)) + ' 메소' +
