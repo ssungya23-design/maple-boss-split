@@ -10501,7 +10501,7 @@
       const k = lbKstParts();
       const at = lbKstParts(Number(cache.at) || Date.now());
       const when = (cache.day === k.dateStr ? "오늘" : (cache.day ? cache.day.slice(5).replace("-", "/") : "")) + " " + at.hh + ":" + at.mm + " 기준";
-      if (sub) sub.textContent = when + (cache.dateLabel ? " · 기준일 " + cache.dateLabel : "");
+      if (sub) sub.textContent = cache.dateLabel ? "기준일 " + cache.dateLabel : "";
       let html = '<div class="lb-home-meta"><span>' + lbEsc(when) + '</span><span>· 캐릭터 ' + (Number(cache.total) || 0) + '명</span>' +
         (cache.offline && cache.offline.length ? '<span class="lb-offline">오늘 미접속 ' + cache.offline.length + '명</span>' : "") +
         '</div>';
