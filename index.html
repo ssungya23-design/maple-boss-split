@@ -4150,7 +4150,9 @@
     .lb-chw .n.zero b { color: var(--muted); }
     .lb-home-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .lb-go-sched { font-size: 0.86rem; padding: 7px 12px; }
-    .lb-offline { font-size: 0.78rem; font-weight: 700; color: var(--warn); }
+    .lb-offline { font-size: 0.78rem; font-weight: 700; color: var(--warn); line-height: 1.5; overflow-wrap: anywhere; }
+    .lb-off-zero { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .lb-off-note { font-weight: 600; color: var(--muted); }
 
     /* ⑤는 데스크톱에서 본문 옆에 버튼을 둬 높이를 줄인다 (모바일은 기존처럼 본문 아래) */
     @media (min-width: 820px) {
@@ -10622,6 +10624,21 @@
         dDone += Number(c.dailyDone) || 0; dTotal += Number(c.dailyTotal) || 0;
         wDone += Number(c.weeklyDone) || 0; wTotal += Number(c.weeklyTotal) || 0;
       });
+      /* 오늘 미접속·확인 불가 명단: API 조회 실패(cache.offline) + 일일 0/0(오늘 접속 안 해 숙제 확인 불가) 캐릭터를 중복 없이 합침 */
+      const offList = [], offSeen = {};
+      (cache.offline || []).forEach(function (o) {
+        const nm = String((o && o.name) || "캐릭터");
+        if (offSeen[nm]) return;
+        offSeen[nm] = true;
+        offList.push({ name: nm, zero: false });
+      });
+      (Array.isArray(cache.chars) ? cache.chars : []).forEach(function (c) {
+        if ((Number(c.dailyTotal) || 0) !== 0) return;
+        const nm = String(c.name || "캐릭터");
+        if (offSeen[nm]) return;
+        offSeen[nm] = true;
+        offList.push({ name: nm, zero: true });
+      });
       function lbTotalBox(label, done, total, cls) {
         const pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
         return '<div class="lb-tstat ' + cls + '">' +
@@ -10632,7 +10649,7 @@
       }
       let html = '<div class="lb-home-meta"><span>' + lbEsc(when) + '</span><span>· 캐릭터 ' + (Number(cache.total) || 0) + '명</span>' +
         (cache.regOnly === true ? '<span class="lb-meta-tag">✓ 등록 항목만</span>' : "") +
-        (cache.offline && cache.offline.length ? '<span class="lb-offline">오늘 미접속 ' + cache.offline.length + '명</span>' : "") +
+        (offList.length ? '<span class="lb-offline">오늘 미접속·확인 불가 ' + offList.length + '명</span>' : "") +
         '</div>';
       if (Array.isArray(cache.chars) && cache.chars.length) {
         html += '<div class="lb-total-grid">' +
@@ -10677,8 +10694,15 @@
               part("w", "주간", Number(c.weeklyDone) || 0, Number(c.weeklyTotal) || 0) + '</span>';
           }).join("") + '</div></div>';
       }
-      if (cache.offline && cache.offline.length) {
-        html += '<div class="lb-offline">⚠️ 오늘 미접속·조회 불가: ' + lbEsc(cache.offline.map(function (o) { return (o && o.name) || "캐릭터"; }).join(", ")) + '</div>';
+      if (offList.length) {
+        const regOn = cache.regOnly === true;
+        const hasZero = offList.some(function (o) { return o.zero; });
+        html += '<div class="lb-offline">⚠️ 오늘 미접속·확인 불가: ' +
+          offList.map(function (o) {
+            return '<b>' + lbEsc(o.name) + '</b>' + (regOn && o.zero ? ' <span class="lb-off-zero">(0/0)</span>' : "");
+          }).join(", ") +
+          (regOn && hasZero ? '<span class="lb-off-note"> · 일일 0/0은 미접속 또는 등록 항목 없음</span>' : "") +
+          '</div>';
       }
       body.innerHTML = html;
     }
