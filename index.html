@@ -11940,21 +11940,29 @@
           }
         } catch (e) {}
         ml.upd = loadUpd();
-        /* 2027년 1월 PC방 15시간 + 다조 플랜 기본 일정 (최초 1회 자동 등록 · 수정/삭제 가능) */
+        /* 2027년 1월 PC방 15시간 최적 플랜 v2 (현재 5시간 누적 → 남은 10시간 · 일요일 3회 방문) · 최초 1회 자동 등록·마이그레이션 */
         try {
-          var pcSeedKey = ML_KEY + "seed_pcbang_202701";
-          if (!localStorage.getItem(pcSeedKey)) {
-            var pcPlan = [
-              { ds: "2027-01-01", id: "pcbang_20270101", tag: "event", title: "🎮 PC방 90분 (평일 1/3)", time: "자유 (90분)", memo: "다조 10개 + 탐험 코인 1,200개" },
-              { ds: "2027-01-02", id: "pcbang_20270102", tag: "event", title: "🎮 PC방 밤 3시간 (토+일)", time: "22:30~01:30", memo: "23:59 전 토요일 보상 수령 필수! 주말 다조 30개 + 부스터 12개 (낮 90분×2도 OK)" },
-              { ds: "2027-01-08", id: "pcbang_20270108", tag: "event", title: "🎮 PC방 90분 (평일 2/3)", time: "자유 (90분)", memo: "다조 10개 + 탐험 코인 1,200개" },
-              { ds: "2027-01-09", id: "pcbang_20270109", tag: "event", title: "🎮 PC방 밤 3시간 (토+일)", time: "22:30~01:30", memo: "23:59 전 토요일 보상 수령 필수! 주말 다조 30개 + 부스터 12개" },
-              { ds: "2027-01-15", id: "pcbang_20270115", tag: "event", title: "🎮 PC방 90분 (평일 3/3)", time: "자유 (90분)", memo: "다조 10개 + 탐험 코인 1,200개 (누적 15시간 달성 구간!)" },
-              { ds: "2027-01-16", id: "pcbang_20270116", tag: "event", title: "🎮 PC방 밤 3시간 (토+일)", time: "22:30~01:30", memo: "23:59 전 토요일 보상 수령 필수! 주말 다조 30개 + 부스터 12개" },
-              { ds: "2027-01-20", id: "pcbang_20270120", tag: "event", title: "⚠️ PC방 기프트샵 마감", time: "~23:59", memo: "프리미엄 기프트샵 & 추가 경험치 +50% 종료" },
-              { ds: "2027-01-21", id: "pcbang_20270121", tag: "event", title: "⏰ PC방 접속보상 마감", time: "~23:59", memo: "15시간 자석펫·검은 양 세트 수령 마감" }
+          var pcSeedKeyV2 = ML_KEY + "seed_pcbang_202701_v2";
+          if (!localStorage.getItem(pcSeedKeyV2)) {
+            /* v1 기본 일정 정리: v1 시드 id만 제거 (v2 id·사용자가 직접 넣은 일정은 보존) */
+            var pcV1Dates = ["2027-01-01", "2027-01-02", "2027-01-08", "2027-01-09", "2027-01-15", "2027-01-16", "2027-01-20", "2027-01-21"];
+            pcV1Dates.forEach(function (ds) {
+              var cur = dayEvents(ds);
+              var kept = cur.filter(function (x) {
+                var id = String((x && x.id) || "");
+                return !(id.indexOf("pcbang_202701") === 0 && id.indexOf("pcbang_202701_v2_") !== 0);
+              });
+              if (kept.length !== cur.length) saveEvtDay(ds, kept);
+            });
+            /* v2 최적 일정 등록 (중복 id 확인 후 추가) */
+            var pcPlanV2 = [
+              { ds: "2027-01-03", id: "pcbang_202701_v2_0103", tag: "event", title: "🎮 PC방 3시간 (5h→8h)", time: "자유 (3시간)", memo: "일요일 1/3 · 주말 다조 15개 + 탐험 코인 1,200개 + VIP 부스터 6개 (누적 8/15시간)" },
+              { ds: "2027-01-10", id: "pcbang_202701_v2_0110", tag: "event", title: "🎮 PC방 3시간 (8h→11h)", time: "자유 (3시간)", memo: "일요일 2/3 · 주말 다조 15개 + 탐험 코인 1,200개 + VIP 부스터 6개 (누적 11/15시간)" },
+              { ds: "2027-01-17", id: "pcbang_202701_v2_0117", tag: "event", title: "🎮 PC방 4시간 (11h→15h 완료!)", time: "자유 (4시간)", memo: "일요일 3/3 · 하루 최대 5h 이내 OK · 다조 15개 + 코인 1,200개 + 부스터 6개 + 자석펫·검은 양 세트 달성!" },
+              { ds: "2027-01-20", id: "pcbang_202701_v2_0120", tag: "event", title: "⚠️ PC방 기프트샵 마감", time: "~23:59", memo: "프리미엄 기프트샵 & 추가 경험치 +50% 종료" },
+              { ds: "2027-01-21", id: "pcbang_202701_v2_0121", tag: "event", title: "⏰ PC방 접속보상 마감", time: "~23:59", memo: "15시간 자석펫·검은 양 세트 수령 마감" }
             ];
-            pcPlan.forEach(function (ev) {
+            pcPlanV2.forEach(function (ev) {
               var cur = dayEvents(ev.ds);
               var exists = cur.some(function (x) { return x.id === ev.id; });
               if (!exists) {
@@ -11962,7 +11970,7 @@
                 saveEvtDay(ev.ds, cur);
               }
             });
-            localStorage.setItem(pcSeedKey, "1");
+            localStorage.setItem(pcSeedKeyV2, "1");
           }
         } catch (e) {}
 
