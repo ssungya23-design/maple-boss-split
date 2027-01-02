@@ -4099,32 +4099,58 @@
     .lb-link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 800; padding: 6px 10px; border-radius: 8px; }
 
     /* ⑤ 오늘 · 주간 숙제 한눈에 */
-    .lb-home-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.69rem; color: var(--muted); margin-bottom: 6px; }
+    .lb-home-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .lb-meta-tag { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+    /* 전체 요약 진행바 카드 (스케줄러 '📊 한눈에 요약'과 같은 스타일) */
+    .lb-total-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .lb-tstat { background: var(--surface-2); border-radius: 10px; padding: 8px 11px 9px; min-width: 0; }
+    .lb-tstat .k { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 1px; }
+    .lb-tstat .k b { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 0.8rem; font-weight: 800; color: var(--text); }
+    .lb-tstat .v { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 1.3rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .lb-tstat .v .sl { font-size: 1.02rem; font-weight: 700; color: var(--muted); }
+    .lb-tstat .v small { font-family: Pretendard, sans-serif; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-left: 4px; }
+    .lb-tstat .bar { height: 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
+    .lb-tstat .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.2s ease; }
+    .lb-tstat.weekly .bar > i { background: var(--gem); }
+    @media (max-width: 400px) {
+      .lb-tstat { padding: 7px 9px 8px; }
+      .lb-tstat .v { font-size: 1.14rem; }
+      .lb-tstat .v .sl { font-size: 0.9rem; }
+      .lb-tstat .v small { font-size: 0.7rem; margin-left: 3px; }
+    }
     .lb-hw-sec { margin-bottom: 6px; }
-    .lb-hw-h { font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; display: block; }
+    .lb-hw-h { font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; display: block; }
     .lb-epic-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; }
-    .lb-epic { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); font-size: 0.72rem; font-weight: 700; min-width: 0; }
+    .lb-epic { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); font-size: 0.82rem; font-weight: 700; min-width: 0; }
     .lb-epic .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lb-badge { flex: 0 0 auto; font-size: 0.64rem; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+    .lb-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
     .lb-badge.done { background: var(--green-soft); color: var(--green); }
     .lb-badge.todo { background: var(--warn-soft); color: var(--warn); }
     .lb-badge.off { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
     .lb-world-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; }
     .lb-world { border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; background: var(--surface); min-width: 0; }
-    .lb-world-h { font-size: 0.76rem; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
-    .lb-world-h span { font-size: 0.64rem; font-weight: 600; color: var(--muted); }
+    .lb-world-h { font-size: 0.85rem; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+    .lb-world-h span { font-size: 0.73rem; font-weight: 600; color: var(--muted); }
     .lb-hw-items { display: flex; flex-direction: column; gap: 3px; }
-    .lb-hw-item { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.7rem; padding: 3px 6px; border-radius: 7px; background: var(--surface-2); min-width: 0; }
+    .lb-hw-item { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 0.8rem; padding: 3px 6px; border-radius: 7px; background: var(--surface-2); min-width: 0; }
     .lb-hw-item .nm { flex: 1 1 90px; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
     .lb-hw-item.done .nm { color: var(--muted); }
-    .lb-hw-item .num { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
-    .lb-chars-hw { display: flex; flex-wrap: wrap; gap: 4px; }
-    .lb-chw { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; padding: 3px 7px; border-radius: 7px; background: var(--surface-2); }
-    .lb-chw b { font-weight: 800; }
-    .lb-chw .mt { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--muted); }
+    .lb-hw-item .num { font-family: "JetBrains Mono", monospace; font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+    .lb-chars-hw { display: flex; flex-wrap: wrap; gap: 5px; }
+    .lb-chw { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; font-size: 0.8rem; padding: 4px 8px; border-radius: 8px; background: var(--surface-2); max-width: 100%; min-width: 0; }
+    .lb-chw > b { font-weight: 800; overflow-wrap: anywhere; }
+    .lb-chw .n { display: inline-flex; align-items: baseline; gap: 2px; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 0.78rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .lb-chw .n em { font-family: Pretendard, sans-serif; font-style: normal; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-right: 2px; }
+    .lb-chw .n b { font-weight: 800; }
+    .lb-chw .n.d { color: var(--accent); }
+    .lb-chw .n.w { color: var(--gem); }
+    .lb-chw .n.d em, .lb-chw .n.w em { color: var(--muted); }
+    .lb-chw .n.full { color: var(--green); }
+    .lb-chw .n.zero { color: var(--muted); }
+    .lb-chw .n.zero b { color: var(--muted); }
     .lb-home-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .lb-go-sched { font-size: 0.78rem; padding: 7px 12px; }
-    .lb-offline { font-size: 0.7rem; font-weight: 700; color: var(--warn); }
+    .lb-go-sched { font-size: 0.86rem; padding: 7px 12px; }
+    .lb-offline { font-size: 0.78rem; font-weight: 700; color: var(--warn); }
 
     /* ⑤는 데스크톱에서 본문 옆에 버튼을 둬 높이를 줄인다 (모바일은 기존처럼 본문 아래) */
     @media (min-width: 820px) {
@@ -10591,9 +10617,29 @@
       const at = lbKstParts(Number(cache.at) || Date.now());
       const when = (cache.day === k.dateStr ? "오늘" : (cache.day ? cache.day.slice(5).replace("-", "/") : "")) + " " + at.hh + ":" + at.mm + " 기준";
       if (sub) sub.textContent = cache.dateLabel ? "기준일 " + cache.dateLabel : "";
+      let dDone = 0, dTotal = 0, wDone = 0, wTotal = 0;
+      (Array.isArray(cache.chars) ? cache.chars : []).forEach(function (c) {
+        dDone += Number(c.dailyDone) || 0; dTotal += Number(c.dailyTotal) || 0;
+        wDone += Number(c.weeklyDone) || 0; wTotal += Number(c.weeklyTotal) || 0;
+      });
+      function lbTotalBox(label, done, total, cls) {
+        const pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+        return '<div class="lb-tstat ' + cls + '">' +
+          '<div class="k"><span>' + label + '</span><b>' + (total > 0 ? pct + '%' : '—') + '</b></div>' +
+          '<div class="v">' + done + '<span class="sl"> / ' + total + '</span><small>완료</small></div>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '</div>';
+      }
       let html = '<div class="lb-home-meta"><span>' + lbEsc(when) + '</span><span>· 캐릭터 ' + (Number(cache.total) || 0) + '명</span>' +
+        (cache.regOnly === true ? '<span class="lb-meta-tag">✓ 등록 항목만</span>' : "") +
         (cache.offline && cache.offline.length ? '<span class="lb-offline">오늘 미접속 ' + cache.offline.length + '명</span>' : "") +
         '</div>';
+      if (Array.isArray(cache.chars) && cache.chars.length) {
+        html += '<div class="lb-total-grid">' +
+          lbTotalBox("일일 숙제", dDone, dTotal, "daily") +
+          lbTotalBox("주간 숙제", wDone, wTotal, "weekly") +
+          '</div>';
+      }
       if (cache.epic && cache.epic.length) {
         const doneN = cache.epic.filter(function (e) { return e.state === "done"; }).length;
         html += '<div class="lb-hw-sec"><span class="lb-hw-h">👤 계정 공용 · 에픽 던전 (' + doneN + '/' + cache.epic.length + ' 완료)</span><div class="lb-epic-row">' +
@@ -10621,7 +10667,14 @@
       if (cache.chars && cache.chars.length) {
         html += '<div class="lb-hw-sec"><span class="lb-hw-h">🧑 캐릭터별 숙제</span><div class="lb-chars-hw">' +
           cache.chars.map(function (c) {
-            return '<span class="lb-chw"><b>' + lbEsc(c.name || "캐릭터") + '</b><span class="mt">일일 ' + (Number(c.dailyDone) || 0) + '/' + (Number(c.dailyTotal) || 0) + ' · 주간 ' + (Number(c.weeklyDone) || 0) + '/' + (Number(c.weeklyTotal) || 0) + '</span></span>';
+            function part(cls, lab, done, total) {
+              const zero = !(total > 0);
+              const full = total > 0 && done >= total;
+              return '<span class="n ' + cls + (zero ? " zero" : "") + (full ? " full" : "") + '"><em>' + lab + '</em><b>' + done + '</b>/' + total + '</span>';
+            }
+            return '<span class="lb-chw"><b>' + lbEsc(c.name || "캐릭터") + '</b>' +
+              part("d", "일일", Number(c.dailyDone) || 0, Number(c.dailyTotal) || 0) +
+              part("w", "주간", Number(c.weeklyDone) || 0, Number(c.weeklyTotal) || 0) + '</span>';
           }).join("") + '</div></div>';
       }
       if (cache.offline && cache.offline.length) {
@@ -14881,17 +14934,6 @@
           const ready = entries.filter(function (e) { return e.rec; });
           const failed = entries.filter(function (e) { return !e.rec && e.err; });
           if (!ready.length) return;
-          function countHw(items) {
-            let done = 0, total = 0;
-            (Array.isArray(items) ? items : []).forEach(function (it) {
-              if (!it || isCommonHw(it)) return;
-              const st = contentState(it);
-              if (st.state === "locked") return;
-              total += 1;
-              if (st.state === "done") done += 1;
-            });
-            return { done: done, total: total };
-          }
           const epic = epicDungeonSlots(ready).map(function (s) {
             return { key: s.def.key, name: s.def.name, lv: s.def.lv, state: s.st.state === "done" ? "done" : "todo", present: !!s.present };
           });
@@ -14904,13 +14946,14 @@
           }).filter(function (g) { return g.items.length > 0; });
           const chars = ready.map(function (e) {
             const nm = String(e.ch.name || (e.rec && e.rec.character_name) || "캐릭터");
-            const d = countHw(e.rec.daily_contents);
-            const w = countHw(e.rec.weekly_contents);
+            const d = summarize(e.rec.daily_contents);
+            const w = summarize(e.rec.weekly_contents);
             return { ocid: String(e.ch.ocid || ""), name: nm, world: entryWorldName(e), dailyDone: d.done, dailyTotal: d.total, weeklyDone: w.done, weeklyTotal: w.total };
           });
           const offline = failed.map(function (e) { return { name: String(e.ch.name || "캐릭터"), err: String(e.err || "") }; });
           writeJSON(SC_LOBBY_CACHE, {
             at: Date.now(), day: kstDateStr(new Date()), dateLabel: sc.date || "", total: ready.length,
+            regOnly: !!sc.flt.regOnly,
             epic: epic, worlds: worlds, chars: chars, offline: offline
           });
           if (typeof lbRefreshIfActive === "function") lbRefreshIfActive();
@@ -15660,6 +15703,7 @@
           sc.flt.regOnly = !sc.flt.regOnly;
           writeJSON(SC_FLT, sc.flt);
           renderFilters(); refreshViews();
+          saveLobbySnapshot();
         });
         const fltUnd = $("scFltUndone");
         if (fltUnd) fltUnd.addEventListener("click", function () {
